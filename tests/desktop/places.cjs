@@ -1,0 +1,64 @@
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const {chromium} = require("playwright");
+
+const staticDir = path.resolve(__dirname, "../../src/searchable_storage_led/static");
+
+async function checkPlaces(browser, width) {
+  const page = await browser.newPage({viewport: {width, height: 844}});
+  const root = {id: "workshop", label: "Workshop", type: "room", active: true};
+  const drawer = {id: "drawer", parent_id: root.id, type: "drawer", label: "Drawer", active: true, accepts_items: true, capacity_class: "small"};
+  let updates = 0;
+  await page.route("http://magpie.test/**", async route => {
+    const url = new URL(route.request().url());
+    const name = path.basename(url.pathname);
+    if (name === "storage" || /\.(js|css)$/.test(name)) {
+      const filename = name === "storage" ? "storage.html" : name;
+      return route.fulfill({path: path.join(staticDir, filename)});
+    }
+    if (url.pathname === "/locations") return route.fulfill({json: {locations: [root, drawer]}});
+    if (url.pathname === "/locations/drawer/update") {
+      updates++;
+      if (updates === 1) return route.fulfill({status: 409, json: {detail: "Name already in use"}});
+      drawer.label = route.request().postDataJSON().label;
+    }
+    if (url.pathname === "/locations/drawer") return route.fulfill({json: {location: drawer, path: [root, drawer]}});
+    return route.fulfill({json: {}});
+  });
+
+  await page.goto("http://magpie.test/storage?view=places");
+  await page.locator('[data-location="drawer"]').click();
+  await page.locator("#detailEditPlace").waitFor();
+  if (width <= 680) await page.locator("#mobileBackToStorage").click();
+  await page.locator("#organizePlaces").click();
+  const edit = page.getByRole("button", {name: "Edit Drawer", exact: true});
+  await edit.click();
+  const dialog = page.getByRole("dialog", {name: "Edit place"});
+  await dialog.waitFor({timeout: 2000});
+  assert(await dialog.getByText("Workshop", {exact: false}).count());
+  await dialog.getByLabel("Name", {exact: true}).fill("Canceled");
+  await dialog.getByRole("button", {name: "Cancel"}).click();
+  assert.equal(updates, 0);
+  await edit.click();
+  assert.equal(await dialog.getByLabel("Name", {exact: true}).inputValue(), "Drawer");
+  await dialog.getByLabel("Name", {exact: true}).fill("Bolts");
+  await dialog.getByRole("button", {name: "Save changes"}).click();
+  await dialog.getByText("Name already in use").waitFor();
+  assert.equal(await dialog.getByLabel("Name", {exact: true}).inputValue(), "Bolts");
+  await dialog.getByRole("button", {name: "Save changes"}).click();
+  await page.locator(".location-overview h3").getByText("Bolts", {exact: true}).waitFor();
+  assert.equal(new URL(page.url()).searchParams.get("location"), "drawer");
+  assert.equal(updates, 2);
+  await page.close();
+}
+
+(async () => {
+  const browser = await chromium.launch({channel: process.env.CHROME_CHANNEL || undefined});
+  try {
+    for (const width of [390, 1366]) await checkPlaces(browser, width);
+    console.log("PASS: browse, edit selected place, cancel, retry failed save and see renamed place on phone and desktop");
+  } finally {
+    await browser.close();
+  }
+})().catch(error => { console.error(error); process.exitCode = 1; });
