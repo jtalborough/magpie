@@ -217,8 +217,9 @@ class SupabaseRestClient:
         *,
         on_conflict: str,
         return_rows: bool = True,
+        ignore_duplicates: bool = False,
     ) -> list[dict[str, object]]:
-        prefer = "resolution=merge-duplicates"
+        prefer = "resolution=ignore-duplicates" if ignore_duplicates else "resolution=merge-duplicates"
         prefer += ",return=representation" if return_rows else ",return=minimal"
         result = self._request(
             "POST",

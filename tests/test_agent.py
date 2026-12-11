@@ -3885,3 +3885,23 @@ def test_confirm_endpoint_applies_plan(tmp_path) -> None:
     memory = (tmp_path / "placement-memory.md").read_text(encoding="utf-8")
     assert "put spare fuses" in memory
     assert "spare-bag" in memory
+
+
+def test_agent_retries_a_put_plan_named_after_the_full_command(tmp_path):
+    store, locations = _stores(tmp_path)
+    locations.upsert(Location(id="cab-1", type="cabinet", label="Printer Cabinet"))
+    locations.upsert(
+        Location(id="drawer-1", parent_id="cab-1", type="drawer", label="Bottom drawer")
+    )
+    command = "place thing in the bottom drawer of the printer cab"
+    scripted = Scripted(
+        [
+            _tool_calls([("put_item", {"item": command, "location_id": "drawer-1"})]),
+            _tool_calls([("put_item", {"item": "thing", "location_id": "drawer-1"})]),
+        ]
+    )
+    result = run_agent(
+        command, store=store, locations=locations, client=_client(scripted)
+    )
+    assert result.plan[0]["arguments"]["item"] == "thing"
+    assert any(entry["tool"] == "plan_guard" for entry in result.trace)

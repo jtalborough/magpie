@@ -3655,31 +3655,81 @@ def test_cabinet_label_is_humanized(tmp_path) -> None:
 def test_drawer_putaway_separates_the_item_from_its_qualified_destination(tmp_path):
     client = _app(tmp_path)
     for cabinet in ("Printer Cabinet", "Parts Cabinet"):
-        root = client.post("/locations", json={"label": cabinet, "type": "cabinet"}).json()["id"]
-        drawer = client.post("/locations", json={"label": "Bottom drawer", "type": "drawer", "parent_id": root}).json()["id"]
+        root = client.post(
+            "/locations", json={"label": cabinet, "type": "cabinet"}
+        ).json()["id"]
+        drawer = client.post(
+            "/locations",
+            json={"label": "Bottom drawer", "type": "drawer", "parent_id": root},
+        ).json()["id"]
         if cabinet == "Printer Cabinet":
             target = drawer
     command = "place thing in the bottom drawer of the printer cab"
     response = client.post("/assistant/chat", json={"text": command}).json()
     plan = response["decision"]["plan"]
     assert len(plan) == 1
-    assert plan[0]["arguments"]["item"].casefold() == "thing"
+    assert plan[0]["arguments"]["item"] == "thing"
     assert plan[0]["arguments"]["location_id"] == target
-    saved = client.post("/assistant/confirm", json={"command": command, "source_interaction_id": response["interaction_id"], "plan": plan})
+    assert "named" in response["decision"]["placement"]["reason"]
+    saved = client.post(
+        "/assistant/confirm",
+        json={
+            "command": command,
+            "source_interaction_id": response["interaction_id"],
+            "plan": plan,
+        },
+    )
     assert saved.status_code == 200
     contents = client.get(f"/locations/{target}").json()["contents"]
-    assert [row["name"].casefold() for row in contents] == ["thing"]
-    ambiguous = client.post("/assistant/chat", json={"text": "place another pin in the bottom drawer"}).json()["decision"]
+    assert [row["name"] for row in contents] == ["thing"]
+    ambiguous = client.post(
+        "/assistant/chat", json={"text": "place another pin in the bottom drawer"}
+    ).json()["decision"]
     assert not ambiguous["plan"]
-    assert "Bottom drawer" in ambiguous["message"] or "bottom drawer" in ambiguous["message"]
+    assert (
+        "Bottom drawer" in ambiguous["message"]
+        or "bottom drawer" in ambiguous["message"]
+    )
 
 
 def test_direct_drawer_entry_preserves_existing_count_and_metadata(tmp_path):
     client = _app(tmp_path)
-    payload = {"name":"Feeler gauges", "quantity":5, "category":"measuring", "bin_id":"B001"}
+    payload = {
+        "name": "Feeler gauges",
+        "quantity": 5,
+        "category": "measuring",
+        "bin_id": "B001",
+    }
     assert client.post("/inventory", json=payload).is_success
-    repeat = client.post("/locations/B001/items", json={"name":"Feeler gauges", "quantity":1, "create_only":True})
+    repeat = client.post(
+        "/locations/B001/items",
+        json={"name": "Feeler gauges", "quantity": 1, "create_only": True},
+    )
     assert repeat.status_code == 409
     assert repeat.json()["detail"]["item_id"] > 0
     row = client.get("/locations/B001").json()["contents"][0]
     assert (row["quantity"], row["category"]) == (5, "measuring")
+
+
+def test_drawer_name_matching_preserves_item_prepositions_and_reports_duplicate_labels(
+    tmp_path,
+):
+    client = _app(tmp_path)
+    for root, drawer in [("west", "drawer"), ("east", "row-42")]:
+        client.post(
+            "/locations", json={"id": root, "label": root, "type": "cabinet"}
+        ).raise_for_status()
+        client.post(
+            "/locations",
+            json={"id": drawer, "label": "Drawer", "type": "drawer", "parent_id": root},
+        ).raise_for_status()
+    response = client.post(
+        "/assistant/chat", json={"text": "place bits in sleeve in the drawer of east"}
+    ).json()["decision"]
+    assert response["item"]["name"] == "bits in sleeve"
+    assert response["destination"]["id"] == "row-42"
+    ambiguous = client.post(
+        "/assistant/chat", json={"text": "place cable in drawer"}
+    ).json()["decision"]
+    assert ambiguous["plan"] == []
+    assert "east" in ambiguous["message"] and "west" in ambiguous["message"]

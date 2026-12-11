@@ -23,6 +23,7 @@
   </script>
   <script src="/location-display.js"></script>
   <script src="/photo-utils.js"></script>
+  <script src="/place-item.js"></script>
   <title>Storage - Magpie</title>
   <style>
     * { box-sizing:border-box; }
@@ -4333,7 +4334,8 @@
         ${locationPhotos.length ? `<div class="location-photos" aria-label="Place photos">${locationPhotos.map((photo) => `<a href="${escapeHtml(photo)}" target="_blank" rel="noreferrer"><img class="location-photo" src="${escapeHtml(photo)}" alt="${escapeHtml(location.label)}"></a>`).join("")}</div>` : ""}
         <div class="location-overview"><h3>${escapeHtml(displayLocationLabel(location))}</h3><div class="summary"><span>${location.child_count || 0} inside</span><span>${location.item_count || 0} direct items</span><span>${location.accepts_items ? "Stores items directly" : "Contains places only"}</span><span>${location.is_lit ? "Light connected" : "No light"}</span>${formatDimensions(location.internal_dimensions) ? `<span>${escapeHtml(formatDimensions(location.internal_dimensions))} inside</span>` : ""}</div></div>
         <div class="primary-actions">
-          ${location.accepts_items ? `<a class="button" href="${escapeHtml(resumePutAway ? resumePutAwayUrl(location.id) : mobileAgentUrl("Put away ", location.id, "put-away"))}">${resumePutAway ? "Continue put-away here" : "Put something here"}</a>` : ""}
+          ${location.accepts_items && !resumePutAway ? '<button id="detailAddItem" type="button">Add item</button>' : ""}
+          ${location.accepts_items ? `<a class="button${resumePutAway ? "" : " secondary"}" href="${escapeHtml(resumePutAway ? resumePutAwayUrl(location.id) : mobileAgentUrl("Put away ", location.id, "put-away"))}">${resumePutAway ? "Continue put-away here" : "Ask Magpie"}</a>` : ""}
           <button id="detailAddInside"${location.accepts_items ? ' class="secondary"' : ""} type="button">Add inside</button>
         </div>
         <div class="place-utility-actions" aria-label="Place actions">
@@ -4404,6 +4406,15 @@
       byId("detailEditPlace").onclick = () => beginLocationEdit(location.id);
       byId("detailMovePlace").onclick = () => openMoveLocationDialog(location.id);
       byId("detailArchivePlace").onclick = archiveSelected;
+      const addItem = byId("detailAddItem");
+      if (addItem) addItem.onclick = async () => {
+        const name = await openPlaceItemForm(location.id, pathLabel(location.id));
+        if (name && selectedId === location.id) {
+          await loadLocations(location.id);
+          await loadInventory();
+          setStatus(`${name} added to ${location.label}`);
+        }
+      };
       byId("detailAddInside").onclick = () => openLocationDialog(location.id);
       byId("detailAddMany").onclick = () => openBatchDialog(location.id);
       byId("detailBuildStructure").onclick = () => openStructureDialog(location.id);

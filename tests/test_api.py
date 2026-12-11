@@ -13000,7 +13000,7 @@ def test_service_worker_serves_installable_app_shell_cache(tmp_path) -> None:
     assert '"/theme.css?v=' in response.text
     assert (
         'NETWORK_FIRST_SHELL = new Set(["/theme.css", "/product-shell.js", '
-        '"/auth.js", "/location-display.js", "/confirmation.js", "/photo-utils.js"])'
+        '"/auth.js", "/location-display.js", "/confirmation.js", "/photo-utils.js", "/place-item.js"])'
         in response.text
     )
     assert "NETWORK_FIRST_SHELL.has(url.pathname)" in response.text

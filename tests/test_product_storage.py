@@ -1384,14 +1384,14 @@ def test_selected_cross_root_destination_explanation_names_the_actual_place(
 
     assert proposed["destination"]["id"] == tool_wall
     assert proposed["placement"]["reasons"] == [
-        "using the selected location because it fits"
+        "using the destination named in your request"
     ]
     assert proposed["placement"]["reason"] == (
-        "you selected Tool wall, and it fits this item"
+        "you named Tool wall in your request"
     )
     assert proposed["confirmation"]["explanation"] == {
         "label": "Why this location?",
-        "summary": "you selected Tool wall, and it fits this item",
+        "summary": "you named Tool wall in your request",
     }
 
 
