@@ -1,5 +1,4 @@
 const assert = require("node:assert/strict");
-const fs = require("node:fs");
 const path = require("node:path");
 const {chromium} = require("playwright");
 
@@ -13,11 +12,13 @@ async function checkPlaces(browser, width) {
   await page.route("http://magpie.test/**", async route => {
     const url = new URL(route.request().url());
     const name = path.basename(url.pathname);
+    if (name === "cabinet") return route.fulfill({path: path.join(staticDir, "index.html")});
+    if (name === "layout") return route.fulfill({json: {bins: []}});
     if (name === "storage" || /\.(js|css)$/.test(name)) {
       const filename = name === "storage" ? "storage.html" : name;
       return route.fulfill({path: path.join(staticDir, filename)});
     }
-    if (url.pathname === "/locations") return route.fulfill({json: {locations: [root, drawer]}});
+    if (url.pathname === "/locations") return route.fulfill({json: {roots: [root.id], locations: [root, drawer]}});
     if (url.pathname === "/locations/drawer/update") {
       updates++;
       if (updates === 1) return route.fulfill({status: 409, json: {detail: "Name already in use"}});
@@ -27,6 +28,16 @@ async function checkPlaces(browser, width) {
     return route.fulfill({json: {}});
   });
 
+  await page.goto("http://magpie.test/cabinet");
+  const managerRequest = page.waitForRequest(request =>
+    request.resourceType() === "document" && new URL(request.url()).pathname === "/storage");
+  await page.getByRole("button", {name: "Manage places", exact: true}).click();
+  const managerUrl = new URL((await managerRequest).url());
+  assert.equal(managerUrl.searchParams.get("view"), "places");
+  assert.equal(managerUrl.searchParams.get("create"), null, "Manage places should open the browser");
+  const manager = width <= 680 ? page : page.frameLocator('iframe[title="Manage places"]');
+  await manager.locator('[data-location="drawer"]').waitFor();
+  assert.equal(await manager.locator("dialog:modal").count(), 0);
   await page.goto("http://magpie.test/storage?view=places");
   if (width <= 680) {
     const row = page.locator('[data-location="drawer"]');

@@ -193,7 +193,6 @@
       font-weight: 600;
     }
     .tab.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
-    .tab.add { color: var(--muted); border-style: dashed; }
     .tab-count { min-width:20px; display:inline-grid; place-items:center; margin-left:4px; padding:1px 5px; border-radius:999px; background:var(--surface-muted); color:var(--text); font-size:10px; }
     .tab.active .tab-count { background:color-mix(in srgb,var(--accent-ink) 20%,transparent); color:var(--accent-ink); }
     .crumb { background: none; border: 0; color: var(--accent); font-weight: 600; padding: 6px 4px; }
@@ -2258,11 +2257,11 @@
         const displayLabel = labelCounts.get(label) > 1 ? `${label} (${c.id})` : label;
         return `<button class="tab${(currentView === "storage" && c.id === currentContainer) ? " active" : ""}" data-container="${escapeHtml(c.id)}">${escapeHtml(displayLabel)}</button>`;
       }).join("")
-        + `<button class="tab add" id="addContainerTab">Manage places</button>`;
+        + `<button class="tab" id="managePlacesTab">Manage places</button>`;
       tabs.querySelectorAll("[data-container]").forEach((b) => {
         b.onclick = () => selectContainer(b.dataset.container);
       });
-      byId("addContainerTab").onclick = addContainer;
+      byId("managePlacesTab").onclick = () => openStorageManager();
     }
 
     async function selectContainer(id) {
