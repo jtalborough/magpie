@@ -28,6 +28,15 @@ async function checkPlaces(browser, width) {
   });
 
   await page.goto("http://magpie.test/storage?view=places");
+  if (width <= 680) {
+    const row = page.locator('[data-location="drawer"]');
+    await row.waitFor();
+    assert((await row.boundingBox()).y < 780, "First place should be above the bottom navigation");
+    await page.getByRole("button", {name: "Browse Workshop"}).click();
+    assert(await row.isVisible(), "Browsing a space should show its hierarchy");
+    await page.getByRole("button", {name: "Open Workshop details"}).click();
+    await page.locator("#mobileBackToStorage").click();
+  }
   await page.locator('[data-location="drawer"]').click();
   await page.locator("#detailEditPlace").waitFor();
   if (width <= 680) await page.locator("#mobileBackToStorage").click();
