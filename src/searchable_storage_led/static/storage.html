@@ -546,13 +546,20 @@
     .inside-row span { color:var(--muted); font-size:11px; font-weight:550; white-space:nowrap; }
     .inside-progress { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:44px; padding-top:7px; color:var(--muted); font-size:11px; }
     .inside-progress button { min-height:44px; flex:0 0 auto; padding:6px 10px; }
+    .edit-place-dialog { width:min(500px,calc(100vw - 24px)); max-height:calc(100dvh - 24px); color:var(--text); background:var(--surface); }
+    .edit-place-dialog h2 { margin:0; font-size:20px; }
+    .edit-place-dialog .item-path { margin-top:4px; overflow-wrap:anywhere; }
+    #editPlaceFields { display:grid; gap:14px; min-width:0; margin:0; border:0; }
+    #editPlaceFields .field { margin:0; }
+    #editPlaceExtra[open] { display:grid; gap:10px; }
+    .edit-place-footer { position:sticky; bottom:0; padding:12px 18px; border-top:1px solid var(--line); background:var(--surface); }
+    .edit-place-footer .actions { margin:0; justify-content:flex-end; }
+    #editPlaceError:empty { display:none; }
     .location-settings { margin:0; }
     .location-settings-body { padding:4px 0 14px; }
     .location-settings-group { margin:0 0 14px; border-bottom:1px solid var(--line); }
     .location-settings-group .location-settings:first-child { border-top:1px solid var(--line); }
     .location-lifecycle-note { margin:0 0 10px; color:var(--muted); font-size:12px; line-height:1.45; }
-    .location-parent { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:8px; }
-    .location-parent-path { min-width:0; padding:10px 11px; border:1px solid var(--line); border-radius:6px; background:var(--bg); color:var(--text); font-size:13px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
     .hardware-section { margin:18px 0; padding:16px 0; border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
     .hardware-head { display:flex; align-items:start; justify-content:space-between; gap:12px; margin-bottom:10px; }
     .hardware-head h4 { margin:0; font-size:14px; }
@@ -821,6 +828,14 @@
       .global-search button { width:44px; height:44px; top:0; right:0; }
     }
     @media (max-width:680px) {
+      #storageMain.has-storage .places-overview { grid-template-columns:minmax(0,1fr) auto; align-items:center; }
+      #storageMain.has-storage .places-overview-actions { grid-template-columns:auto 44px; }
+      #storageMain.has-storage :is(#addPlace, #addPlaceContext, #addRoot) { display:none; }
+      .places-overview > section { grid-column:1/-1; }
+      #storageMain.has-storage:not(.mobile-detail-open) .roots { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.6fr); align-content:start; gap:8px; }
+      .roots > :is(.pane-head,.global-search,.root-list) { grid-column:1/-1; }
+      .roots > :is(.pane-head,.global-search,.place-catalog-launch,.view-switch) { margin-bottom:0; }
+      .root-entry .root-row { text-align:start; }
       .root-entry { display:grid; grid-template-columns:minmax(0,1fr) 44px; gap:4px; }
       .root-open-detail { display:block; }
       main.empty-state .tree-pane { padding:18px 12px 24px; }
@@ -987,6 +1002,29 @@
   <nav class="bottom-nav product-bottom-nav" data-product-nav aria-label="Mobile product views"></nav>
   <input id="itemPhotoInput" type="file" accept="image/*,.heic,.heif" capture="environment" hidden>
   <input id="locationPhotoInput" type="file" accept="image/*,.heic,.heif" capture="environment" hidden>
+
+  <dialog id="editPlaceDialog" class="edit-place-dialog" aria-labelledby="editPlaceTitle" aria-describedby="editPlacePath">
+    <form id="editPlaceForm">
+      <div class="dialog-head"><h2 id="editPlaceTitle">Edit place</h2><div id="editPlacePath" class="item-path"></div></div>
+      <fieldset id="editPlaceFields" class="dialog-body">
+        <div class="field"><label for="editLabel">Name</label><input id="editLabel" required></div>
+        <div class="row">
+          <div class="field"><label for="editType">Type</label><select id="editType"></select></div>
+          <div class="field"><label for="editCapacity">Capacity</label><select id="editCapacity"><option>tiny</option><option>small</option><option>medium</option><option>large</option><option>oversize</option></select></div>
+        </div>
+        <label class="setup-destination-toggle" for="editAcceptsItems"><input id="editAcceptsItems" type="checkbox"><span><strong>Store items directly here</strong><span>Turn off for places that only contain other places.</span></span></label>
+        <details id="editPlaceExtra" class="product-disclosure"><summary>Dimensions, tags and notes</summary>
+          <div class="dimension-grid" data-dimensions="edit"><div class="field"><label for="editWidth">Inside width</label><input id="editWidth" type="number" min="0" step="any" inputmode="decimal"></div><div class="field"><label for="editDepth">Depth</label><input id="editDepth" type="number" min="0" step="any" inputmode="decimal"></div><div class="field"><label for="editHeight">Height</label><input id="editHeight" type="number" min="0" step="any" inputmode="decimal"></div><div class="field"><label for="editDimensionUnit">Unit</label><select id="editDimensionUnit"><option value="in">in</option><option value="mm">mm</option></select></div></div>
+          <div class="field"><label for="editTags">Purpose tags</label><input id="editTags"></div>
+          <div class="field"><label for="editNotes">Placement notes</label><textarea id="editNotes"></textarea></div>
+        </details>
+      </fieldset>
+      <footer class="edit-place-footer">
+        <p id="editPlaceError" class="setup-field-error" role="alert"></p>
+        <div class="actions"><button id="cancelEditPlace" type="button" class="secondary">Cancel</button><button id="saveLocation" type="submit">Save changes</button></div>
+      </footer>
+    </form>
+  </dialog>
 
   <dialog id="storageSetupDialog" class="storage-setup-dialog">
     <form id="storageSetupForm" method="dialog">
@@ -3600,6 +3638,12 @@
 
     function selectRootForBrowsing(rootId, roots) {
       if (!rootId || !locationById(rootId)) return;
+      if (byId("globalSearch").value) {
+        byId("globalSearch").value = "";
+        byId("clearGlobalSearch").hidden = true;
+        clearTimeout(globalSearchTimer);
+        globalSearchRequestId += 1;
+      }
       placeCatalogMode = false;
       currentRootId = rootId;
       selectedId = rootId;
@@ -3620,10 +3664,6 @@
         return `<div class="root-entry"><button class="root-row${root.id === currentRootId ? " active" : ""}" data-root="${escapeHtml(root.id)}" aria-label="Browse ${escapeHtml(label)}"><span class="root-main"><strong>${escapeHtml(label)}</strong><span class="root-meta">${escapeHtml(typeLabel(root.type))}</span></span><span class="root-total"><strong>${total}</strong> place${total === 1 ? "" : "s"}</span></button><button class="root-open-detail" type="button" data-root-detail="${escapeHtml(root.id)}" title="Open ${escapeHtml(label)} details" aria-label="Open ${escapeHtml(label)} details">&rsaquo;</button></div>`;
       }).join("") : '<div class="empty">No storage places yet.</div>';
       byId("rootList").querySelectorAll("[data-root]").forEach((button) => button.onclick = () => {
-        if (isMobileStorageView()) {
-          openLocationDetail(button.dataset.root).catch((error) => setStatus(error.message));
-          return;
-        }
         selectRootForBrowsing(button.dataset.root, roots);
       });
       byId("rootList").querySelectorAll("[data-root-detail]").forEach((button) => {
@@ -3855,8 +3895,8 @@
       if (!activePlaceConflictGroup.includes(locationId)) return;
       byId("placeConflictDialog").close();
       if (action === "rename") {
-        await beginLocationEdit(locationId);
-        setStatus(`Rename ${displayLocationLabel(locationById(locationId))}, then save details`);
+        beginLocationEdit(locationId);
+        setStatus(`Rename ${displayLocationLabel(locationById(locationId))}, then save changes`);
         return;
       }
       await openLocationDetail(locationId);
@@ -3869,13 +3909,22 @@
       }
     }
 
-    async function beginLocationEdit(locationId) {
-      if (selectedId !== locationId || !byId("editLabel")) {
-        await openLocationDetail(locationId);
-      }
-      const settings = byId("detail").querySelector(".place-details");
-      if (settings) settings.open = true;
-      if (!byId("editLabel")) return;
+    function beginLocationEdit(locationId) {
+      const place = locationById(locationId);
+      if (!place?.active) return;
+      const dialog = byId("editPlaceDialog");
+      dialog.dataset.location = locationId;
+      byId("editPlacePath").textContent = pathLabel(locationId);
+      byId("editLabel").value = place.label;
+      byId("editType").value = place.type;
+      byId("editCapacity").value = place.capacity_class || "medium";
+      byId("editAcceptsItems").checked = place.accepts_items;
+      byId("editTags").value = (place.purpose_tags || []).join(", ");
+      byId("editNotes").value = place.placement_notes || "";
+      setDimensionInputs("edit", place.internal_dimensions || {});
+      byId("editPlaceExtra").open = false;
+      byId("editPlaceError").textContent = "";
+      dialog.showModal();
       byId("editLabel").focus();
       byId("editLabel").select();
     }
@@ -4018,9 +4067,7 @@
         button.onclick = () => openLocationDialog(button.dataset.addInside);
       });
       byId("tree").querySelectorAll("[data-edit-place]").forEach((button) => {
-        button.onclick = () => beginLocationEdit(button.dataset.editPlace).catch(
-          (error) => setStatus(error.message),
-        );
+        button.onclick = () => beginLocationEdit(button.dataset.editPlace);
       });
       byId("tree").querySelectorAll("[data-empty-add-inside]").forEach((button) => {
         button.onclick = () => openLocationDialog(button.dataset.emptyAddInside);
@@ -4276,7 +4323,6 @@
         return `<button class="inside-row secondary" type="button" data-child-location="${escapeHtml(child.id)}" data-child-item-count="${itemCount}" data-child-count="${childCount}" data-child-accepts-items="${child.accepts_items === true}"><strong>${escapeHtml(displayLocationLabel(child))}</strong><span>${escapeHtml(typeLabel(child.type))} - ${counts.map(escapeHtml).join(" / ")}</span></button>`;
       }).join("")}</div>${children.length > INSIDE_PAGE_SIZE ? '<div class="inside-progress"><span id="insideProgressStatus" role="status"></span><button id="showMoreInside" class="secondary" type="button">Show more</button></div>' : ""}</section>` : "";
       const blocked = Number(location.item_count || 0) > 0 || Number(location.child_count || 0) > 0;
-      const parentPath = location.parent_id ? pathLabel(location.parent_id) : "Top level";
       const locationPhotos = (data.location?.photos || location.photos || []).map((photo) => photoUrl(photo)).filter(Boolean);
       const hardwareBindings = Array.isArray(data.location?.hardware_bindings) ? data.location.hardware_bindings : [];
       const contents = `<div class="contents-head"><div><h3>Contents</h3><div class="item-meta">Direct items and anything stored inside nested places</div><div id="locationConfidenceStatus" class="item-meta">${escapeHtml(data.confidence?.label || "")}</div><div id="locationVerificationStatus" class="item-meta" role="status">${escapeHtml(locationVerificationText(data.verification))}</div></div><div class="contents-head-actions">${Number(data.confidence?.review_count || 0) ? '<button id="reviewLocationContents" type="button">Review uncertain items</button>' : ""}<button id="verifyLocationContents" class="secondary" type="button">Check contents</button><input id="contentsFilter" class="contents-filter" type="search" placeholder="Filter contents" aria-label="Filter contents"></div></div>
@@ -4308,16 +4354,6 @@
         ${inside}
         ${contents}
         <div class="location-settings-group">
-        <details class="location-settings product-disclosure place-details"><summary>Place details</summary><div class="location-settings-body">
-          <div class="field"><label for="editLabel">Name</label><input id="editLabel" value="${escapeHtml(location.label)}"></div>
-          <div class="row"><div class="field"><label for="editType">Type</label><select id="editType">${TYPES.map((type) => `<option value="${type}"${type === location.type ? " selected" : ""}>${typeLabel(type)}</option>`).join("")}</select></div><div class="field"><label for="editCapacity">Capacity</label><select id="editCapacity">${["tiny","small","medium","large","oversize"].map((size) => `<option${size === location.capacity_class ? " selected" : ""}>${size}</option>`).join("")}</select></div></div>
-          <label class="setup-destination-toggle" for="editAcceptsItems"><input id="editAcceptsItems" type="checkbox"${location.accepts_items ? " checked" : ""}><span><strong>Store items directly here</strong><span>Turn this off when the place only organizes drawers, bins, boxes, or other storage inside it.</span></span></label>
-          <div class="field"><label>Stored inside</label><div class="location-parent"><div class="location-parent-path" title="${escapeHtml(parentPath)}">${escapeHtml(parentPath)}</div><button id="moveLocation" type="button" class="secondary">Move</button></div></div>
-          <div class="dimension-grid" data-dimensions="edit"><div class="field"><label for="editWidth">Inside width</label><input id="editWidth" type="number" min="0" step="any" inputmode="decimal"></div><div class="field"><label for="editDepth">Depth</label><input id="editDepth" type="number" min="0" step="any" inputmode="decimal"></div><div class="field"><label for="editHeight">Height</label><input id="editHeight" type="number" min="0" step="any" inputmode="decimal"></div><div class="field"><label for="editDimensionUnit">Unit</label><select id="editDimensionUnit"><option value="in">in</option><option value="mm">mm</option></select></div></div>
-          <div class="field"><label for="editTags">Purpose tags</label><input id="editTags" value="${escapeHtml((location.purpose_tags || []).join(", "))}"></div>
-          <div class="field"><label for="editNotes">Placement notes</label><textarea id="editNotes">${escapeHtml(location.placement_notes || "")}</textarea></div>
-          <div class="actions"><button id="saveLocation">Save details</button></div>
-        </div></details>
         <details class="location-settings product-disclosure hardware-settings"><summary>Connected hardware <span class="count">${hardwareBindings.length}</span></summary><div class="location-settings-body">
           <section class="hardware-section" aria-labelledby="hardwareTitle">
             <div class="hardware-head"><div><h4 id="hardwareTitle">Hardware assigned to this place</h4><p>Optional lights, displays, and tags. Storage works without them.</p></div><div class="hardware-head-actions">${children.length ? '<button id="commissionHardware" type="button" class="secondary">Commission lights</button>' : ""}<button id="addHardwareBinding" type="button" class="secondary">Connect</button></div></div>
@@ -4339,7 +4375,6 @@
         </div></details>
         </div>
         ${blocked ? '<div class="notice">Places with contents cannot be removed. Move their items and nested places first.</div>' : ""}`;
-      byId("saveLocation").onclick = saveSelected;
       byId("addHardwareBinding").onclick = () => openHardwareBindingForm();
       if (byId("commissionHardware")) byId("commissionHardware").onclick = openHardwareCommissioning;
       byId("hardwareKind").onchange = setHardwareKindHints;
@@ -4348,8 +4383,6 @@
       byId("hardwareList").querySelectorAll("[data-edit-binding]").forEach((button) => button.onclick = () => openHardwareBindingForm(Number(button.dataset.editBinding)));
       byId("hardwareList").querySelectorAll("[data-toggle-binding]").forEach((button) => button.onclick = () => toggleHardwareBinding(Number(button.dataset.toggleBinding)).catch((error) => setStatus(error.message)));
       byId("hardwareList").querySelectorAll("[data-test-binding]").forEach((button) => button.onclick = () => testHardwareBinding(Number(button.dataset.testBinding)).catch((error) => setStatus(error.message)));
-      setDimensionInputs("edit", location.internal_dimensions || {});
-      byId("editDimensionUnit").onchange = () => changeDimensionUnit("edit");
       byId("detail").querySelectorAll("[data-path-location]").forEach((button) => button.onclick = () => openLocationDetail(button.dataset.pathLocation));
       byId("detail").querySelectorAll("[data-child-location]").forEach((button) => button.onclick = () => openLocationDetail(button.dataset.childLocation));
       if (byId("insideAdd")) byId("insideAdd").onclick = () => openLocationDialog(location.id);
@@ -4368,7 +4401,6 @@
       updateInsideChildren();
       byId("addLocationPhoto").onclick = () => chooseLocationPhoto(location.id, location.label);
       byId("locationHistory").onclick = () => showLocationHistory(location.id, location.label).catch((error) => setStatus(error.message));
-      byId("moveLocation").onclick = () => openMoveLocationDialog(location.id);
       byId("detailEditPlace").onclick = () => beginLocationEdit(location.id);
       byId("detailMovePlace").onclick = () => openMoveLocationDialog(location.id);
       byId("detailArchivePlace").onclick = archiveSelected;
@@ -6248,20 +6280,48 @@
       }
     }
 
-    async function saveSelected() {
-      const location = locationById(selectedId);
-      let result;
+    async function saveSelected(event) {
+      event.preventDefault();
+      const dialog = byId("editPlaceDialog");
+      const locationId = dialog.dataset.location;
+      const save = byId("saveLocation");
+      if (save.disabled) return;
+      const payload = {
+        label:byId("editLabel").value,
+        type:byId("editType").value,
+        capacity_class:byId("editCapacity").value,
+        accepts_items:byId("editAcceptsItems").checked,
+        internal_dimensions:dimensionPayload("edit"),
+        purpose_tags:byId("editTags").value.split(",").map((tag) => tag.trim()).filter(Boolean),
+        placement_notes:byId("editNotes").value,
+      };
+      save.disabled = true;
+      save.textContent = "Saving…";
+      byId("editPlaceFields").disabled = true;
+      byId("cancelEditPlace").disabled = true;
+      byId("editPlaceError").textContent = "";
       try {
-        result = await api(`/locations/${encodeURIComponent(selectedId)}/update`, {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify({label:byId("editLabel").value, type:byId("editType").value, capacity_class:byId("editCapacity").value, accepts_items:byId("editAcceptsItems").checked, internal_dimensions:dimensionPayload("edit"), purpose_tags:byId("editTags").value.split(",").map((tag) => tag.trim()).filter(Boolean), placement_notes:byId("editNotes").value})});
+        const result = await api(`/locations/${encodeURIComponent(locationId)}/update`, {
+          method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify(payload),
+        });
+        await loadLocations(locationId);
+        dialog.close();
+        if (storageLoaded && selectedId === locationId) {
+          syncSelectedLocationUrl(locationId);
+          showMobileDetail();
+          byId("detailEditPlace")?.focus({preventScroll:true});
+          const message = `${displayLocationLabel(locationById(locationId))} saved`;
+          if (result.interaction_id && result.applied?.length) offerUndo(message);
+          else setStatus(message);
+        }
       } catch (error) {
-        setStatus(error.message || "Place details could not be saved");
-        byId("editLabel").focus();
-        return;
+        byId("editPlaceError").textContent = error.message || "Place details could not be saved";
+      } finally {
+        save.disabled = false;
+        save.textContent = "Save changes";
+        byId("editPlaceFields").disabled = false;
+        byId("cancelEditPlace").disabled = false;
       }
-      await loadLocations(selectedId);
-      const savedLocation = locationById(selectedId);
-      if (result.interaction_id && result.applied?.length) offerUndo(`${savedLocation?.label || location.label} saved`);
-      else setStatus("Place saved");
     }
 
     function renderLocationLifecycleScope(entries) {
@@ -6484,9 +6544,16 @@
 
     TYPES.forEach((type) => {
       const option = `<option value="${type}">${typeLabel(type)}</option>`;
+      byId("editType").insertAdjacentHTML("beforeend", option);
       byId("locationType").insertAdjacentHTML("beforeend", option);
       byId("batchType").insertAdjacentHTML("beforeend", option);
     });
+    byId("editDimensionUnit").onchange = () => changeDimensionUnit("edit");
+    byId("cancelEditPlace").onclick = () => byId("editPlaceDialog").close();
+    byId("editPlaceDialog").oncancel = (event) => {
+      if (byId("saveLocation").disabled) event.preventDefault();
+    };
+    byId("editPlaceForm").onsubmit = saveSelected;
     byId("locationType").value = "cabinet";
     byId("batchType").value = "bin";
     setPrimaryView(initialPrimaryView, false);

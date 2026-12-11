@@ -809,7 +809,7 @@ def test_storage_hierarchy_organize_mode_uses_reviewed_move_flow() -> None:
     assert 'aria-label="Move ${escapeHtml(displayLabel)}"' in storage
     assert 'data-move-search-result="${escapeHtml(location.location_id)}"' in storage
     assert "openMoveLocationDialog(button.dataset.movePlace)" in storage
-    assert "beginLocationEdit(button.dataset.editPlace).catch(" in storage
+    assert "beginLocationEdit(button.dataset.editPlace)" in storage
     assert "openMoveLocationDialog(button.dataset.moveSearchResult)" in storage
     assert 'id="moveLocationCurrentPath" class="item-path"' in storage
     assert "`Currently at ${pathLabel(source.id) || source.id}`" in storage
@@ -1244,8 +1244,7 @@ def test_storage_manager_uses_mobile_master_detail_navigation() -> None:
     assert ".root-open-detail { display:none;" in storage
     assert ".root-entry { display:grid; grid-template-columns:minmax(0,1fr) 44px; gap:4px; }" in storage
     assert ".root-open-detail { display:block; }" in storage
-    assert "if (isMobileStorageView()) {" in storage
-    assert "openLocationDetail(button.dataset.root).catch" in storage
+    assert "selectRootForBrowsing(button.dataset.root, roots)" in storage
     assert "function renderLocationDetailError(error, locationId)" in storage
     assert 'id="retryLocationDetail"' in storage
     assert "await openLocationDetail(locationId)" in storage
@@ -1270,8 +1269,8 @@ def test_storage_manager_exposes_location_contents_and_item_actions() -> None:
     assert 'id="detailEditPlace" class="secondary" type="button">Edit</button>' in storage
     assert 'id="detailMovePlace" class="secondary" type="button">Move</button>' in storage
     assert 'id="detailArchivePlace" class="danger" type="button">Archive place</button>' in storage
-    assert "async function beginLocationEdit(locationId)" in storage
-    assert 'byId("detail").querySelector(".place-details")' in storage
+    assert "function beginLocationEdit(locationId)" in storage
+    assert 'id="editPlaceDialog"' in storage
     assert 'byId("editLabel").select()' in storage
     assert 'byId("detailEditPlace").onclick = () => beginLocationEdit(location.id)' in storage
     assert 'byId("detailMovePlace").onclick = () => openMoveLocationDialog(location.id)' in storage
@@ -1523,7 +1522,7 @@ def test_storage_large_child_lists_use_searchable_progressive_disclosure() -> No
     assert ".inside-progress" in storage
     assert ".inside-toolbar { display:grid; grid-template-columns:1fr;" in storage
     assert ".inside-scopes { display:grid; grid-template-columns:repeat(4,minmax(0,1fr));" in storage
-    assert 'setStatus(error.message || "Place details could not be saved")' in storage
+    assert 'byId("editPlaceError").textContent = error.message || "Place details could not be saved"' in storage
 
 
 def test_storage_manager_defaults_to_item_first_inventory_view() -> None:
@@ -2198,8 +2197,8 @@ def test_storage_manager_assigns_location_light_controllers() -> None:
     assert 'offerUndo(`${target.label} restored`)' in storage
     assert 'offerUndo(`${response.location?.label || response.id} created`)' in storage
     assert 'offerUndo(`Created ${response.created.length} places`)' in storage
-    assert "const savedLocation = locationById(selectedId)" in storage
-    assert 'offerUndo(`${savedLocation?.label || location.label} saved`)' in storage
+    assert "displayLocationLabel(locationById(locationId))} saved" in storage
+    assert 'if (result.interaction_id && result.applied?.length) offerUndo(message)' in storage
     assert 'id="moveLocationDialog"' in storage
     assert 'id="moveLocationSearch"' in storage
     assert 'id="moveLocationDestinations"' in storage
@@ -2281,17 +2280,13 @@ def test_storage_manager_prioritizes_daily_actions_on_phone_screens() -> None:
     settings = storage.index('class="location-settings-group"', contents)
 
     assert overview < primary_actions < contents < settings
-    assert "<summary>Place details</summary>" in storage
-    assert '<details class="location-settings product-disclosure place-details">' in storage
+    assert 'aria-labelledby="editPlaceTitle"' in storage
     assert '<details class="location-settings product-disclosure hardware-settings">' in storage
     assert '<details class="location-settings product-disclosure lifecycle-settings">' in storage
-    assert storage.index("<summary>Place details</summary>") < storage.index(
-        "<summary>Connected hardware "
-    )
     assert storage.index("<summary>Connected hardware ") < storage.index(
         "<summary>Archive or remove</summary>"
     )
-    assert "Save details" in storage
+    assert "Save changes" in storage
     assert "Archive keeps inventory history and can be reversed." in storage
     assert "locationSettingsOpenAttribute" not in storage
     assert (

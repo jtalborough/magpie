@@ -2,6 +2,9 @@
   "name": "magpie-desktop-checks",
   "private": true,
   "version": "1.0.0",
+  "scripts": {
+    "test:places": "node places.cjs"
+  },
   "devDependencies": {
     "jsdom": "26.0.0",
     "playwright": "1.55.0"
