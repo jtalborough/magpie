@@ -86,6 +86,7 @@ from .locations import (
     generate_cells,
     location_path,
     match_locations,
+    split_put_destination,
     normalize_binding_kind,
     normalize_location_type,
     pixels_from_binding,
@@ -134,6 +135,7 @@ from .repositories import (
 from .responses_client import OpenAIResponsesClient
 from .store import (
     InventoryAuditConflictError,
+    PlacementExistsError,
     InventoryCatalogPage,
     SearchResult,
     _placement_rule_conflicts,
@@ -204,6 +206,7 @@ APP_SHELL_PATHS = (
     "/location-display.js",
     "/confirmation.js",
     "/photo-utils.js",
+    "/place-item.js",
     "/jsqr.min.js",
     "/manifest.webmanifest",
     "/app-icon.svg",
@@ -218,6 +221,7 @@ NETWORK_FIRST_SHELL_PATHS = (
     "/location-display.js",
     "/confirmation.js",
     "/photo-utils.js",
+    "/place-item.js",
 )
 PUBLIC_GET_PATHS = frozenset(
     (
@@ -869,6 +873,7 @@ class RuleUpdateRequest(BaseModel):
 
 
 class LocationItemRequest(BaseModel):
+    create_only: bool = False
     name: str
     quantity: float = 1
     unit: str = "each"
@@ -2947,6 +2952,10 @@ def create_app(
     @app.get("/confirmation.js")
     def confirmation_script() -> Response:
         return _static_asset("confirmation.js", "text/javascript; charset=utf-8")
+
+    @app.get("/place-item.js")
+    def place_item_script() -> Response:
+        return _static_asset("place-item.js", "text/javascript; charset=utf-8")
 
     @app.get("/photo-utils.js")
     def photo_utils_script() -> Response:
@@ -10229,16 +10238,18 @@ self.addEventListener("fetch", (event) => {
                 re.I,
             )
             or re.search(
-                r"\bput\b.+\b(?:in|into|inside)\b",
+                r"\b(?:put|place)\b.+\b(?:in|into|inside)\b",
                 cleaned,
                 re.I,
             )
         )
 
     def _strip_put_intent(text: str) -> str:
+        if re.match(r"^(?:please\s+)?place\b", text.strip(), re.I) and not _put_away_requested(text):
+            return text.strip()
         match = re.match(
             r"^(?:(?:please|let(?:'s| us)|can you|could you|would you)\s+)*"
-            r"(?:put away|put|store|file|stash|stow)\s+"
+            r"(?:put away|put|place|store|file|stash|stow)\s+"
             r"(?:(?:this|that|these|those|the)\s+)?(.+)$",
             text.strip(),
             re.I,
@@ -12498,6 +12509,7 @@ self.addEventListener("fetch", (event) => {
             ),
             route="/assistant/chat",
             put_away_intent=_put_away_requested(chat_text),
+            literal_place=bool(re.match(r"^(?:please\s+)?place\s+", chat_text, re.I)),
         )
         return annotate_voice({
             "ok": True,
@@ -14989,28 +15001,11 @@ self.addEventListener("fetch", (event) => {
         *,
         route: str = "/assistant/ask",
         put_away_intent: bool = False,
+        literal_place: bool = False,
         recorded_command: str | None = None,
     ) -> dict[str, object]:
         """One input, no verbs needed: if you already have the item, find + light
         it; if you don't, put it away — pick an existing empty bin and light it."""
-        def explicit_destination(text: str) -> tuple[str, str | None]:
-            candidates: list[tuple[str, str]] = []
-            for location in locations.all():
-                for alias in {location.id, location.label}:
-                    cleaned_alias = str(alias or "").strip()
-                    if cleaned_alias:
-                        candidates.append((cleaned_alias, location.id))
-            candidates.sort(key=lambda candidate: len(candidate[0]), reverse=True)
-            for alias, location_id in candidates:
-                match = re.fullmatch(
-                    rf"(?P<item>.+?)\s+(?:in|into)\s+(?:the\s+)?{re.escape(alias)}",
-                    text.strip(" .?!"),
-                    re.I,
-                )
-                if match and match.group("item").strip():
-                    return match.group("item").strip(), location_id
-            return text, None
-
         def explicit_quantity(text: str) -> tuple[str, float, str | None]:
             match = re.fullmatch(
                 r"(?:(?:add|adding)\s+)?(?:another\s+)?"
@@ -15049,7 +15044,18 @@ self.addEventListener("fetch", (event) => {
             unit = unit_aliases.get(raw_unit, raw_unit or None)
             return item, float(match.group("quantity")), unit
 
-        item_query, requested_destination_id = explicit_destination(request.query)
+        item_query, reference, matches = split_put_destination(request.query, locations)
+        requested_destination = matches[0] if len(matches) == 1 else None
+        requested_destination_id = requested_destination.id if requested_destination else None
+        destination_problem = ""
+        if len(matches) > 1:
+            paths = [" › ".join(str(node["label"]) for node in _path_for(match.id)) for match in matches[:5]]
+            destination_problem = f"Which {reference} did you mean? " + "; ".join(paths)
+        elif literal_place and reference:
+            if requested_destination is None:
+                destination_problem = f"I could not find {reference}. Which place should hold this item?"
+            elif not requested_destination.accepts_items:
+                destination_problem = f"{reference} contains places. Choose a drawer, shelf or bin inside it."
         item_query, stated_quantity, stated_unit = explicit_quantity(item_query)
         name = normalized_query(item_query)
         locked_destination_id = (
@@ -15154,6 +15160,8 @@ self.addEventListener("fetch", (event) => {
                 if destination is not None
                 else "location"
             )
+            if "using the destination named in your request" in raw_reasons:
+                return f"you named {destination_label} in your request"
             if "using the destination selected in Places" in raw_reasons:
                 return f"you selected {destination_label} in Places"
             explicit_size = re.search(
@@ -15289,6 +15297,12 @@ self.addEventListener("fetch", (event) => {
                 ],
             }
 
+        if destination_problem and not locked_destination_id:
+            return logged({"action":"clarify", "message":destination_problem, "plan":[], "lit":False})
+        destination_reason = "using the destination selected in Places"
+        if put_away_intent and requested_destination and requested_destination.accepts_items and not locked_destination_id:
+            locked_destination_id = requested_destination_id
+            destination_reason = "using the destination named in your request"
         if not name and not photos:
             return logged(
                 {
@@ -15399,7 +15413,7 @@ self.addEventListener("fetch", (event) => {
                 }
             ]
             placement_reasons = (
-                ["using the destination selected in Places"]
+                [destination_reason]
                 if uses_locked_destination
                 else ["learned placement rule"]
                 if uses_learned_rule
@@ -15408,7 +15422,7 @@ self.addEventListener("fetch", (event) => {
                 else ["matching items already stored there"]
             )
             display_reason = (
-                f"you selected {path[-1]['label'] if path else destination_id} in Places"
+                user_placement_reason([destination_reason], size_reason="", destination_id=destination_id)
                 if uses_locked_destination
                 else f"this follows your placement rule for {top.name}"
                 if uses_learned_rule
@@ -15418,6 +15432,8 @@ self.addEventListener("fetch", (event) => {
             )
             message_prefix = (
                 f"Put this {top.name} in {place}, the destination you selected. "
+                if uses_locked_destination and request.destination_locked
+                else f"Put this {top.name} in {place}. "
                 if uses_locked_destination
                 else f"Put this {top.name} in {place}, following your placement rule. "
                 if uses_learned_rule
@@ -15539,13 +15555,15 @@ self.addEventListener("fetch", (event) => {
         if _llm_key_present(cfg) and photos:
             try:
                 draft = enrich_item_draft(
-                    request.query or "Identify this item.",
+                    item_query or "Identify this item.",
                     photos=photos,
                     client=llm_client,
                     photo_loader=store.photo_content,
                 )
             except LlmError:
                 pass
+        if literal_place and requested_destination_id and item_query.casefold() not in {"it", "this", "these", "that", "those", "them"}:
+            draft["name"] = item_query
         if stated_quantity != 1.0 or stated_unit:
             draft["quantity"] = stated_quantity
             draft["unit"] = stated_unit or str(draft.get("unit") or "each")
@@ -15592,7 +15610,7 @@ self.addEventListener("fetch", (event) => {
             {
                 "location_id": locked_destination_id,
                 "score": None,
-                "reasons": ["using the destination selected in Places"],
+                "reasons": [destination_reason],
             }
             if locked_destination_id
             else _put_away_destination(
@@ -18263,14 +18281,23 @@ self.addEventListener("fetch", (event) => {
                 status_code=400,
                 detail="that place organizes storage but does not hold items directly",
             )
-        item_id = store.upsert_item(name=request.name)
-        store.put_inventory(
-            item_id=item_id,
-            bin_id=location_id,
-            quantity=request.quantity,
-            unit=request.unit,
-            normalize_bin=False,
-        )
+        if request.create_only and (not request.name.strip() or not 0 < request.quantity < float("inf")):
+            raise HTTPException(status_code=400, detail="Enter an item name and a positive quantity.")
+        item_id = store.upsert_item(name=request.name, preserve_details=request.create_only)
+        try:
+            store.put_inventory(
+                item_id=item_id,
+                bin_id=location_id,
+                quantity=request.quantity,
+                unit=request.unit,
+                normalize_bin=False,
+                create_only=request.create_only,
+            )
+        except PlacementExistsError as exc:
+            raise HTTPException(status_code=409, detail={
+                "message": "This item is already here. Open the item to edit its quantity.",
+                "item_id": item_id,
+            }) from exc
         response = {"ok": True, "item_id": item_id, "location_id": location_id}
         interaction_id = _record_manual_inventory_interaction(
             command=f"manual add {request.name} to {location_id}",

@@ -1185,3 +1185,17 @@ html {
     min-width: 44px !important;
   }
 }
+
+dialog.place-item-dialog {
+  box-sizing:border-box; width:min(420px,calc(100vw - 24px)); max-height:calc(100dvh - 24px);
+  padding:20px; border:1px solid var(--line); border-radius:8px;
+  color:var(--text); background:var(--surface); box-shadow:var(--shadow);
+}
+.place-item-dialog::backdrop { background:var(--overlay); }
+.place-item-dialog h2 { margin:0; font-size:20px; }
+.place-item-dialog #addItemPath { margin:5px 0 18px; color:var(--muted); overflow-wrap:anywhere; }
+.place-item-dialog fieldset { display:grid; gap:12px; border:0; padding:0; margin:0; min-width:0; }
+.place-item-dialog label { display:grid; gap:5px; }
+.place-item-dialog .actions { display:flex; justify-content:flex-end; gap:8px; margin-top:18px; }
+.place-item-dialog [role=alert] { color:var(--danger); }
+.place-item-dialog [role=alert]:empty { display:none; }

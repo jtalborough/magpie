@@ -96,7 +96,7 @@ class MemoryPostgrest:
         self.tables[table].append(row)
         return [deepcopy(row)] if return_rows else []
 
-    def upsert(self, table, values, *, on_conflict, return_rows=True):
+    def upsert(self, table, values, *, on_conflict, return_rows=True, ignore_duplicates=False):
         keys = on_conflict.split(",")
         existing = next(
             (
@@ -108,6 +108,8 @@ class MemoryPostgrest:
         )
         if existing is None:
             return self.insert(table, values, return_rows=return_rows)
+        if ignore_duplicates:
+            return []
         existing.update(deepcopy(values))
         return [deepcopy(existing)] if return_rows else []
 
@@ -489,6 +491,19 @@ def test_review_move_merge_remove_and_history() -> None:
     )
     assert repository.item_events(item_id)[0]["note"] == "resolved missing placement"
     assert repository.list_inventory() == []
+
+
+def test_direct_entry_preserves_an_existing_supabase_placement():
+    _, repository = _repository()
+    item_id = repository.upsert_item(name="Probe", category="sensors")
+    repository.put_inventory(item_id=item_id, bin_id="B001", quantity=7, unit="each")
+    repository.upsert_item(name="Probe", preserve_details=True)
+    with pytest.raises(ValueError):
+        repository.put_inventory(
+            item_id=item_id, bin_id="B001", quantity=1, unit="each", create_only=True
+        )
+    [row] = repository.item_inventory(item_id)
+    assert (row.quantity, row.category) == (7, "sensors")
 
 
 def test_put_inventory_invalidates_a_cache_primed_before_the_write() -> None:

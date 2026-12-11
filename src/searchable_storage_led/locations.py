@@ -149,6 +149,7 @@ def match_locations(
     locations,
     *,
     active: bool | None = True,
+    prefer_label: bool = False,
 ) -> list[Location]:
     """Match an id, label, or qualified path without guessing between duplicates."""
     raw = re.sub(r"\s+", " ", str(reference or "")).strip(" .?!")
@@ -164,42 +165,60 @@ def match_locations(
         return re.sub(r"\s+", " ", str(value or "")).strip().casefold()
 
     exact_ids = [location for location in rows if normalized(location.id) == normalized(raw)]
-    if exact_ids:
+    if exact_ids and not prefer_label:
         return exact_ids
-
-    parts: list[str] = []
-    if re.search(r"\s*(?:>|/)\s*", raw):
-        parts = [part for part in re.split(r"\s*(?:>|/)\s*", raw) if part]
-    else:
-        natural = re.fullmatch(
-            r"(?P<child>.+?)\s+(?:in|inside|under|within)\s+(?P<parent>.+)",
-            raw,
-            re.I,
-        )
-        if natural:
-            parts = [natural.group("parent"), natural.group("child")]
-
-    if parts:
-        wanted = [normalized(part) for part in parts]
-        matches: list[Location] = []
-        for location in rows:
-            path = location_path(locations, location.id)
-            if len(path) < len(wanted):
-                continue
-            tail = path[-len(wanted) :]
-            if all(
-                expected in {normalized(node.id), normalized(node.label)}
-                for expected, node in zip(wanted, tail, strict=True)
-            ):
-                matches.append(location)
-        return matches
 
     lowered = normalized(raw)
     label_matches = [location for location in rows if normalized(location.label) == lowered]
     if label_matches:
         return label_matches
+    if exact_ids:
+        return exact_ids
+
+    def named(node: Location, name: str) -> bool:
+        return normalized(name) in {normalized(node.id), normalized(node.label)}
+
+    if re.search(r"[>/]", raw):
+        parts = [part for part in re.split(r"\s*[>/]\s*", raw) if part]
+        matches = []
+        for location in rows:
+            path = location_path(locations, location.id)
+            if parts and len(path) >= len(parts) and all(
+                named(node, part) for node, part in zip(path[-len(parts):], parts, strict=True)
+            ):
+                matches.append(location)
+        return matches
+
+    natural = re.fullmatch(
+        r"(?:the\s+)?(?P<child>.+?)\s+(?:of|in|inside|under|within)\s+(?:the\s+)?(?P<parent>.+)",
+        raw, re.I,
+    )
+    if natural:
+        parent = natural.group("parent")
+        parents = {node.id for node in rows if named(node, parent)}
+        if not parents and re.search(r"\bcab$", parent, re.I):
+            expanded = re.sub(r"\bcab$", "cabinet", parent, flags=re.I)
+            parents = {node.id for node in rows if named(node, expanded)}
+        return [
+            node for node in rows
+            if named(node, natural.group("child"))
+            and any(ancestor.id in parents for ancestor in location_path(locations, node.id)[:-1])
+        ]
     slug = re.sub(r"[^a-z0-9]+", "-", raw.casefold()).strip("-")
     return [location for location in rows if location.id.casefold() == slug]
+
+
+def split_put_destination(text: str, locations) -> tuple[str, str, list[Location]]:
+    """Keep words inside the item name until a suffix names a known place."""
+    query = text.strip(" .?!")
+    first_reference = ""
+    for separator in re.finditer(r"\s+(?:in|into|inside)\s+(?:the\s+)?", query, re.I):
+        reference = query[separator.end():]
+        first_reference = first_reference or reference
+        matches = match_locations(reference, locations, active=True, prefer_label=True)
+        if matches:
+            return query[:separator.start()].strip(), reference, matches
+    return query, first_reference, []
 
 
 @dataclass(frozen=True)

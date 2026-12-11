@@ -20,6 +20,7 @@ from .locations import (
 )
 from .store import (
     InventoryAuditConflictError,
+    PlacementExistsError,
     InventoryCatalogPage,
     LearnedRule,
     LearnedSizeRule,
@@ -774,6 +775,7 @@ class SupabaseInventoryRepository:
         category: str = "",
         aliases: list[str] | None = None,
         photo_ids: list[int] | None = None,
+        preserve_details: bool = False,
     ) -> int:
         clean_name = name.strip()
         if not clean_name:
@@ -807,8 +809,7 @@ class SupabaseInventoryRepository:
             {
                 "workspace_id": self.workspace_id,
                 "name": clean_name,
-                "description": description.strip(),
-                "category": category.strip(),
+                **({} if preserve_details else {"description": description.strip(), "category": category.strip()}),
                 "active": True,
                 "archived_at": None,
             },
@@ -1016,13 +1017,14 @@ class SupabaseInventoryRepository:
         needs_review: bool = False,
         review_reason: str = "",
         normalize_bin: bool = True,
+        create_only: bool = False,
     ) -> None:
         location_code = (
             normalize_inventory_location_id(bin_id) if normalize_bin else bin_id
         )
         item = self._require_item(item_id)
         location = self._require_location(location_code)
-        self.client.upsert(
+        written = self.client.upsert(
             "inventory_entries",
             {
                 "workspace_id": self.workspace_id,
@@ -1035,7 +1037,10 @@ class SupabaseInventoryRepository:
                 "review_reason": review_reason.strip() if needs_review else "",
             },
             on_conflict="workspace_id,item_id,location_id",
+            ignore_duplicates=create_only,
         )
+        if create_only and not written:
+            raise PlacementExistsError
         changes: dict[str, object] = {
             "last_seen_location_id": str(location["id"]),
             "active": True,

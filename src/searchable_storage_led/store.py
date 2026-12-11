@@ -41,6 +41,10 @@ class SearchResult:
         return asdict(self)
 
 
+class PlacementExistsError(ValueError):
+    """This item already has a quantity in the selected place."""
+
+
 class InventoryAuditConflictError(ValueError):
     """Inventory changed after a physical contents check was opened."""
 
@@ -297,6 +301,7 @@ class InventoryStore:
         category: str = "",
         aliases: list[str] | None = None,
         photo_ids: list[int] | None = None,
+        preserve_details: bool = False,
     ) -> int:
         aliases = aliases or []
         photo_ids = photo_ids or []
@@ -333,8 +338,8 @@ class InventoryStore:
                 INSERT INTO items(name, description, category, dimensions_json)
                 VALUES (?, ?, ?, ?)
                 ON CONFLICT(name) DO UPDATE SET
-                    description = excluded.description,
-                    category = excluded.category,
+                    description = CASE WHEN ? THEN items.description ELSE excluded.description END,
+                    category = CASE WHEN ? THEN items.category ELSE excluded.category END,
                     active = 1,
                     archived_at = NULL,
                     updated_at = CURRENT_TIMESTAMP
@@ -344,6 +349,8 @@ class InventoryStore:
                     description.strip(),
                     category.strip(),
                     json.dumps(dimensions, sort_keys=True) if dimensions else None,
+                    preserve_details,
+                    preserve_details,
                 ),
             )
             item_id = int(
@@ -756,6 +763,7 @@ class InventoryStore:
         needs_review: bool = False,
         review_reason: str = "",
         normalize_bin: bool = True,
+        create_only: bool = False,
     ) -> None:
         # Cabinet bins normalize to "B###"; arbitrary location ids (pouches,
         # shelves) are stored verbatim so they round-trip with the locations tree.
@@ -763,7 +771,7 @@ class InventoryStore:
             normalize_inventory_location_id(bin_id) if normalize_bin else bin_id
         )
         with self.connect() as conn:
-            conn.execute(
+            written = conn.execute(
                 """
                 INSERT INTO inventory(item_id, bin_id, quantity, unit, needs_review, review_reason)
                 VALUES (?, ?, ?, ?, ?, ?)
@@ -773,6 +781,7 @@ class InventoryStore:
                     needs_review = excluded.needs_review,
                     review_reason = excluded.review_reason,
                     updated_at = CURRENT_TIMESTAMP
+                WHERE NOT ?
                 """,
                 (
                     item_id,
@@ -781,8 +790,11 @@ class InventoryStore:
                     unit.strip() or "each",
                     1 if needs_review else 0,
                     review_reason.strip() if needs_review else "",
+                    create_only,
                 ),
             )
+            if not written.rowcount:
+                raise PlacementExistsError
             conn.execute(
                 """
                 INSERT INTO events(event_type, item_id, bin_id, quantity, note)

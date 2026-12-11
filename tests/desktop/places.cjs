@@ -9,6 +9,7 @@ async function checkPlaces(browser, width) {
   const root = {id: "workshop", label: "Workshop", type: "room", active: true};
   const drawer = {id: "drawer", parent_id: root.id, type: "drawer", label: "Drawer", active: true, accepts_items: true, capacity_class: "small"};
   let updates = 0;
+  const contents = [];
   await page.route("http://magpie.test/**", async route => {
     const url = new URL(route.request().url());
     const name = path.basename(url.pathname);
@@ -24,11 +25,28 @@ async function checkPlaces(browser, width) {
       if (updates === 1) return route.fulfill({status: 409, json: {detail: "Name already in use"}});
       drawer.label = route.request().postDataJSON().label;
     }
-    if (url.pathname === "/locations/drawer") return route.fulfill({json: {location: drawer, path: [root, drawer]}});
+    if (url.pathname === "/locations/drawer/items") {
+      const item = route.request().postDataJSON();
+      assert.equal(item.quantity, 3);
+      assert.equal(item.create_only, true);
+      contents.push({item_id: 11, bin_id: "drawer", name: item.name, quantity: item.quantity, unit: "each"});
+      return route.fulfill({json: {ok: true, item_id: 11, location_id: "drawer"}});
+    }
+    if (url.pathname === "/locations/drawer/contents") return route.fulfill({json: {items: contents, total: contents.length}});
+    if (url.pathname === "/locations/workshop/tree") return route.fulfill({json: {...root, children: [drawer]}});
+    if (url.pathname === "/locations/drawer") return route.fulfill({json: {location: drawer, path: [root, drawer], children: [], contents}});
     return route.fulfill({json: {}});
   });
 
   await page.goto("http://magpie.test/cabinet");
+  await page.locator("#grid [data-bin-id=drawer]").click();
+  await page.locator("#binDetail").getByRole("button", {name: "Add item"}).click();
+  const mapForm = page.getByRole("dialog", {name: "Add item"});
+  assert((await mapForm.innerText()).includes("Workshop › Drawer"));
+  await mapForm.getByLabel("Item name").fill("Spare nozzle");
+  await mapForm.getByLabel("Quantity").fill("3");
+  await mapForm.getByRole("button", {name: "Add item"}).click();
+  await page.locator("#binDetail").getByText("Spare nozzle", {exact: true}).waitFor();
   const managerRequest = page.waitForRequest(request =>
     request.resourceType() === "document" && new URL(request.url()).pathname === "/storage");
   await page.getByRole("button", {name: "Manage places", exact: true}).click();
@@ -70,6 +88,13 @@ async function checkPlaces(browser, width) {
   await page.locator(".location-overview h3").getByText("Bolts", {exact: true}).waitFor();
   assert.equal(new URL(page.url()).searchParams.get("location"), "drawer");
   assert.equal(updates, 2);
+  await page.getByRole("button", {name: "Add item", exact: true}).click({timeout: 2000});
+  const addItem = page.getByRole("dialog", {name: "Add item"});
+  assert((await addItem.innerText()).includes("Workshop"));
+  await addItem.getByLabel("Item name").fill("Knurled nut");
+  await addItem.getByLabel("Quantity").fill("3");
+  await addItem.getByRole("button", {name: "Add item", exact: true}).click();
+  await page.locator("#locationContents").getByText("Knurled nut", {exact: true}).waitFor();
   await page.close();
 }
 
@@ -77,7 +102,7 @@ async function checkPlaces(browser, width) {
   const browser = await chromium.launch({channel: process.env.CHROME_CHANNEL || undefined});
   try {
     for (const width of [390, 1366]) await checkPlaces(browser, width);
-    console.log("PASS: browse, edit selected place, cancel, retry failed save and see renamed place on phone and desktop");
+    console.log("PASS: browse and edit places, then add drawer inventory directly from the map and Places on phone and desktop");
   } finally {
     await browser.close();
   }

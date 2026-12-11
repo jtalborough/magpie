@@ -25,6 +25,7 @@ from .locations import (
     default_accepts_items,
     location_path,
     match_locations,
+    split_put_destination,
     normalize_internal_dimensions,
     normalize_location_type,
 )
@@ -1898,6 +1899,23 @@ def proposed_plan_rejection_reason(
     locations: LocationStore,
     conversation_history: list[dict] | None = None,
 ) -> str:
+    place_command = re.match(r"^(?:please\s+)?place\s+(?:the\s+)?(.+)$", text.strip(), re.I)
+    if place_command and len(plan) == 1 and plan[0].get("tool") == "put_item":
+        item, reference, matches = split_put_destination(place_command.group(1), locations)
+        if reference and len(matches) != 1:
+            return f"ask which place the user meant by '{reference}' before storing the item"
+        if matches:
+            args = plan[0].get("arguments") or {}
+            target = match_locations(args.get("location_id"), locations)
+            if len(target) != 1 or target[0].id != matches[0].id:
+                return f"the user requested the existing destination {matches[0].id}"
+            title = str(args.get("item") or "")
+            _, _, title_destinations = split_put_destination(title, locations)
+            if title.casefold() != item.casefold() and (
+                title.casefold() == reference.casefold() or matches[0] in title_destinations
+            ):
+                return f"use the item name from '{item}'; keep the destination '{reference}' out of the name"
+
     explicit_put_destinations = {
         normalize_bin_id(match.group(1).replace(" ", ""))
         for match in re.finditer(

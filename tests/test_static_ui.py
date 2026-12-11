@@ -4830,7 +4830,7 @@ def test_voice_putaway_can_resume_after_ui_only_place_creation() -> None:
     assert '`Choose existing (${existingDestinationCount})`' in storage
     assert 'Continue put-away here</a>' in storage
     assert "showArchived || resumePutAway" in storage
-    assert 'resumePutAway ? "Continue put-away here" : "Put something here"' in storage
+    assert 'resumePutAway ? "Continue put-away here" : "Ask Magpie"' in storage
     assert 'openStorageSetup({destination:suggestion})' in storage
     assert "if (!roots.length) openStorageSetup({destination:suggestion});" in storage
     assert "suggestedParent || contextualParent || onlyRoot || null" in storage

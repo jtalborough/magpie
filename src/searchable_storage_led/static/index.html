@@ -25,6 +25,7 @@
   <script src="/location-display.js"></script>
   <script src="/confirmation.js"></script>
   <script src="/photo-utils.js"></script>
+  <script src="/place-item.js"></script>
   <title>Magpie Storage</title>
   <style>
     * { box-sizing: border-box; }
@@ -1146,7 +1147,7 @@
       });
       if (document.body.classList.contains("desktop-workspace")) {
         byId("binDetail").querySelectorAll(":scope > .actions").forEach((actions) => {
-          const secondary = [...actions.children].filter((control) => !control.matches("[data-open], .desktop-location-more"));
+          const secondary = [...actions.children].filter((control) => !control.matches("[data-open], [data-add-item], .desktop-location-more"));
           if (!secondary.length) return;
           const more = document.createElement("details");
           more.className = "desktop-location-more";
@@ -2448,6 +2449,7 @@
         <strong class="location-name">${escapeHtml(loc.label || id)}</strong>
         <div class="muted">${escapeHtml(loc.type)}${loc.grid ? ` · grid ${loc.grid.cols}×${loc.grid.rows}` : ""}${loc.is_lit ? " · lit" : ""}${hardwareCount ? ` · ${hardwareCount} hardware binding${hardwareCount === 1 ? "" : "s"}` : ""}</div>
         <div class="actions">
+          ${loc.accepts_items && loc.active !== false ? '<button data-add-item type="button">Add item</button>' : ""}
           ${isContainer ? `<button data-open="${escapeHtml(id)}">Open ▸</button><button class="secondary" data-add-inside="${escapeHtml(id)}">Add inside in Storage</button>` : ""}
           <button class="secondary" data-print-label="${escapeHtml(id)}">Print Label</button>
           <a class="button-link secondary" href="/locations/${encodeURIComponent(id)}/labels.html" target="_blank" rel="noreferrer">Label Sheet</a>
@@ -2470,6 +2472,14 @@
       });
       compactCabinetItemActions();
       if (openBtn) openBtn.onclick = () => selectContainer(id);
+      const addItem = byId("binDetail").querySelector("[data-add-item]");
+      if (addItem) addItem.onclick = async () => {
+        const name = await openPlaceItemForm(id, MagpieLocationDisplay.pathText(data.path, [], " › ") || loc.label);
+        if (name && selectedBin === id) {
+          await selectChildLocation(id);
+          setStatus(`${name} added to ${loc.label}`);
+        }
+      };
       const addInsideBtn = byId("binDetail").querySelector("[data-add-inside]");
       if (addInsideBtn) addInsideBtn.onclick = () => openStorageManager(id, "inside");
       byId("binDetail").querySelector("[data-print-label]").onclick = () => printLocationLabel(id);
