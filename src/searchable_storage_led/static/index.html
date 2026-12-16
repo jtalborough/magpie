@@ -11,8 +11,8 @@
     }
   </script>
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#19273d" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#fffffc" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1c2620" media="(prefers-color-scheme: dark)">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Magpie">
@@ -753,7 +753,10 @@
     .map-settings #layoutMeta { max-width:none; text-align:left; }
     .cabinet-workspace #containerTabs { align-self:flex-start; display:flex; max-width:100%; gap:2px; padding:3px; margin:0 0 16px; border:0; border-radius:11px; background:var(--surface-inset); overflow-x:auto; flex-wrap:nowrap; }
     .cabinet-workspace #containerTabs .tab { flex:0 0 auto; background:transparent; color:var(--muted); border:0; border-radius:8px; padding:7px 13px; }
-    .cabinet-workspace #containerTabs .active { background:var(--surface); color:var(--text); box-shadow:0 1px 4px rgb(10 25 45 / 13%); }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="kiosk"]) .cabinet-workspace #containerTabs .active { background:#4b6b58; color:var(--text); }
+    }
+    .cabinet-workspace #containerTabs .active { background:var(--surface); color:var(--accent-strong); box-shadow:0 1px 4px rgb(34 44 28 / 13%); }
     .cabinet-workspace #managePlacesTab { margin-left:auto; color:var(--accent-strong); }
     .cabinet-workspace #grid .bin:not(.lit, .lit-color) { box-shadow:var(--control-shadow); }
     .cabinet-workspace #grid > .bin:is(.small, .medium, .large) { font-variant-numeric:tabular-nums; letter-spacing:.025em; }

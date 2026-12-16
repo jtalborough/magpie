@@ -1530,12 +1530,11 @@ def test_storage_manager_defaults_to_item_first_inventory_view() -> None:
     theme = THEME_CSS.read_text(encoding="utf-8")
 
     assert '<meta name="color-scheme" content="light dark">' in storage
-    assert "--bg: #f1f5fa;" in theme
-    assert "--surface-muted: #e9eff7;" in theme
-    assert "--surface-hover: #edf3fc;" in theme
+    assert "--bg: #fbf8f1;" in theme
+    assert "--surface-muted: #f0eee6;" in theme
+    assert "--surface-hover: #edf2e7;" in theme
     assert "--warning-soft: #fff8e7;" in theme
-    assert "--blue-soft: #eef5fb;" in theme
-    assert "--accent: #165acb;" in theme
+    assert "--accent: #086246;" in theme
     assert "--small: var(--soft);" in theme
     assert 'class="product-header"' in storage
     assert 'class="brand product-brand"' in storage
@@ -4059,10 +4058,10 @@ def test_storage_progressively_renders_large_hierarchies_and_reveals_selection()
 def test_shared_product_mark_uses_one_brand_treatment() -> None:
     theme = THEME_CSS.read_text(encoding="utf-8")
 
-    assert "--brand: #142844;" in theme
+    assert "--brand: #20271f;" in theme
     assert "--brand-ink: #ffffff;" in theme
     assert "--signal: #d4a72c;" in theme
-    assert 'background: var(--brand) url("/app-icon.svg") center / cover no-repeat;' in theme
+    assert 'background: transparent url("/app-icon.svg") center / cover no-repeat;' in theme
     assert "color: transparent;" in theme
     assert "box-shadow: 0 1px 3px" in theme
 
@@ -5087,11 +5086,11 @@ def test_all_browser_surfaces_load_shared_auth_session_shell() -> None:
     assert 'class="magpie-auth-delete"' in script
     assert 'window.fetch("/account", {method: "DELETE"})' in script
     assert 'saveSession(null)' in script
-    assert "background:var(--bg,#f5f6f8)" in script
-    assert "background:var(--surface,#fff)" in script
-    assert "color:var(--text,#171a1f)" in script
-    assert "border:1px solid var(--line,#d7dfdc)" in script
-    assert "outline:3px solid var(--focus-ring,#8dc8be)" in script
+    assert "background:var(--bg,#fbf8f1)" in script
+    assert "background:var(--surface,#fffffc)" in script
+    assert "color:var(--text,#20271f)" in script
+    assert "border:1px solid var(--line,#e4e2d7)" in script
+    assert "outline:3px solid var(--focus-ring,#347952)" in script
     assert "@media (pointer:coarse)" in script
     assert "background:#f5f6f8" not in script
     assert "border:1px solid #d9dee7" not in script

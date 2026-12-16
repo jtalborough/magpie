@@ -1,7 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="96" fill="#165acb"/>
-  <path d="M132 164h248v184H132z" fill="#f8fafc"/>
-  <path d="M166 204h72v48h-72zm108 0h72v48h-72zM166 286h72v48h-72zm108 0h72v48h-72z" fill="#165acb"/>
-  <circle cx="256" cy="104" r="38" fill="#111827"/>
-  <path d="M235 101l21-55 21 55 55 21-55 21-21 55-21-55-55-21z" fill="#fbbf24"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="honey" x2=".16" y2="1">
+      <stop stop-color="#ffdc79"/>
+      <stop offset="1" stop-color="#f5a92e"/>
+    </linearGradient>
+    <linearGradient id="wing" x1=".1" y1="1" x2=".91" y2=".17">
+      <stop stop-color="#0f453e"/>
+      <stop offset=".54" stop-color="#147458"/>
+      <stop offset="1" stop-color="#43ad80"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="28" fill="url(#honey)"/>
+  <g id="bird">
+    <path fill="#121f1b" d="M15 111 49 53 77 79C55 84 38 106 15 111Z"/>
+    <path fill="#fffef6" d="M44 79 76 41 97 66C92 91 66 97 44 79Z"/>
+    <path fill="#121f1b" d="M39 64C50 48 54 33 64 24 78 12 100 19 104 37L120 44 102 49Q98 54 97 66C87 65 80 60 77 56L58 73Z"/>
+    <path fill="#121f1b" d="M10 88C32 77 39 45 61 45Q74 45 77 56C68 80 39 94 10 88Z"/>
+    <path fill="url(#wing)" d="M10 88C32 77 39 45 61 45Q66 45 70 50C56 73 34 86 10 88Z"/>
+    <path fill="#fffef6" d="M19 82C36 66 42 42 62 42 71 42 76 48 77 56 51 51 41 76 19 82Z"/>
+    <circle cx="90" cy="35" r="3.7" fill="#fffef6"/>
+  </g>
 </svg>

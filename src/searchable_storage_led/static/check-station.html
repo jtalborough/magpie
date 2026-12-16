@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#19273d" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#fffffc" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1c2620" media="(prefers-color-scheme: dark)">
   <title>Check Station - Magpie</title>
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="/app-icon.svg" type="image/svg+xml">
@@ -27,7 +27,7 @@
     main { width:min(1120px,100%); margin:0 auto; padding:22px 18px 40px; }
     .status-line { min-height:42px; display:flex; align-items:center; gap:10px; margin-bottom:18px; padding:9px 12px; border:1px solid var(--line); border-radius:6px; background:var(--surface); color:var(--muted); font-size:13px; }
     .status-action { min-height:34px; display:inline-flex; align-items:center; justify-content:center; margin-left:auto; padding:6px 10px; border:1px solid var(--line-strong); border-radius:6px; background:var(--surface); color:var(--accent); font-size:12px; font-weight:750; text-decoration:none; white-space:nowrap; }
-    .status-dot { width:9px; aspect-ratio:1; border-radius:50%; background:#9aa5a1; }
+    .status-dot { width:9px; aspect-ratio:1; border-radius:50%; background:var(--line-strong); }
     .status-line.busy .status-dot { background:#ca8a04; }
     .status-line.setup .status-dot { background:var(--warning); }
     .status-line.ready .status-dot { background:var(--positive); }
@@ -47,11 +47,11 @@
     .photo-stage { min-height:220px; display:grid; place-items:center; border:1px dashed var(--line-strong); border-radius:8px; background:var(--surface-inset); overflow:hidden; }
     .photo-empty { color:var(--muted); font-size:13px; font-weight:700; }
     .photo-list { width:100%; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:2px; }
-    .photo { position:relative; min-height:218px; background:#dfe5e2; }
+    .photo { position:relative; min-height:218px; background:var(--surface-inset); }
     .photo img { width:100%; height:100%; min-height:218px; display:block; object-fit:contain; }
     .photo button { position:absolute; top:8px; right:8px; width:44px; height:44px; border:1px solid rgba(255,255,255,.7); border-radius:50%; background:rgba(23,32,30,.78); color:#fff; font-size:20px; line-height:1; }
     .actions { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-    .button { min-height:46px; display:grid; place-items:center; border:1px solid var(--accent); border-radius:6px; padding:9px 12px; background:var(--accent); color:#fff; text-align:center; text-decoration:none; font-weight:750; }
+    .button { min-height:46px; display:grid; place-items:center; border:1px solid var(--accent); border-radius:6px; padding:9px 12px; background:var(--accent); color:var(--accent-ink); text-align:center; text-decoration:none; font-weight:750; }
     .button.secondary { background:var(--surface); color:var(--accent); }
     .button.quiet { border-color:var(--line); background:var(--surface); color:var(--text); }
     .measurement { display:grid; gap:12px; }
@@ -61,7 +61,7 @@
     .destinations { min-width:0; border-left:1px solid var(--line); padding-left:22px; }
     .destination-list { display:grid; gap:8px; margin-bottom:14px; }
     .destination { width:100%; min-height:62px; display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:12px; padding:10px 12px; border:1px solid var(--line); border-radius:6px; background:var(--surface); color:var(--text); text-align:left; }
-    .destination:hover { border-color:#83b8af; }
+    .destination:hover { border-color:var(--accent); }
     .destination.selected { border:2px solid var(--accent); padding:9px 11px; background:var(--soft); }
     .destination strong { display:block; font-size:14px; overflow-wrap:anywhere; }
     .destination span { display:block; margin-top:3px; color:var(--muted); font-size:11px; overflow-wrap:anywhere; }

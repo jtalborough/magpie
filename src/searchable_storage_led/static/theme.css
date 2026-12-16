@@ -1,24 +1,24 @@
 :root {
   color-scheme: light;
-  --bg: #f1f5fa;
-  --panel: #ffffff;
-  --surface: #ffffff;
-  --surface-subtle: #f7f9fd;
-  --surface-muted: #e9eff7;
-  --surface-hover: #edf3fc;
-  --surface-inset: #dde7f3;
-  --text: #142844;
-  --ink: #142844;
-  --muted: #50637a;
-  --line: #d3deeb;
-  --line-strong: #acbdd2;
-  --accent: #165acb;
-  --accent-strong: #144ca9;
+  --bg: #fbf8f1;
+  --panel: #fffffc;
+  --surface: #fffffc;
+  --surface-subtle: #fbfaf4;
+  --surface-muted: #f0eee6;
+  --surface-hover: #edf2e7;
+  --surface-inset: #ebe8dd;
+  --text: #20271f;
+  --ink: #20271f;
+  --muted: #565f54;
+  --line: #e4e2d7;
+  --line-strong: #b1b6a5;
+  --accent: #086246;
+  --accent-strong: #094c38;
   --accent-ink: #ffffff;
-  --brand: #142844;
+  --brand: #20271f;
   --brand-ink: #ffffff;
   --signal: #d4a72c;
-  --soft: #e0ecff;
+  --soft: #dceee1;
   --small: var(--soft);
   --surface-soft: var(--soft);
   --danger: #b42318;
@@ -28,15 +28,13 @@
   --warning-soft: #fff8e7;
   --positive: #16785f;
   --positive-soft: #edf8f4;
-  --focus-ring: #79a8fd;
-  --overlay: rgb(11 26 49 / 38%);
-  --blue: #2563a8;
-  --blue-soft: #eef5fb;
-  --medium: #eef2ff;
+  --focus-ring: #347952;
+  --overlay: rgb(24 31 21 / 38%);
+  --medium: #eeeadd;
   --large: #fff4e5;
-  --shadow: 0 12px 32px rgb(20 51 88 / 12%), 0 2px 5px rgb(20 51 88 / 6%);
-  --control-shadow: inset 0 1px rgb(255 255 255 / 45%), 0 1px 2px rgb(23 51 86 / 8%);
-  --panel-shadow: 0 3px 12px rgb(23 51 86 / 6%), 0 1px 2px rgb(23 51 86 / 4%);
+  --shadow: 0 12px 32px rgb(40 49 30 / 12%), 0 2px 5px rgb(40 49 30 / 6%);
+  --control-shadow: inset 0 1px rgb(255 255 255 / 45%), 0 1px 2px rgb(40 49 30 / 8%);
+  --panel-shadow: 0 3px 12px rgb(40 49 30 / 6%), 0 1px 2px rgb(40 49 30 / 4%);
   --dock-space: 286px;
   --mobile-nav-space: 16px;
   --workspace-max: 1420px;
@@ -49,26 +47,26 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="kiosk"]) {
     color-scheme: dark;
-    --bg: #101a2b;
-    --panel: #19273d;
-    --surface: #19273d;
-    --surface-subtle: #1c2c45;
-    --surface-muted: #253852;
-    --surface-hover: #293f5d;
-    --surface-inset: #111f32;
-    --text: #edf4ff;
+    --bg: #101612;
+    --panel: #1c2620;
+    --surface: #1c2620;
+    --surface-subtle: #213025;
+    --surface-muted: #29392c;
+    --surface-hover: #304334;
+    --surface-inset: #0a110e;
+    --text: #f4f2e7;
     --ink: var(--text);
-    --muted: #aec0d8;
-    --line: #324660;
-    --line-strong: #526b8a;
-    --accent: #96b8ff;
-    --accent-strong: #b2ccff;
-    --accent-ink: #10284d;
-    --soft: #233e65;
+    --muted: #bec9bc;
+    --line: #38463d;
+    --line-strong: #586e59;
+    --accent: #9ce3b4;
+    --accent-strong: #b6efc6;
+    --accent-ink: #112d1e;
+    --soft: #204735;
     --small: var(--soft);
     --surface-soft: var(--soft);
-    --brand-ink: #102039;
-    --brand: #edf4ff;
+    --brand-ink: #162419;
+    --brand: #f4f2e7;
     --danger: #ff9b96;
     --danger-ink: #281814;
     --danger-soft: #432927;
@@ -76,15 +74,13 @@
     --warning-soft: #382f21;
     --positive: #82d4aa;
     --positive-soft: #20382c;
-    --blue: #a2c9f0;
-    --blue-soft: #233445;
-    --medium: #2c3046;
+    --medium: #363629;
     --large: #382f23;
-    --focus-ring: #8eb4ff;
-    --control-shadow: inset 0 1px rgb(220 235 255 / 9%), 0 1px 2px rgb(4 10 18 / 20%);
-    --panel-shadow: 0 3px 14px rgb(3 10 20 / 24%), 0 1px 2px rgb(3 10 20 / 12%);
-    --overlay: rgb(4 11 24 / 70%);
-    --shadow: 0 12px 32px rgb(2 8 18 / 32%), 0 2px 5px rgb(2 8 18 / 18%);
+    --focus-ring: #91dfab;
+    --control-shadow: inset 0 1px rgb(240 244 222 / 9%), 0 1px 2px rgb(5 14 7 / 20%);
+    --panel-shadow: 0 3px 14px rgb(5 14 7 / 24%), 0 1px 2px rgb(5 14 7 / 12%);
+    --overlay: rgb(5 14 7 / 70%);
+    --shadow: 0 12px 32px rgb(5 14 7 / 32%), 0 2px 5px rgb(5 14 7 / 18%);
   }
 }
 
@@ -186,7 +182,7 @@ html {
   place-items: center;
   border-radius: 8px;
   overflow: hidden;
-  background: var(--brand) url("/app-icon.svg") center / cover no-repeat;
+  background: transparent url("/app-icon.svg") center / cover no-repeat;
   color: transparent;
   box-shadow: 0 1px 3px color-mix(in srgb, var(--brand) 24%, transparent);
   font-size: 14px;
@@ -1268,7 +1264,7 @@ dialog.place-item-dialog {
   border-radius: 20px;
   color: var(--text);
   background: var(--surface);
-  box-shadow: var(--shadow), 0 22px 60px rgb(7 21 41 / 18%);
+  box-shadow: var(--shadow), 0 22px 60px rgb(22 36 24 / 18%);
 }
 .place-item-dialog::backdrop { background: var(--overlay); backdrop-filter: blur(3px); }
 .place-item-dialog h2 { margin: 0; font-size: 24px; letter-spacing: -.03em; }

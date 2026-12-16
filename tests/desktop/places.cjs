@@ -60,7 +60,14 @@ async function checkPlaces(browser, width) {
   await page.keyboard.press("Tab");
   assert(await page.getByRole("checkbox", {name:"Memorable bin names"}).isVisible());
   await page.keyboard.press("Escape");
-  assert(await mapOptions.evaluate(node => node === document.activeElement));
+  for (const colorScheme of ["dark", "light"]) {
+    await page.emulateMedia({colorScheme});
+    const visibleFocus = await mapOptions.evaluate(node => {
+      const style = getComputedStyle(node);
+      return node.matches(":focus-visible") && style.outlineStyle !== "none" && parseFloat(style.outlineWidth) >= 2;
+    });
+    assert(visibleFocus, `Map options retains a visible keyboard focus indicator in ${colorScheme} appearance`);
+  }
   assert(!await page.getByRole("checkbox", {name:"Memorable bin names"}).isVisible());
   const drawerRow = page.locator("#grid [data-bin-id=drawer]");
   const shelfRow = page.locator("#grid [data-bin-id=shelf]");

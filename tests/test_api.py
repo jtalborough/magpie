@@ -4,10 +4,12 @@ import json
 import sqlite3
 import time
 from concurrent.futures import ThreadPoolExecutor
+from io import BytesIO
 from types import SimpleNamespace
 
 import pytest
 from fastapi.testclient import TestClient
+from PIL import Image
 
 from searchable_storage_led.agent import AgentResult
 from searchable_storage_led.api import VOICE_AGENT_TOOLS, create_app
@@ -12913,14 +12915,17 @@ def test_web_app_manifest_and_icon_are_served(tmp_path) -> None:
     assert "window.MagpieProductShell" in product_shell.text
     assert theme.headers["content-type"].startswith("text/css")
     assert theme.headers["cache-control"] == "no-cache"
-    assert "--accent: #165acb;" in theme.text
+    assert f"--accent: {manifest.json()['theme_color']};" in theme.text
+    assert f"--bg: {manifest.json()['background_color']};" in theme.text
     assert manifest.json()["short_name"] == "Magpie"
     assert manifest.json()["display"] == "standalone"
-    assert manifest.json()["theme_color"] == "#165acb"
+    assert manifest.json()["theme_color"] == "#086246"
     assert manifest.json()["id"] == "/"
     assert manifest.json()["start_url"] == "/mobile?source=pwa"
-    assert manifest.json()["icons"][0]["src"] == "/app-icon-192.png"
-    assert manifest.json()["icons"][1]["src"] == "/app-icon-512.png"
+    build_version = client.get("/build").json()["commit"][:16]
+    assert manifest.json()["icons"][0]["src"] == f"/app-icon-192.png?v={build_version}"
+    assert manifest.json()["icons"][1]["src"] == f"/app-icon-512.png?v={build_version}"
+    assert f'url("/app-icon.svg?v={build_version}")' in theme.text
     assert manifest.json()["icons"][2]["purpose"] == "maskable"
     assert [shortcut["short_name"] for shortcut in manifest.json()["shortcuts"]] == [
         "Find",
@@ -12937,8 +12942,10 @@ def test_web_app_manifest_and_icon_are_served(tmp_path) -> None:
     assert mobile.status_code == 200
     assert "Magpie" in mobile.text
     assert mobile.headers["cache-control"] == "no-cache, no-store, must-revalidate"
-    build_version = client.get("/build").json()["commit"][:16]
     for asset, attribute in [
+        ("manifest.webmanifest", "href"),
+        ("app-icon.svg", "href"),
+        ("apple-touch-icon.png", "href"),
         ("theme.css", "href"),
         ("product-shell.js", "src"),
         ("auth.js", "src"),
@@ -12964,6 +12971,13 @@ def test_web_app_manifest_and_icon_are_served(tmp_path) -> None:
         assert response.content.startswith(b"\x89PNG\r\n\x1a\n")
         assert int.from_bytes(response.content[16:20], "big") == size
         assert int.from_bytes(response.content[20:24], "big") == size
+        with Image.open(BytesIO(response.content)) as image:
+            rgba = image.convert("RGBA")
+            if size == 192:
+                assert rgba.getpixel((0, 0))[3] == 0
+            else:
+                # Platform masks supply the corners on Apple and maskable icons.
+                assert rgba.getchannel("A").getextrema() == (255, 255)
         assert response.headers["cache-control"] == "public, max-age=604800"
 
 
@@ -12996,7 +13010,7 @@ def test_service_worker_serves_installable_app_shell_cache(tmp_path) -> None:
     assert "text/javascript" in response.headers["content-type"]
     assert 'CACHE_NAME = "magpie-shell-' in response.text
     assert 'SCAN_CACHE_NAME = "magpie-scan-shells-v2"' in response.text
-    assert '"/app-icon-192.png"' in response.text
+    assert '"/app-icon-192.png?v=' in response.text
     assert '"/theme.css?v=' in response.text
     assert (
         'NETWORK_FIRST_SHELL = new Set(["/theme.css", "/product-shell.js", '
@@ -13013,8 +13027,8 @@ def test_service_worker_serves_installable_app_shell_cache(tmp_path) -> None:
     assert '"/location-display.js?v=' in response.text
     assert '"/confirmation.js?v=' in response.text
     assert '"/product-shell.js?v=' in response.text
-    assert '"/app-icon-512.png"' in response.text
-    assert '"/apple-touch-icon.png"' in response.text
+    assert '"/app-icon-512.png?v=' in response.text
+    assert '"/apple-touch-icon.png?v=' in response.text
     assert 'event.data.type === "CACHE_SCAN_PAGE"' in response.text
     assert 'path.startsWith("/scan/")' in response.text
     assert 'url.pathname.startsWith("/scan/")' in response.text

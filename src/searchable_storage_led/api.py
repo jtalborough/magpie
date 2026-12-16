@@ -192,6 +192,18 @@ VOICE_AGENT_TOOLS = frozenset(
         "suggest_locations",
     }
 )
+PRODUCT_APPEARANCE_HEAD = """<meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fffffc" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1c2620" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/app-icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">"""
+INSTALL_ASSET_PATHS = (
+    "/manifest.webmanifest",
+    "/app-icon.svg",
+    "/app-icon-192.png",
+    "/app-icon-512.png",
+    "/apple-touch-icon.png",
+)
 APP_SHELL_PATHS = (
     "/",
     "/mobile",
@@ -208,11 +220,7 @@ APP_SHELL_PATHS = (
     "/photo-utils.js",
     "/place-item.js",
     "/jsqr.min.js",
-    "/manifest.webmanifest",
-    "/app-icon.svg",
-    "/app-icon-192.png",
-    "/app-icon-512.png",
-    "/apple-touch-icon.png",
+    *INSTALL_ASSET_PATHS,
 )
 NETWORK_FIRST_SHELL_PATHS = (
     "/theme.css",
@@ -2845,14 +2853,18 @@ def create_app(
 
     shell_asset_version = (build.commit or build.version or "dev")[:16]
 
+    versioned_shell_paths = (*NETWORK_FIRST_SHELL_PATHS, *INSTALL_ASSET_PATHS)
+
     def _version_shell_assets(content: str) -> str:
-        for path in NETWORK_FIRST_SHELL_PATHS:
+        for path in versioned_shell_paths:
             for attribute in ("href", "src"):
                 content = content.replace(
                     f'{attribute}="{path}"',
                     f'{attribute}="{path}?v={shell_asset_version}"',
                 )
         return content
+
+    product_appearance_head = _version_shell_assets(PRODUCT_APPEARANCE_HEAD)
 
     def _app_shell(name: str) -> str:
         content = (
@@ -2929,7 +2941,8 @@ def create_app(
         content = (
             resources.files("searchable_storage_led")
             .joinpath("static", "theme.css")
-            .read_bytes()
+            .read_text(encoding="utf-8")
+            .replace('url("/app-icon.svg")', f'url("/app-icon.svg?v={shell_asset_version}")')
         )
         return Response(
             content=content,
@@ -3000,25 +3013,25 @@ def create_app(
             "scope": "/",
             "display": "standalone",
             "display_override": ["standalone", "minimal-ui"],
-            "background_color": "#f1f5fa",
-            "theme_color": "#165acb",
+            "background_color": "#fbf8f1",
+            "theme_color": "#086246",
             "categories": ["productivity", "utilities"],
             "launch_handler": {"client_mode": "navigate-existing"},
             "icons": [
                 {
-                    "src": "/app-icon-192.png",
+                    "src": f"/app-icon-192.png?v={shell_asset_version}",
                     "sizes": "192x192",
                     "type": "image/png",
                     "purpose": "any",
                 },
                 {
-                    "src": "/app-icon-512.png",
+                    "src": f"/app-icon-512.png?v={shell_asset_version}",
                     "sizes": "512x512",
                     "type": "image/png",
                     "purpose": "any",
                 },
                 {
-                    "src": "/app-icon-512.png",
+                    "src": f"/app-icon-512.png?v={shell_asset_version}",
                     "sizes": "512x512",
                     "type": "image/png",
                     "purpose": "maskable",
@@ -3029,25 +3042,25 @@ def create_app(
                     "name": "Find an item",
                     "short_name": "Find",
                     "url": "/mobile?action=find&source=shortcut",
-                    "icons": [{"src": "/app-icon-192.png", "sizes": "192x192"}],
+                    "icons": [{"src": f"/app-icon-192.png?v={shell_asset_version}", "sizes": "192x192"}],
                 },
                 {
                     "name": "Put an item away",
                     "short_name": "Put away",
                     "url": "/mobile?action=put-away&source=shortcut",
-                    "icons": [{"src": "/app-icon-192.png", "sizes": "192x192"}],
+                    "icons": [{"src": f"/app-icon-192.png?v={shell_asset_version}", "sizes": "192x192"}],
                 },
                 {
                     "name": "Browse inventory",
                     "short_name": "Items",
                     "url": "/storage?view=inventory&source=shortcut",
-                    "icons": [{"src": "/app-icon-192.png", "sizes": "192x192"}],
+                    "icons": [{"src": f"/app-icon-192.png?v={shell_asset_version}", "sizes": "192x192"}],
                 },
                 {
                     "name": "Add a storage place",
                     "short_name": "Add place",
                     "url": "/storage?view=places&create=top&source=shortcut",
-                    "icons": [{"src": "/app-icon-192.png", "sizes": "192x192"}],
+                    "icons": [{"src": f"/app-icon-192.png?v={shell_asset_version}", "sizes": "192x192"}],
                 },
             ],
         }
@@ -3058,7 +3071,7 @@ def create_app(
         app_shell = json.dumps(
             [
                 f"{path}?v={shell_asset_version}"
-                if path in NETWORK_FIRST_SHELL_PATHS
+                if path in versioned_shell_paths
                 else path
                 for path in APP_SHELL_PATHS
             ]
@@ -3192,9 +3205,7 @@ self.addEventListener("fetch", (event) => {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#19273d" media="(prefers-color-scheme: dark)">
+  {product_appearance_head}
   <link rel="stylesheet" href="/theme.css?v={shell_asset_version}">
   <title>Open storage - Magpie</title>
   <style>
@@ -18662,6 +18673,7 @@ self.addEventListener("fetch", (event) => {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  {product_appearance_head}
   <title>{html.escape(title)} - Magpie Location</title>
   <link rel="stylesheet" href="/theme.css">
   <script src="/product-shell.js" defer></script>
@@ -19063,6 +19075,7 @@ self.addEventListener("fetch", (event) => {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  {product_appearance_head}
   <title>{html.escape(title)} - Magpie Item</title>
   <link rel="stylesheet" href="/theme.css">
   <script src="/product-shell.js" defer></script>

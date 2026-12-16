@@ -483,7 +483,7 @@ def verify_pwa_contract(base_url: str) -> None:
         raise SmokeFailure("hosted PWA manifest has no icon catalog")
     icon_contract = {
         (
-            str(icon.get("src") or ""),
+            str(icon.get("src") or "").partition("?")[0],
             str(icon.get("sizes") or ""),
             str(icon.get("purpose") or "any"),
         )
