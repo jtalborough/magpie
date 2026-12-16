@@ -7,6 +7,14 @@
     {key: "review", label: "Needs review", ariaLabel: "Review Magpie decisions", context: "Needs review", href: "/review"},
     {key: "account", label: "Account", ariaLabel: "Manage account", context: "Account", href: "/account"},
   ]);
+  const icons = {
+    chat: "M20 11a8 8 0 0 1-8 8H9l-5 3 1-6a8 8 0 1 1 15-5Z",
+    inventory: "m3 7 9-4 9 4-9 4-9-4Zm0 0v10l9 4 9-4V7M12 11v10",
+    places: "M4 4h16v16H4zM4 12h16M10 8h4m-4 8h4",
+    review: "M8 5H5v16h14V5h-3M9 3h6v4H9zM8 14l3 3 5-6",
+    account: "M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21v-2a8 6 0 1 1 16 0v2",
+  };
+
   const ASSISTANT_SURFACE_KEY = "magpie.assistant-surface";
   let reviewCount = 0;
 
@@ -72,8 +80,11 @@
     for (const view of views) {
       const link = document.createElement("a");
       link.href = viewHref(view, url);
-      link.textContent = view.key === "review" && reviewCount ? `${view.label} (${reviewCount})` : view.label;
-      link.setAttribute("aria-label", view.ariaLabel);
+      const count = view.key === "review" && reviewCount;
+      const label = nav.classList.contains("product-bottom-nav") && view.key === "review" ? "Review" : view.label;
+      link.innerHTML = `<svg class="product-nav-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="${icons[view.key]}"/></svg><span></span>`;
+      link.lastElementChild.textContent = count ? `${label} (${count})` : label;
+      link.setAttribute("aria-label", count ? `${view.ariaLabel} (${count})` : view.ariaLabel);
       link.title = view.ariaLabel;
       link.dataset.productView = view.key;
       if (view.key === currentView) {

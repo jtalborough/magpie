@@ -3,7 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0f766e">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#222528" media="(prefers-color-scheme: dark)">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Magpie">
@@ -854,6 +856,79 @@
       .hardware-commission-controls { grid-template-columns:1fr; }
       .hardware-commission-controls .field:first-child { grid-column:1; }
     }
+    .product-header .product-context { display:none; }
+    #inventoryFilterFields { display:contents; }
+    #toggleInventoryFilters { display:none; }
+    .inventory-heading h2, .places-overview h2 { font-size:30px; letter-spacing:-.04em; }
+    .inventory-table, .inventory-metrics, .places-metrics { border-radius:12px; }
+    .inventory-identity:has(.inventory-photo.empty) { grid-template-columns:24px minmax(0,1fr); }
+    .inventory-photo.empty, .inventory-description:empty { display:none; }
+    .inventory-metric span, .places-metrics { font-size:12px; font-weight:500; text-transform:none; }
+    .inventory-filter { border:0; border-radius:8px; background:transparent; font-weight:550; }
+    .inventory-filter.active { background:var(--soft); }
+    .inventory-category span { background:transparent; padding:0; }
+    .tree-row, .root-row { justify-items:start; }
+    .tree-row > :first-child, .root-row > :first-child { width:100%; }
+    .tree-main, .root-main { justify-items:start; }
+    .tree-main strong, .root-main strong { max-width:100%; }
+    .tree-row > :last-child, .root-row > :last-child { justify-self:end; }
+    .view-switch { border:0; border-radius:10px; background:var(--surface-muted); }
+    .view-switch button { border-radius:8px; }
+    .view-switch button.active { color:var(--text); }
+    .management-menu > summary { border:0; background:var(--surface-muted); color:var(--text); border-radius:9px; }
+    .places-overview { padding-block:14px; gap:10px 20px; }
+    .places-metrics { display:flex; flex-wrap:wrap; gap:6px 16px; border:0; background:transparent; }
+    .places-metrics span { padding:0; border:0; }
+    .places-metrics strong { display:inline; font-size:inherit; }
+    details.place-confidence { display:block; border:0; border-radius:8px; background:var(--surface-muted); padding:0; }
+    .place-confidence-copy { display:flex; align-items:center; gap:10px; padding:8px 12px; cursor:pointer; list-style:none; }
+    .place-confidence-copy::-webkit-details-marker { display:none; }
+    .place-confidence-copy::after { content:"⌄"; margin-left:auto; color:var(--muted); }
+    .place-confidence[open] .place-confidence-copy::after { transform:rotate(180deg); }
+    .place-confidence-copy strong { color:var(--text); }
+    .place-confidence-copy span { margin:0; }
+    .place-confidence-list { padding:2px 12px 10px; justify-content:flex-start; }
+    .place-utility-actions { display:flex; align-items:center; gap:8px; margin-bottom:12px; }
+    .place-utility-actions > button, .place-utility-actions .management-menu > summary { width:auto; padding-inline:13px; border:0; background:transparent; color:var(--muted); }
+    .place-utility-actions .management-menu-panel { left:0; right:auto; }
+    .item-row:not(:has(.item-photo)) { grid-template-columns:minmax(0,1fr); }
+    .contents-head { margin-top:14px; }
+    .location-overview h3 { font-size:22px; letter-spacing:-.025em; }
+    @media (max-width:680px) {
+      .detail .contents-head { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; padding-top:10px; }
+      .detail .contents-head-actions { display:contents; }
+      .detail #contentsFilter, .detail #reviewLocationContents { grid-column:1/-1; }
+      .detail #verifyLocationContents { grid-column:2; grid-row:1; background:transparent; color:var(--accent-strong); border:0; }
+      .detail .primary-actions { margin-bottom:5px; }
+      .detail .place-utility-actions { margin:0 0 6px; }
+    }
+    @media (max-width:960px) {
+      .inventory-toolbar { grid-template-columns:minmax(0,1fr) auto; }
+      #toggleInventoryFilters { display:block; }
+      #inventoryFilterFields { display:none; grid-column:1/-1; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+      #toggleInventoryFilters[aria-expanded=true] + #inventoryFilterFields { display:grid; }
+      #inventoryFilterFields select { width:100%; min-width:0; display:block; }
+      .inventory-filter { display:none; }
+      .inventory-filters { display:flex; justify-content:flex-end; flex-wrap:wrap; margin-bottom:6px; }
+      .inventory-filters:has(> label[hidden]) { display:none; }
+    }
+    @media (max-width:760px) {
+      .inventory-shell .inventory-heading { flex-direction:row; align-items:center; gap:10px; }
+      .inventory-heading-actions > * { flex:auto; }
+      .inventory-metrics { display:flex; flex-wrap:wrap; gap:4px 12px; padding:0; border:0; background:transparent; }
+      .inventory-metrics .inventory-metric { padding:0; min-height:0; display:inline-flex; align-items:baseline; gap:4px; border:0 !important; }
+      .inventory-metric strong { font-size:13px; }
+      .inventory-metric span { font-size:12px; }
+      .inventory-main .inventory-search { grid-column:auto; }
+      .inventory-row { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:2px 8px; padding:8px 12px; }
+      .inventory-row .inventory-identity { grid-column:1; gap:7px; }
+      .inventory-row .inventory-category { grid-column:1; margin:0 0 0 31px; display:flex; align-items:center; gap:8px; }
+      .inventory-quantity { margin:0; }
+      .inventory-row .inventory-locations { grid-column:1; min-width:0; margin:3px 0 5px 31px; }
+      .inventory-row .inventory-actions { grid-column:2; grid-row:1/4; flex-direction:column; gap:0; margin:0; align-self:center; }
+      .inventory-actions button { border:0; background:transparent; color:var(--accent-strong); }
+      .inventory-table { border-radius:12px; }
+    }
   </style>
 </head>
 <body class="product-app">
@@ -864,7 +939,7 @@
   <main id="inventoryMain" class="inventory-main">
     <section class="inventory-shell">
       <div class="inventory-heading product-page-heading">
-        <div><h2>Inventory</h2><p>Browse by what an item is. Every row still shows where it lives.</p></div>
+        <div><h2>Items</h2></div>
         <div class="inventory-heading-actions">
           <button id="openDataDialog" class="secondary" type="button">Data</button>
           <a id="inventoryPrimaryAction" class="button" href="/storage?view=places" aria-disabled="true">Loading storage</a>
@@ -882,13 +957,16 @@
         <div id="activeFindsList" class="product-active-finds-list"></div>
       </section>
       <div class="inventory-toolbar">
-        <div class="inventory-search"><input id="inventorySearch" type="search" placeholder="Search items, categories, or places" aria-label="Search inventory"></div>
-        <select id="inventoryRoot" aria-label="Filter by storage space"><option value="">All storage spaces</option></select>
+        <div class="inventory-search"><input id="inventorySearch" type="search" placeholder="Search items or places" aria-label="Search inventory"></div>
+        <button id="toggleInventoryFilters" class="secondary" type="button" aria-expanded="false" aria-controls="inventoryFilterFields">Filters</button>
+        <div id="inventoryFilterFields"><select id="inventoryRoot" aria-label="Filter by storage space"><option value="">All storage spaces</option></select>
         <select id="inventoryCategory" aria-label="Filter by category"><option value="">All categories</option></select>
         <select id="inventorySort" aria-label="Sort inventory"><option value="name">Name A-Z</option><option value="category">Category</option><option value="location">Place</option><option value="quantity">Quantity</option></select>
+        <select id="inventoryScopeSelect" class="inventory-scope-select" aria-label="Item view"><option value="all">All items</option><option value="review">Needs review</option><option value="placement">Placement issues</option><option value="photos">With photos</option><option value="no-photo">No photo</option><option value="uncategorized">Uncategorized</option><option value="archived">Archived</option></select>
+        </div>
       </div>
       <div class="inventory-filters" aria-label="Inventory filters">
-        <select id="inventoryScopeSelect" class="inventory-scope-select" aria-label="Item view"><option value="all">All items</option><option value="review">Needs review</option><option value="placement">Placement issues</option><option value="photos">With photos</option><option value="no-photo">No photo</option><option value="uncategorized">Uncategorized</option><option value="archived">Archived</option></select>
+
         <button class="inventory-filter active" type="button" data-inventory-scope="all">All</button>
         <button class="inventory-filter" type="button" data-inventory-scope="review">Needs review</button>
         <button class="inventory-filter" type="button" data-inventory-scope="placement">Placement issues</button>
@@ -952,7 +1030,7 @@
       <button class="section-tab product-view-tab" type="button" data-show-primary-view="rules">Rules</button>
     </section>
     <section class="places-overview">
-      <div><h2>Places</h2><p>Build the physical map Magpie uses for put-away and retrieval. Create rooms, closets, cabinets, shelves, containers, and organizers here.</p></div>
+      <div><h2>Places</h2></div>
       <div id="placesOverviewActions" class="places-overview-actions" hidden>
         <div id="addPlaceContext" class="place-creation-context" aria-live="polite"></div>
         <button id="addStorageSpace" type="button">Set up storage</button>
@@ -970,10 +1048,10 @@
         <div class="place-readiness-copy"><strong id="placeReadinessTitle"></strong><span>Add a bin, drawer, shelf, box, or other place that stores items directly.</span></div>
         <div id="placeReadinessList" class="place-readiness-list"></div>
       </section>
-      <section id="placeConfidence" class="place-confidence" aria-live="polite" hidden>
-        <div class="place-confidence-copy"><strong id="placeConfidenceTitle"></strong><span id="placeConfidenceSummary"></span></div>
+      <details id="placeConfidence" class="place-confidence" aria-live="polite" hidden>
+        <summary class="place-confidence-copy"><strong id="placeConfidenceTitle"></strong><span id="placeConfidenceSummary"></span></summary>
         <div id="placeConfidenceList" class="place-confidence-list"></div>
-      </section>
+      </details>
       <section id="placeConflicts" class="place-conflicts" aria-live="polite" hidden>
         <div class="place-conflicts-copy"><strong id="placeConflictsTitle"></strong><span>Review each duplicate group and rename, move, or archive one place.</span></div>
         <div id="placeConflictList" class="place-conflict-list"></div>
@@ -995,7 +1073,7 @@
       <div id="tree" class="tree" aria-busy="true"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton short"></div></div>
     </section>
     <aside class="detail">
-      <div class="pane-head mobile-detail-head"><button id="mobileBackToStorage" class="mobile-back secondary" type="button"><span aria-hidden="true">&larr;</span><span>Places</span></button><h2>Selected place</h2></div>
+      <div class="pane-head mobile-detail-head"><button id="mobileBackToStorage" class="mobile-back secondary" type="button"><span aria-hidden="true">&larr;</span><span>Places</span></button></div>
       <div id="detail" aria-busy="true"><div class="skeleton"></div><div class="skeleton" style="margin-top:10px"></div><div class="skeleton short" style="margin-top:10px"></div></div>
     </aside>
   </main>
@@ -2330,8 +2408,8 @@
           return `<article class="inventory-row">
             <div class="inventory-identity">
               <label class="inventory-select" title="Select ${escapeHtml(group.name)}"><input type="checkbox" data-inventory-select="${escapeHtml(group.item_id)}" aria-label="Select ${escapeHtml(group.name)}"${selected ? " checked" : ""}></label>
-              ${photo ? `<a href="${escapeHtml(photo)}" target="_blank" rel="noreferrer"><img class="inventory-photo" src="${escapeHtml(photo)}" alt="${escapeHtml(group.name)}"></a>` : '<div class="inventory-photo empty">No photo</div>'}
-              <div><button class="inventory-name inventory-name-button" type="button" data-inventory-details="${escapeHtml(group.item_id)}" title="Open ${escapeHtml(group.name)}">${escapeHtml(group.name)}</button><div class="inventory-description">${escapeHtml(group.description || (group.aliases.length ? `Also known as ${group.aliases.join(", ")}` : "No description"))}</div>${hasPlacementIssue ? '<div class="inventory-review">Move into an item destination</div>' : (needsReview ? '<div class="inventory-review">Needs review</div>' : "")}</div>
+              ${photo ? `<a href="${escapeHtml(photo)}" target="_blank" rel="noreferrer"><img class="inventory-photo" src="${escapeHtml(photo)}" alt="${escapeHtml(group.name)}"></a>` : '<span class="inventory-photo empty" aria-hidden="true"></span>'}
+              <div><button class="inventory-name inventory-name-button" type="button" data-inventory-details="${escapeHtml(group.item_id)}" title="Open ${escapeHtml(group.name)}">${escapeHtml(group.name)}</button><div class="inventory-description">${escapeHtml(group.description || (group.aliases.length ? `Also known as ${group.aliases.join(", ")}` : ""))}</div>${hasPlacementIssue ? '<div class="inventory-review">Move into an item destination</div>' : (needsReview ? '<div class="inventory-review">Needs review</div>' : "")}</div>
             </div>
             <div class="inventory-category"><span>${escapeHtml(group.category || "Uncategorized")}</span><div class="inventory-quantity">${escapeHtml(inventoryQuantity(group))}</div></div>
             <div class="inventory-locations">${visibleLocations.map((entry) => `<div class="inventory-location" title="${escapeHtml(entry.label)}">${escapeHtml(entry.label)}${entry.issue ? '<span class="inventory-location-status">Move item</span>' : (entry.active ? "" : `<span class="inventory-location-status">${entry.archived ? "Archived" : "Unavailable"}</span>`)}</div>`).join("")}${moreLocations > 0 ? `<div class="inventory-location">+${moreLocations} more place${moreLocations === 1 ? "" : "s"}</div>` : ""}</div>
@@ -2371,6 +2449,8 @@
       const query = byId("inventorySearch").value.trim();
       const rootId = byId("inventoryRoot").value;
       const category = byId("inventoryCategory").value;
+      const filterCount = [rootId, category, inventoryScope !== "all", byId("inventorySort").value !== "name"].filter(Boolean).length;
+      byId("toggleInventoryFilters").textContent = filterCount ? `Filters (${filterCount})` : "Filters";
       if (query) params.set("q", query);
       if (rootId) params.set("root_id", rootId);
       if (category) params.set("category", category);
@@ -3786,7 +3866,7 @@
       if (stale.length) details.push(`${stale.length} stale check${stale.length === 1 ? "" : "s"}`);
       if (changed.length) details.push(`${changed.length} place${changed.length === 1 ? " has" : "s have"} changed since checking`);
       if (unknown.length) details.push(`${unknown.length} place${unknown.length === 1 ? "" : "s"} with unavailable check history`);
-      byId("placeConfidenceTitle").textContent = "Storage confidence needs attention";
+      byId("placeConfidenceTitle").textContent = "Storage checks";
       byId("placeConfidenceSummary").textContent = details.join(" · ");
       const actions = [];
       if (uncertain) actions.push('<button type="button" data-review-uncertain>Review uncertain items</button>');
@@ -4326,24 +4406,25 @@
       const blocked = Number(location.item_count || 0) > 0 || Number(location.child_count || 0) > 0;
       const locationPhotos = (data.location?.photos || location.photos || []).map((photo) => photoUrl(photo)).filter(Boolean);
       const hardwareBindings = Array.isArray(data.location?.hardware_bindings) ? data.location.hardware_bindings : [];
-      const contents = `<div class="contents-head"><div><h3>Contents</h3><div class="item-meta">Direct items and anything stored inside nested places</div><div id="locationConfidenceStatus" class="item-meta">${escapeHtml(data.confidence?.label || "")}</div><div id="locationVerificationStatus" class="item-meta" role="status">${escapeHtml(locationVerificationText(data.verification))}</div></div><div class="contents-head-actions">${Number(data.confidence?.review_count || 0) ? '<button id="reviewLocationContents" type="button">Review uncertain items</button>' : ""}<button id="verifyLocationContents" class="secondary" type="button">Check contents</button><input id="contentsFilter" class="contents-filter" type="search" placeholder="Filter contents" aria-label="Filter contents"></div></div>
+      const contents = `<div class="contents-head"><div><h3>Contents</h3>${children.length ? '<div class="item-meta">Includes nested places</div>' : ""}<div id="locationConfidenceStatus" class="item-meta">${escapeHtml(data.confidence?.label || "")}</div><div id="locationVerificationStatus" class="item-meta" role="status">${data.verification || !data.confidence?.state || data.confidence.state === "attention" ? escapeHtml(locationVerificationText(data.verification)) : ""}</div></div><div class="contents-head-actions">${Number(data.confidence?.review_count || 0) ? '<button id="reviewLocationContents" type="button">Review uncertain items</button>' : ""}<button id="verifyLocationContents" class="secondary" type="button">Check contents</button><input id="contentsFilter" class="contents-filter" type="search" placeholder="Filter contents" aria-label="Filter contents"></div></div>
         <div id="contentsProgress" class="contents-progress" role="status">Loading contents</div>
         <div id="locationContents" class="item-list"></div>
         <button id="loadMoreContents" class="contents-more" type="button" hidden>Load more</button>`;
       byId("detail").innerHTML = `<nav class="path" aria-label="Place path">${breadcrumbs}</nav>
         ${locationPhotos.length ? `<div class="location-photos" aria-label="Place photos">${locationPhotos.map((photo) => `<a href="${escapeHtml(photo)}" target="_blank" rel="noreferrer"><img class="location-photo" src="${escapeHtml(photo)}" alt="${escapeHtml(location.label)}"></a>`).join("")}</div>` : ""}
-        <div class="location-overview"><h3>${escapeHtml(displayLocationLabel(location))}</h3><div class="summary"><span>${location.child_count || 0} inside</span><span>${location.item_count || 0} direct items</span><span>${location.accepts_items ? "Stores items directly" : "Contains places only"}</span><span>${location.is_lit ? "Light connected" : "No light"}</span>${formatDimensions(location.internal_dimensions) ? `<span>${escapeHtml(formatDimensions(location.internal_dimensions))} inside</span>` : ""}</div></div>
+        <div class="location-overview"><h3>${escapeHtml(displayLocationLabel(location))}</h3><div class="summary">${location.child_count ? `<span>${location.child_count} inside</span>` : ""}<span>${location.item_count || 0} item${Number(location.item_count) === 1 ? "" : "s"}</span>${!location.accepts_items ? "<span>Contains places only</span>" : ""}${location.is_lit ? "<span>Light connected</span>" : ""}${formatDimensions(location.internal_dimensions) ? `<span>${escapeHtml(formatDimensions(location.internal_dimensions))} inside</span>` : ""}</div></div>
         <div class="primary-actions">
           ${location.accepts_items && !resumePutAway ? '<button id="detailAddItem" type="button">Add item</button>' : ""}
           ${location.accepts_items ? `<a class="button${resumePutAway ? "" : " secondary"}" href="${escapeHtml(resumePutAway ? resumePutAwayUrl(location.id) : mobileAgentUrl("Put away ", location.id, "put-away"))}">${resumePutAway ? "Continue put-away here" : "Ask Magpie"}</a>` : ""}
-          <button id="detailAddInside"${location.accepts_items ? ' class="secondary"' : ""} type="button">Add inside</button>
+          ${location.accepts_items ? "" : '<button id="detailAddInside" type="button">Add inside</button>'}
         </div>
         <div class="place-utility-actions" aria-label="Place actions">
           <button id="detailEditPlace" class="secondary" type="button">Edit</button>
-          <button id="detailMovePlace" class="secondary" type="button">Move</button>
           <details class="management-menu">
             <summary>More</summary>
             <div class="management-menu-panel">
+              ${location.accepts_items ? '<button id="detailAddInside" class="secondary" type="button">Add inside</button>' : ""}
+              <button id="detailMovePlace" class="secondary" type="button">Move</button>
               <button id="openLabelDialog" class="secondary" type="button">Label this place</button>
               <button id="addLocationPhoto" class="secondary" type="button">Add photo</button>
               <button id="locationHistory" class="secondary" type="button">History</button>
@@ -4374,9 +4455,9 @@
         <details class="location-settings product-disclosure lifecycle-settings"><summary>Archive or remove</summary><div class="location-settings-body">
           <p class="location-lifecycle-note">Archive keeps inventory history and can be reversed. Remove is only available when this place is empty.</p>
           <div class="actions"><button class="secondary" id="archiveLocation">Archive</button><button class="danger" id="removeLocation">Remove</button></div>
+          ${blocked ? '<div class="notice">Places with contents cannot be removed. Move their items and nested places first.</div>' : ""}
         </div></details>
-        </div>
-        ${blocked ? '<div class="notice">Places with contents cannot be removed. Move their items and nested places first.</div>' : ""}`;
+        </div>`;
       byId("addHardwareBinding").onclick = () => openHardwareBindingForm();
       if (byId("commissionHardware")) byId("commissionHardware").onclick = openHardwareCommissioning;
       byId("hardwareKind").onchange = setHardwareKindHints;
@@ -4561,6 +4642,8 @@
           ? `${contents.length} of ${contentsTotal} item record${contentsTotal === 1 ? "" : "s"}`
           : (query ? "No matching item records" : "No item records");
       }
+      const filter = byId("contentsFilter");
+      if (filter) filter.hidden = !filter.value && contentsTotal <= 1;
       const more = byId("loadMoreContents");
       if (more) more.hidden = contents.length >= contentsTotal;
       if (!contents.length) {
@@ -4572,8 +4655,8 @@
         const photo = photoUrl(photos[0]);
         const locationPath = pathLabel(item.bin_id) || item.bin_id;
         return `<div class="item-row">
-          ${photo ? `<a href="${escapeHtml(photo)}" target="_blank" rel="noreferrer"><img class="item-photo" src="${escapeHtml(photo)}" alt="${escapeHtml(item.name)}"></a>` : '<div class="item-photo empty">No photo</div>'}
-          <div><div class="item-name">${escapeHtml(item.name)}</div><div class="item-meta">${escapeHtml(item.quantity)} ${escapeHtml(item.unit)}${item.category ? ` - ${escapeHtml(item.category)}` : ""}</div><div class="item-path">${escapeHtml(locationPath)}</div></div>
+          ${photo ? `<a href="${escapeHtml(photo)}" target="_blank" rel="noreferrer"><img class="item-photo" src="${escapeHtml(photo)}" alt="${escapeHtml(item.name)}"></a>` : ''}
+          <div><div class="item-name">${escapeHtml(item.name)}</div><div class="item-meta">${escapeHtml(item.quantity)} ${escapeHtml(item.unit)}${item.category ? ` - ${escapeHtml(item.category)}` : ""}</div>${item.bin_id !== currentDetailData.location.id ? `<div class="item-path">${escapeHtml(locationPath)}</div>` : ""}</div>
           <div class="item-actions"><button class="secondary" data-find-item="${escapeHtml(item.name)}">Find</button><button class="secondary" data-edit-item="${escapeHtml(item.item_id)}" data-source-location="${escapeHtml(item.bin_id)}">Edit</button><button class="secondary" data-move-item="${escapeHtml(item.item_id)}" data-source-location="${escapeHtml(item.bin_id)}">Move</button><details class="item-more"><summary>More</summary><div class="item-more-actions"><button class="secondary" data-photo-item="${escapeHtml(item.item_id)}" data-source-location="${escapeHtml(item.bin_id)}" data-item-name="${escapeHtml(item.name)}">Photo</button><button class="secondary" data-history-item="${escapeHtml(item.item_id)}" data-item-name="${escapeHtml(item.name)}">History</button><a class="button secondary" href="/items/${encodeURIComponent(item.item_id)}/label.pdf" target="_blank" rel="noreferrer">Label</a><a class="button secondary" href="${scanUrl("i", item.item_id)}" target="_blank" rel="noreferrer">QR</a><button class="danger" data-remove-item="${escapeHtml(item.item_id)}" data-source-location="${escapeHtml(item.bin_id)}" data-item-name="${escapeHtml(item.name)}">Remove</button></div></details></div>
         </div>`;
       }).join("");
@@ -6580,6 +6663,10 @@
     byId("inventoryRoot").onchange = () => {
       byId("inventoryCategory").value = "";
       loadInventory();
+    };
+    byId("toggleInventoryFilters").onclick = event => {
+      const button = event.currentTarget;
+      button.setAttribute("aria-expanded", String(button.getAttribute("aria-expanded") !== "true"));
     };
     byId("inventorySort").onchange = () => loadInventory();
     byId("inventoryScopeSelect").onchange = (event) => setInventoryScope(event.currentTarget.value);

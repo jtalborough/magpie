@@ -10,8 +10,9 @@
       window.location.replace("/mobile" + window.location.search + window.location.hash);
     }
   </script>
-  <meta name="theme-color" content="#0f766e">
-  <meta name="color-scheme" content="light">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#222528" media="(prefers-color-scheme: dark)">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Magpie">
@@ -123,16 +124,16 @@
       color: var(--text);
       position: relative;
     }
-    .bin.small { border-left: 3px solid var(--accent); background: var(--soft); }
-    .bin.medium { border-left: 3px solid var(--blue); background: var(--blue-soft); min-height: 42px; }
-    .bin.large { border-left: 3px solid var(--warning); background: var(--large); min-height: 54px; }
+    .bin.small { background: var(--surface); }
+    .bin.medium { background: var(--surface-subtle); min-height: 42px; }
+    .bin.large { background: var(--surface-muted); min-height: 54px; }
     .bin.selected { outline: 3px solid var(--accent); outline-offset: 1px; }
     .bin.lit {
-      background: #fff6cc;
+      background: var(--warning-soft);
       box-shadow: 0 0 14px 3px rgba(245, 197, 24, 0.85);
     }
     .bin.lit-color {
-      background: color-mix(in srgb, var(--lit-color, #fff6cc) 22%, white);
+      background: color-mix(in srgb, var(--lit-color, #fff6cc) 22%, var(--surface));
       box-shadow: 0 0 14px 3px color-mix(in srgb, var(--lit-color, #f5c518) 70%, transparent);
     }
     .bin.lit .led-dot { background: #f5b50a; box-shadow: 0 0 6px 1px rgba(245, 181, 10, 0.95); }
@@ -168,11 +169,10 @@
       pointer-events: none;
     }
     .led-dot {
-      width: 6px;
-      height: 6px;
+      width: 4px;
+      height: 4px;
       border-radius: 999px;
-      background: var(--accent);
-      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.85);
+      background: var(--line-strong);
     }
     .led-dot.unwired {
       background: var(--danger);
@@ -655,7 +655,8 @@
       .cabinet-workspace #grid > .bin { min-width:44px; min-height:44px; }
       .cabinet-workspace #grid:has(> .bin) { grid-template-columns:repeat(14,minmax(44px,1fr)); }
     }
-    .cabinet-workspace .cabinet-item-more { width:100%; }
+    .cabinet-workspace .cabinet-item-more { width:auto; }
+    .cabinet-workspace .cabinet-item-more[open] { width:100%; }
     .cabinet-workspace .cabinet-item-more > summary { cursor:pointer; min-height:44px; display:flex; align-items:center; color:var(--accent); }
     .cabinet-workspace .cabinet-item-more .actions { flex-wrap:wrap; }
     .cabinet-workspace .edit-form > .actions { position:sticky; bottom:0; padding:10px 0; background:var(--surface); }
@@ -676,8 +677,8 @@
   </style>
   <style id="desktopWorkspaceStyles">
     @media (min-width:901px) {
-      body.desktop-workspace { background:#f5f6f7; overflow:hidden; padding:0; letter-spacing:0; }
-      .desktop-workspace .product-header { background:#fff; padding:12px 24px; border-bottom:1px solid var(--line); }
+      body.desktop-workspace { background:var(--bg); overflow:hidden; padding:0; letter-spacing:0; }
+      .desktop-workspace .product-header { background:var(--surface); padding:12px 24px; border-bottom:1px solid var(--line); }
       .desktop-workspace .product-title h1 { font-size:20px; }
       .desktop-workspace .product-context,
       .desktop-workspace .product-header .check,
@@ -697,9 +698,9 @@
       .desktop-workspace .bin { border-radius:4px; box-shadow:none; transition:background-color .12s; }
       .desktop-workspace .bin.lit-color { box-shadow:inset 0 -3px var(--lit-color); }
       .desktop-workspace .bin.selected { outline-width:2px; outline-offset:1px; }
-      .desktop-workspace .node-grid { border-radius:4px; background:#fff; }
+      .desktop-workspace .node-grid { border-radius:4px; background:var(--surface); }
       .desktop-workspace #selectionPanel { display:flex; flex-direction:column; overflow:hidden; grid-column:1; grid-row:2; contain:layout paint; border-top:1px solid var(--line); }
-      .desktop-workspace #selectionPanel > .panel-head { position:static; flex-shrink:0; min-height:64px; padding:16px 0 12px; background:#f5f6f7; border:0; z-index:auto; }
+      .desktop-workspace #selectionPanel > .panel-head { position:static; flex-shrink:0; min-height:64px; padding:16px 0 12px; background:var(--bg); border:0; z-index:auto; }
       .desktop-workspace #binDetail > .location-name { display:none; }
       .desktop-context.manager-open { grid-template-rows:minmax(0,1fr); padding:0; }
       body.desktop-workspace .desktop-context.manager-open #cabinetTools,
@@ -712,8 +713,8 @@
       .workspace-manager-status { padding:12px 24px; }
       .desktop-workspace #selectionTitle { font-size:16px; }
       .desktop-workspace #selectionPanel > .body { overflow:auto; min-height:0; padding:0 4px 16px 0; }
-      .desktop-workspace #binDetail .result { background:#fff; border-radius:6px; box-shadow:none; }
-      .desktop-workspace .stack { grid-column:1; grid-row:1; border-right:1px solid var(--line); background:#fff; padding:0 20px; min-width:0; min-height:0; }
+      .desktop-workspace #binDetail .result { background:var(--surface); border-radius:6px; box-shadow:none; }
+      .desktop-workspace .stack { grid-column:1; grid-row:1; border-right:1px solid var(--line); background:var(--surface); padding:0 20px; min-width:0; min-height:0; }
       .desktop-workspace .stack > .advanced-only { display:none !important; }
       .desktop-workspace .cabinet-assistant { display:contents; }
       .desktop-workspace .cabinet-assistant > summary { display:none; }
@@ -727,23 +728,23 @@
       .desktop-workspace .assistant-empty-copy strong { font-size:20px; }
       .desktop-workspace .assistant-empty-copy span { display:none; }
       .desktop-workspace .assistant-active-finds { margin:0 0 10px; max-height:130px; overflow:auto; }
-      .desktop-composer { padding:10px; margin:0 0 18px; border:1px solid #d5d9dd; border-radius:8px; background:#fff; min-width:0; }
+      .desktop-composer { padding:10px; margin:0 0 18px; border:1px solid var(--line-strong); border-radius:8px; background:var(--surface); min-width:0; }
       .desktop-composer:focus-within { border-color:var(--accent); box-shadow:0 0 0 2px var(--soft); }
       .desktop-workspace .desktop-composer .command-box { margin:0; padding:0; border:0; box-shadow:none; background:transparent; }
       .desktop-workspace .desktop-composer #command { display:block; min-height:54px; height:68px; max-height:120px; padding:4px 2px 10px; resize:vertical; border:0; box-shadow:none; outline:0; font-size:14px; }
       .desktop-workspace .desktop-composer .assistant-actions { display:flex; align-items:center; gap:4px; padding:4px 0 0; margin:0; }
-      .desktop-workspace .desktop-composer #commandBtn { margin-left:auto; background:var(--accent); color:white; }
+      .desktop-workspace .desktop-composer #commandBtn { margin-left:auto; background:var(--accent); color:var(--accent-ink); }
       .desktop-workspace .desktop-icon { flex:none; display:grid; place-items:center; width:36px; height:36px; min-height:36px; min-width:36px; padding:8px; font-size:0; border:0; border-radius:6px; box-shadow:none; }
       .desktop-icon::before { content:""; display:block; width:20px; height:20px; background:currentColor; mask:var(--desktop-icon) center/contain no-repeat; }
       .desktop-workspace .desktop-icon:focus-visible,
       .desktop-workspace .desktop-more summary:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
       .desktop-workspace .desktop-icon[disabled] { opacity:.5; }
-      .desktop-workspace #micBtn[aria-label="Stop recording"] { color:var(--danger); background:#fff0f0; }
+      .desktop-workspace #micBtn[aria-label="Stop recording"] { color:var(--danger); background:var(--danger-soft); }
       .desktop-more { position:relative; }
       .desktop-more > summary { list-style:none; cursor:pointer; color:var(--muted); }
       .desktop-more > summary::-webkit-details-marker { display:none; }
       .desktop-more[open] > summary { background:var(--surface-hover); }
-      .desktop-more-menu { position:absolute; bottom:44px; left:0; z-index:30; width:220px; max-height:min(400px,60dvh); overflow:auto; padding:6px; background:#fff; border:1px solid var(--line); border-radius:8px; box-shadow:0 8px 32px #0002; }
+      .desktop-more-menu { position:absolute; bottom:44px; left:0; z-index:30; width:220px; max-height:min(400px,60dvh); overflow:auto; padding:6px; background:var(--surface); border:1px solid var(--line); border-radius:8px; box-shadow:0 8px 32px #0002; }
       .desktop-workspace .desktop-more-menu button,
       .desktop-workspace .desktop-more-menu a { display:block; width:100%; text-align:left; margin:0; padding:10px; border:0; border-radius:4px; background:transparent; color:var(--text); font-size:13px !important; text-decoration:none; }
       .desktop-workspace .desktop-more-menu button:hover,
@@ -755,6 +756,61 @@
       .desktop-workspace #speechStatus { padding:6px 2px 0; max-height:54px; overflow:auto; }
       @media (min-width:1440px) { body.desktop-workspace main { grid-template-columns:minmax(400px,460px) minmax(0,1fr); } }
       @media (max-height:640px) { .desktop-context { grid-template-rows:minmax(120px,1fr) minmax(120px,1fr); } .desktop-workspace .desktop-composer #command { height:48px; min-height:48px; } .desktop-composer { margin-bottom:10px; } }
+    }
+    .map-toolbar { display:flex; align-items:center; gap:6px; }
+    .map-toolbar #managePlacesTab { border:0; background:transparent; white-space:nowrap; }
+    .cabinet-workspace #binDetail > .location-name { display:none; }
+    .cabinet-workspace #binDetail > .actions { align-items:center; margin-block:10px; }
+    .cabinet-workspace #clearBinInventoryBtn:disabled { display:none !important; }
+    .cabinet-workspace .loose-layout > .container-card { align-items:flex-start; min-height:64px; padding:10px 14px; text-align:left; background:var(--surface); border:1px solid var(--line); color:var(--text); }
+    .cabinet-workspace .loose-layout > .container-card.selected { border-color:var(--accent); background:var(--soft); color:var(--accent-strong); }
+    .cabinet-workspace .loose-layout .bin-label { font-size:15px; }
+    .cabinet-workspace .loose-layout .bin-label .muted { font-size:12px; font-weight:450; }
+    .map-settings { position:relative; flex:none; }
+    .map-settings > summary { list-style:none; cursor:pointer; padding:5px 10px; border-radius:8px; color:var(--muted); font-weight:700; }
+    .map-settings > summary::-webkit-details-marker { display:none; }
+    .map-settings[open] > summary, .map-settings > summary:hover { background:var(--surface-muted); color:var(--text); }
+    .map-settings-body { position:absolute; z-index:8; right:0; top:100%; width:220px; display:grid; gap:10px; padding:14px; border:1px solid var(--line); border-radius:12px; color:var(--text); background:var(--surface); box-shadow:var(--shadow); }
+    .map-settings .check { display:flex; gap:8px; align-items:center; font-size:13px; }
+    .map-settings .check input { width:16px; min-height:16px; }
+    .map-settings #layoutMeta { max-width:none; text-align:left; }
+    .cabinet-workspace #containerTabs .tab { background:transparent; color:var(--muted); border:1px solid transparent; border-radius:9px; }
+    .cabinet-workspace #containerTabs .active { background:var(--soft); color:var(--accent-strong); }
+    .cabinet-workspace #managePlacesTab { margin-left:auto; color:var(--accent-strong); }
+    .cabinet-workspace #grid .bin.selected { background:var(--soft); }
+    .cabinet-workspace #grid > .bin:hover { border-color:var(--accent); }
+    .cabinet-workspace #clearBinInventoryBtn:disabled, .cabinet-workspace #flashBinBtn:disabled { display:none; }
+    .desktop-location-more > summary { display:flex; align-items:center; gap:6px; width:fit-content; min-height:38px; cursor:pointer; font-size:13px; color:var(--muted); }
+    .desktop-location-more > summary::after { content:"⌄"; }
+    .desktop-location-more[open] > summary::after { transform:rotate(180deg); }
+    .desktop-workspace .desktop-more-menu #assistantMeta { display:block; padding:8px 10px; border-top:1px solid var(--line); overflow-wrap:anywhere; font-size:11px; }
+    @media (min-width:901px) {
+      .desktop-context:not(.manager-open):has(#flashBinBtn:disabled) { grid-template-rows:minmax(0,1fr) 100px; }
+      .desktop-context:not(.manager-open):has(#grid.loose-layout):has(#flashBinBtn:not(:disabled)) { grid-template-rows:fit-content(48%) minmax(0,1fr); }
+      .desktop-workspace .desktop-context { padding-inline:clamp(18px,2.2vw,36px); }
+      .desktop-workspace .desktop-context.manager-open { padding:0; }
+      .desktop-workspace #cabinetTools .product-surface-title h2 { font-size:26px; letter-spacing:-.035em; }
+      .desktop-workspace #containerTabs { align-items:center; border-bottom:1px solid var(--line); margin-bottom:12px; padding-bottom:9px; }
+      .desktop-workspace #grid { gap:5px; }
+      .desktop-workspace .bin, .desktop-workspace .node-grid { border-radius:7px; }
+      .desktop-workspace .stack { padding-inline:clamp(18px,2vw,32px); }
+      .desktop-workspace .assistant-empty-copy strong { font-size:26px; letter-spacing:-.04em; }
+      .desktop-workspace .assistant-empty { align-content:end; padding-bottom:8px; }
+      .desktop-workspace .desktop-composer { border-radius:16px; padding:12px; background:var(--surface-subtle); }
+      .desktop-workspace .desktop-composer textarea { background:transparent; }
+      .desktop-workspace .desktop-icon { border-radius:50%; }
+      .desktop-workspace .desktop-icon.secondary { background:transparent; color:var(--muted); }
+    }
+    @media (max-width:900px) {
+      .cabinet-workspace #cabinetTools:has(+ #selectionPanel #flashBinBtn:disabled) { max-height:59dvh; }
+      .cabinet-workspace #containerTabs { flex-wrap:nowrap; overflow-x:auto; }
+      .cabinet-workspace #containerTabs > * { flex-shrink:0; }
+      .cabinet-workspace #grid.loose-layout { grid-template-columns:repeat(auto-fit,minmax(105px,1fr)) !important; }
+      .cabinet-workspace #cabinetTools, .cabinet-workspace #selectionPanel { border-radius:12px; }
+      .cabinet-workspace .panel { border-radius:12px; }
+      .cabinet-workspace .product-header-actions { min-width:0; }
+      .cabinet-workspace #status { max-width:min(56vw,320px); height:auto; white-space:normal; text-align:right; overflow-wrap:anywhere; background:transparent; }
+      .cabinet-workspace #cabinetTools .panel-head { flex-wrap:nowrap; align-items:center; }
     }
   </style>
 </head>
@@ -776,7 +832,6 @@
       <nav class="product-nav" data-product-nav aria-label="Product views"></nav>
     </div>
     <div class="product-header-actions">
-      <label class="check advanced-only-inline" style="font-size:12px;color:var(--muted)"><input type="checkbox" id="memorableNames" checked> memorable bin names</label>
       <button class="secondary header-mode" id="advancedToggle" type="button" aria-controls="cabinetTools" aria-expanded="false">Cabinet tools</button>
       <div class="status product-status" id="status" role="status" aria-live="polite">Loading</div>
       <button class="secondary" id="retryLoadBtn" type="button" hidden>Retry loading</button>
@@ -785,8 +840,14 @@
   <main>
     <section class="panel cabinet-panel product-surface advanced-only" id="cabinetTools">
       <div class="panel-head product-surface-header">
-        <div class="product-surface-title"><h2 id="containerTitle">Cabinet</h2><p>Physical layout</p></div>
-        <div class="muted" id="layoutMeta"></div>
+        <div class="product-surface-title"><h2 id="containerTitle">Cabinet</h2></div>
+        <div class="map-toolbar">
+        <button class="secondary" id="managePlacesTab" type="button">Manage places</button>
+        <details class="map-settings">
+          <summary aria-label="Map options" title="Map options">•••</summary>
+          <div class="map-settings-body"><label class="check"><input type="checkbox" id="memorableNames" checked> Memorable bin names</label><div class="muted" id="layoutMeta"></div></div>
+        </details>
+        </div>
       </div>
       <div class="tabs" id="containerTabs"></div>
       <div class="grid" id="grid"></div>
@@ -1145,21 +1206,19 @@
         more.append(summary, group);
         actions.append(more);
       });
-      if (document.body.classList.contains("desktop-workspace")) {
-        byId("binDetail").querySelectorAll(":scope > .actions").forEach((actions) => {
-          const secondary = [...actions.children].filter((control) => !control.matches("[data-open], [data-add-item], .desktop-location-more"));
-          if (!secondary.length) return;
-          const more = document.createElement("details");
-          more.className = "desktop-location-more";
-          const summary = document.createElement("summary");
-          summary.textContent = "Location options";
-          const group = document.createElement("div");
-          group.className = "actions";
-          group.append(...secondary);
-          more.append(summary, group);
-          actions.append(more);
-        });
-      }
+      byId("binDetail").querySelectorAll(":scope > .actions").forEach((actions) => {
+        const secondary = [...actions.children].filter((control) => !control.matches("[data-open], [data-add-item], .desktop-location-more"));
+        if (!secondary.length) return;
+        const more = document.createElement("details");
+        more.className = "desktop-location-more";
+        const summary = document.createElement("summary");
+        summary.textContent = "Location options";
+        const group = document.createElement("div");
+        group.className = "actions";
+        group.append(...secondary);
+        more.append(summary, group);
+        actions.append(more);
+      });
     }
 
     initializeCabinetWorkspace();
@@ -1388,6 +1447,7 @@
           toolbar.append(more);
           for (const id of ["sortPhotoBtn", "wakeBtn", "clearBtn", "clearChatBtn"]) move(byId(id), menu);
           move(document.querySelector(".quick-actions"), menu);
+          move(byId("assistantMeta"), menu);
           byId("clearChatBtn").textContent = "Clear conversation";
           move(byId("photoBtn"), toolbar);
           move(byId("micBtn"), toolbar);
@@ -1577,8 +1637,9 @@
       return message || "Magpie could not complete that request. Nothing was changed.";
     }
 
-    function setStatus(text) {
+    function setStatus(text, detail = text) {
       byId("status").textContent = text;
+      byId("status").title = detail;
     }
 
     function setSpeechStatus(text) {
@@ -1844,7 +1905,7 @@
       const home = item.home_location_id || "";
       const lastSeen = item.last_seen_location_id || "";
       const bits = [];
-      if (home) bits.push(`home ${escapeHtml(home)}`);
+      if (home && home !== item.bin_id) bits.push(`home ${escapeHtml(home)}`);
       if (lastSeen && lastSeen !== home) bits.push(`last seen ${escapeHtml(lastSeen)}`);
       return bits.length ? `<span class="muted">${bits.join(" · ")}</span>` : "";
     }
@@ -1954,11 +2015,11 @@
 
     // Selecting any location lights the nearest lit ancestor; the controller
     // always times the light out on its own.
-    async function lightLocation(id) {
+    async function lightLocation(id, {reportUnavailable = true} = {}) {
       try {
         const result = await api("/locations/" + encodeURIComponent(id) + "/light", { method: "POST" });
         if (result.lit) setLitBin(id, 120);
-        else setStatus(`${id} has no available cabinet light`);
+        else if (reportUnavailable) setStatus(`${id} has no available cabinet light`);
         return result;
       } catch (error) {
         setStatus(error.message || `Could not light ${id}`);
@@ -2002,7 +2063,7 @@
       await loadContainers();
       await loadReviewQueue();
       await loadMoveTargets();
-      setStatus(`API ready, ${health.backend}`);
+      setStatus("Connected", `API ready, ${health.backend}`);
     }
 
     let initialViewLoading = false;
@@ -2232,6 +2293,7 @@
       byId("containerTitle").textContent = "Storage";
       byId("layoutMeta").textContent = "No storage places yet";
       const grid = byId("grid");
+      grid.classList.remove("loose-layout");
       grid.classList.add("storage-start-grid");
       grid.style.display = "grid";
       grid.style.gridTemplateColumns = "1fr";
@@ -2256,9 +2318,8 @@
       tabs.innerHTML = containerRoots.map((c) => {
         const label = c.label || c.id;
         const displayLabel = labelCounts.get(label) > 1 ? `${label} (${c.id})` : label;
-        return `<button class="tab${(currentView === "storage" && c.id === currentContainer) ? " active" : ""}" data-container="${escapeHtml(c.id)}">${escapeHtml(displayLabel)}</button>`;
-      }).join("")
-        + `<button class="tab" id="managePlacesTab">Manage places</button>`;
+        return `<button class="tab${(currentView === "storage" && c.id === currentContainer) ? " active" : ""}" aria-pressed="${currentView === "storage" && c.id === currentContainer}" data-container="${escapeHtml(c.id)}">${escapeHtml(displayLabel)}</button>`;
+      }).join("");
       tabs.querySelectorAll("[data-container]").forEach((b) => {
         b.onclick = () => selectContainer(b.dataset.container);
       });
@@ -2271,7 +2332,7 @@
       currentView = "storage";
       currentContainer = id;
       const grid = byId("grid");
-      grid.classList.remove("storage-start-grid");
+      grid.classList.remove("storage-start-grid", "loose-layout");
       grid.style.display = "grid";
       if (id === "main-cabinet") {
         updateLightControls(true);  // the wall cabinet is lit
@@ -2301,6 +2362,7 @@
       });
 
       const gridEl = byId("grid");
+      gridEl.classList.toggle("loose-layout", !tree.grid?.cols);
       gridEl.innerHTML = "";
       if (tree.grid && tree.grid.cols) {
         byId("layoutMeta").innerHTML =
@@ -2414,8 +2476,8 @@
         renderGridInto(node, cells);
         el.appendChild(cells);
       } else {
-        const sub = node.children && node.children.length ? `${node.children.length} in`
-          : (node.item_count ? `${node.item_count}` : "");
+        const sub = node.children && node.children.length ? `${node.children.length} inside`
+          : (node.item_count ? `${node.item_count} item${node.item_count === 1 ? "" : "s"}` : "");
         el.innerHTML = `<span class="bin-label">${escapeHtml(node.label || node.id)}${sub ? `<br><span class="muted">${sub}</span>` : ""}</span>`;
         el.onclick = (e) => { e.stopPropagation(); selectChildLocation(node.id); };
       }
@@ -2433,7 +2495,7 @@
       prepareCabinetSelection(id);
       setSelectionPanelVisible(true);
       clearItemForm();
-      lightLocation(id);
+      lightLocation(id, {reportUnavailable:false});
       byId("itemBin").value = id;
       document.querySelectorAll("[data-bin-id]").forEach((el) => el.classList.toggle("selected", el.dataset.binId === id));
       const data = await loadSelectedContents("/locations/" + encodeURIComponent(id), id, generation);
@@ -2444,10 +2506,16 @@
       const contents = (data.contents && data.contents.length) ? data.contents : (data.items || []);
       currentBinInventory = contents;
       const hardwareCount = Array.isArray(loc.hardware_bindings) ? loc.hardware_bindings.length : 0;
+      const parentPath = MagpieLocationDisplay.pathText((data.path || []).slice(0, -1), [], " › ");
+      const context = [
+        parentPath ? `In ${parentPath}` : loc.type,
+        loc.grid ? `${loc.grid.cols}×${loc.grid.rows} grid` : "",
+        loc.is_lit ? "Lit" : "",
+        hardwareCount ? `${hardwareCount} hardware binding${hardwareCount === 1 ? "" : "s"}` : "",
+      ].filter(Boolean).join(" · ");
       byId("binDetail").innerHTML = `
-        ${(data.path && data.path.length > 1) ? `<div class="muted" style="font-size:11px;margin-bottom:2px">${escapeHtml(MagpieLocationDisplay.pathText(data.path.slice(0, -1), [], " › "))} ›</div>` : ""}
         <strong class="location-name">${escapeHtml(loc.label || id)}</strong>
-        <div class="muted">${escapeHtml(loc.type)}${loc.grid ? ` · grid ${loc.grid.cols}×${loc.grid.rows}` : ""}${loc.is_lit ? " · lit" : ""}${hardwareCount ? ` · ${hardwareCount} hardware binding${hardwareCount === 1 ? "" : "s"}` : ""}</div>
+        <div class="muted">${escapeHtml(context)}</div>
         <div class="actions">
           ${loc.accepts_items && loc.active !== false ? '<button data-add-item type="button">Add item</button>' : ""}
           ${isContainer ? `<button data-open="${escapeHtml(id)}">Open ▸</button><button class="secondary" data-add-inside="${escapeHtml(id)}">Add inside in Storage</button>` : ""}
@@ -2574,7 +2642,7 @@
       selectedBin = binId;
       prepareCabinetSelection(binId);
       setSelectionPanelVisible(true);
-      lightLocation(binId);
+      lightLocation(binId, {reportUnavailable:false});
       document.querySelectorAll(".bin").forEach((el) => {
         el.classList.toggle("selected", el.dataset.binId === binId);
       });
@@ -5846,6 +5914,15 @@
     });
     document.querySelectorAll("[data-quick-action]").forEach((button) => {
       button.onclick = () => applyQuickCommand(button.dataset.quickAction || "");
+    });
+    const mapSettings = document.querySelector(".map-settings");
+    document.addEventListener("click", event => {
+      if (!mapSettings.contains(event.target)) mapSettings.open = false;
+    });
+    mapSettings.addEventListener("keydown", event => {
+      if (event.key !== "Escape") return;
+      mapSettings.open = false;
+      mapSettings.querySelector("summary").focus();
     });
     byId("micBtn").onclick = toggleSpeech;
     byId("wakeBtn").onclick = toggleWake;

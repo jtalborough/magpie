@@ -381,7 +381,7 @@ def test_ui_displays_build_label_from_health() -> None:
 def test_ui_links_installable_web_app_metadata() -> None:
     html = INDEX_HTML.read_text(encoding="utf-8")
 
-    assert '<meta name="theme-color" content="#0f766e">' in html
+    assert '<meta name="color-scheme" content="light dark">' in html
     assert '<meta name="mobile-web-app-capable" content="yes">' in html
     assert '<meta name="apple-mobile-web-app-capable" content="yes">' in html
     assert '<link rel="manifest" href="/manifest.webmanifest">' in html
@@ -1529,14 +1529,14 @@ def test_storage_manager_defaults_to_item_first_inventory_view() -> None:
     storage = STORAGE_HTML.read_text(encoding="utf-8")
     theme = THEME_CSS.read_text(encoding="utf-8")
 
-    assert '<meta name="theme-color" content="#0f766e">' in storage
-    assert "--bg: #f3f6f5;" in theme
-    assert "--surface-muted: #edf2f0;" in theme
-    assert "--surface-hover: #f0f5f3;" in theme
+    assert '<meta name="color-scheme" content="light dark">' in storage
+    assert "--bg: #f5f5f7;" in theme
+    assert "--surface-muted: #eceef0;" in theme
+    assert "--surface-hover: #f0f1f3;" in theme
     assert "--warning-soft: #fff8e7;" in theme
     assert "--blue-soft: #eef5fb;" in theme
     assert "--accent: #0f766e;" in theme
-    assert "--small: #e6f4f1;" in theme
+    assert "--small: #e1f2ee;" in theme
     assert 'class="product-header"' in storage
     assert 'class="brand product-brand"' in storage
     assert 'class="product-nav"' in storage
@@ -1571,11 +1571,11 @@ def test_storage_manager_defaults_to_item_first_inventory_view() -> None:
     assert 'id="inventorySearch"' in storage
     assert 'id="inventoryCategory"' in storage
     assert 'id="inventorySort"' in storage
-    assert "Browse by what an item is. Every row still shows where it lives." in storage
+    assert "<h2>Items</h2>" in storage
     assert "Places used" in storage
-    assert 'placeholder="Search items, categories, or places"' in storage
+    assert 'placeholder="Search items or places"' in storage
     assert 'const role = location.accepts_items === false ? "Contains places" : "Stores items";' in storage
-    assert 'location.accepts_items ? "Stores items directly" : "Contains places only"' in storage
+    assert '!location.accepts_items ? "<span>Contains places only</span>"' in storage
     assert "Organizer only" not in storage
     assert "Selected location" not in storage
     assert 'data-inventory-scope="review"' in storage
@@ -1924,8 +1924,8 @@ def test_primary_surfaces_share_product_theme_contract() -> None:
     assert ".product-load-state" in theme
     assert ".product-inline-notice" in theme
     assert ".product-app .product-bottom-nav" in theme
-    assert ".product-app .product-bottom-nav a::before" in theme
-    assert ".product-app .product-bottom-nav a.active::before" in theme
+    assert ".product-app .product-bottom-nav .product-nav-icon" in theme
+    assert ".product-app .product-bottom-nav a.active .product-nav-icon" in theme
     assert ".product-nav a.active" in theme
     assert ".product-nav a:hover" in theme
     assert ":where(.product-app) button" in theme
@@ -2265,7 +2265,7 @@ def test_storage_manager_captures_physical_location_dimensions() -> None:
     assert "function typeAcceptsItemsByDefault(type)" in storage
     assert 'accepts_items:byId("locationAcceptsItems").checked' in storage
     assert 'accepts_items:byId("editAcceptsItems").checked' in storage
-    assert 'location.accepts_items ? "Stores items directly" : "Contains places only"' in storage
+    assert '!location.accepts_items ? "<span>Contains places only</span>"' in storage
     assert 'nextAction.dataset.action = readyForPutAway ? "put-away" : "add-inside"' in storage
     assert 'formatDimensions(location.internal_dimensions)' in storage
 
@@ -2377,7 +2377,7 @@ def test_default_assistant_is_agent_first_without_kiosk_or_diagnostic_polling() 
     assert "body.advanced-mode main {" in html
     assert 'class="panel cabinet-panel product-surface advanced-only" id="cabinetTools"' in html
     assert 'grid.classList.add("storage-start-grid")' in html
-    assert 'grid.classList.remove("storage-start-grid")' in html
+    assert 'grid.classList.remove("storage-start-grid", "loose-layout")' in html
     assert 'id="advancedToggle" type="button" aria-controls="cabinetTools" aria-expanded="false">Cabinet tools</button>' in html
     assert 'class="panel selection-panel" id="selectionPanel" hidden' in html
     assert 'class="secondary advanced-only-inline">Clear Inventory</button>' in html
@@ -3668,7 +3668,7 @@ def test_operational_pages_share_the_mobile_product_navigation() -> None:
     assert 'key: "cabinet"' not in shell
     assert '{key: "account", label: "Account", ariaLabel: "Manage account", context: "Account", href: "/account"}' in shell
     assert 'if (url.pathname === "/review") return "review"' in shell
-    assert 'link.setAttribute("aria-label", view.ariaLabel)' in shell
+    assert 'link.setAttribute("aria-label", count ? `${view.ariaLabel} (${count})` : view.ariaLabel)' in shell
     assert "link.title = view.ariaLabel" in shell
     assert 'link.dataset.productView = view.key' in shell
     assert 'root.querySelectorAll("[data-product-context]")' in shell
@@ -3838,7 +3838,7 @@ def test_operational_surfaces_share_direct_product_destinations() -> None:
     theme = THEME_CSS.read_text(encoding="utf-8")
     assert "grid-template-columns: repeat(5, minmax(0, 1fr));" in theme
     assert ".product-app .product-bottom-nav a.active" in theme
-    assert ".product-app .product-bottom-nav a.active::before" in theme
+    assert ".product-app .product-bottom-nav a.active .product-nav-icon" in theme
 
 
 def test_storage_keeps_color_coded_find_context_until_cleared() -> None:

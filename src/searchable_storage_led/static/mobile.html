@@ -3,7 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0f766e">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#222528" media="(prefers-color-scheme: dark)">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -362,6 +364,29 @@
       .connection span:last-child { display:none; }
     }
     @media (prefers-reduced-motion:reduce) { * { animation:none !important; scroll-behavior:auto !important; } }
+    .welcome-launchers { border:1px solid var(--line); border-radius:14px; background:var(--surface); overflow:hidden; }
+    .welcome-launcher { padding:12px 14px; }
+    .welcome-launcher:last-child { border-bottom:0; }
+    .welcome-launcher-copy { flex-direction:column; align-items:flex-start; gap:3px; }
+    .welcome-launcher::after { content:"›"; font-size:22px; font-weight:450; color:var(--muted); }
+    .welcome h2 { font-size:30px; letter-spacing:-.04em; }
+    .composer { border-radius:18px; padding:10px 12px; box-shadow:0 2px 12px rgb(0 0 0 / 5%); }
+    .composer:focus-within { border-color:var(--accent); }
+    .composer-shell { border-top:0; }
+    .composer-actions { grid-column:1/-1; }
+    .composer-tools { position:relative; }
+    .composer-tools summary, .composer-actions .tool-button { display:flex; align-items:center; gap:6px; min-height:44px; padding:6px 9px; border:0; border-radius:8px; background:transparent; color:var(--muted); font-size:13px; font-weight:600; cursor:pointer; }
+    .composer-tools summary { list-style:none; }
+    .composer-tools summary::-webkit-details-marker { display:none; }
+    .composer-tools summary::after { content:"⌄"; }
+    .composer-tools[open] summary, .composer-actions .tool-button:hover { background:var(--surface-muted); color:var(--text); }
+    .composer-menu { position:absolute; left:0; bottom:calc(100% + 6px); display:grid; width:190px; max-height:46dvh; overflow:auto; padding:5px; border:1px solid var(--line); border-radius:12px; background:var(--surface); box-shadow:var(--shadow); }
+    .composer-menu .quick-actions { display:grid; grid-template-columns:1fr; gap:0; }
+    .composer-menu .quick-actions button, .composer-menu .quick-actions a, .composer-menu .tool-button { display:flex; align-items:center; padding:8px 12px; background:transparent; color:var(--text); border:0; font-size:13px; font-weight:550; }
+    .composer-menu .quick-actions button.active { color:var(--accent-strong); background:var(--soft); }
+    .composer .send-button { border-radius:22px; }
+    @media (min-width:681px) { .composer { grid-template-areas:"location location" "photos photos" "input input" "tools tools" "status status"; } }
+    @media (max-width:680px) { .product-app .product-bottom-nav a { align-content:center; } }
   </style>
 </head>
 <body class="product-app">
@@ -386,7 +411,7 @@
     </aside>
     <section id="feed" class="feed" aria-live="polite" aria-atomic="false">
       <div id="welcome" class="welcome">
-        <div class="welcome-copy"><span>Ready</span><h2>What do you need?</h2></div>
+        <div class="welcome-copy"><h2>What do you need?</h2></div>
         <div class="welcome-launchers">
           <button class="welcome-launcher" type="button" data-action="find"><span class="welcome-launcher-copy"><strong>Find an item</strong><span>Search all storage</span></span></button>
           <button class="welcome-launcher" type="button" data-action="put-away"><span class="welcome-launcher-copy"><strong>Put away an item</strong><span>Choose the right existing place</span></span></button>
@@ -406,16 +431,21 @@
       <div id="photoList" class="photo-list" hidden></div>
       <div id="locationContext" class="location-context" hidden><span id="locationContextLabel"></span><button id="clearLocationContext" type="button" aria-label="Clear selected location">&times;</button></div>
       <textarea id="command" rows="1" placeholder="Ask Magpie" autocomplete="off"></textarea>
-      <div class="quick-actions" aria-label="Quick actions">
+      <div class="composer-actions">
+        <details id="composerTools" class="composer-tools">
+          <summary>Tools</summary>
+          <div class="composer-menu">
+            <div class="quick-actions" aria-label="Quick actions">
         <button type="button" data-action="find" data-mode-action aria-pressed="false">Find</button>
         <button type="button" data-action="put-away" data-mode-action aria-pressed="false">Put away</button>
         <button type="button" data-action="learn-rule" data-mode-action aria-pressed="false">Teach Magpie</button>
         <a href="/storage?view=rules">Rules</a>
       </div>
-      <div class="composer-actions">
-        <button id="scanButton" class="tool-button" type="button" title="Scan QR label">Scan</button>
+            <button id="scanButton" class="tool-button" type="button" title="Scan QR label">Scan</button>
+            <button id="sortPhotoButton" class="tool-button" type="button" data-action="sort-photo" title="Sort the next photo">Sort photo</button>
+          </div>
+        </details>
         <button id="photoButton" class="tool-button" type="button" title="Take or add photo">Photo</button>
-        <button id="sortPhotoButton" class="tool-button" type="button" data-action="sort-photo" title="Sort the next photo">Sort photo</button>
         <button id="micButton" class="tool-button" type="button" title="Speak a find, put-away, or confirmation">Mic</button>
         <button id="sendButton" class="send-button" type="button">Send</button>
       </div>
@@ -730,7 +760,7 @@
     }
 
     function generalWelcomeHtml() {
-      return `<div class="welcome-copy"><span>Ready</span><h2>What do you need?</h2></div>
+      return `<div class="welcome-copy"><h2>What do you need?</h2></div>
         <div class="welcome-launchers">
           <button class="welcome-launcher" type="button" data-action="find"><span class="welcome-launcher-copy"><strong>Find an item</strong><span>Search all storage</span></span></button>
           <button class="welcome-launcher" type="button" data-action="put-away"><span class="welcome-launcher-copy"><strong>Put away an item</strong><span>Choose the right existing place</span></span></button>
@@ -2734,6 +2764,18 @@
         await submit("rules");
       }
     }
+
+    const composerTools = byId("composerTools");
+    document.addEventListener("click", event => {
+      if (composerTools.open && (!composerTools.contains(event.target) || event.target.closest(".composer-menu button, .composer-menu a"))) {
+        composerTools.open = false;
+      }
+    });
+    composerTools.addEventListener("keydown", event => {
+      if (event.key !== "Escape") return;
+      composerTools.open = false;
+      composerTools.querySelector("summary").focus();
+    });
 
     function bindActionButtons(root = document) {
       root.querySelectorAll("[data-action]").forEach((button) => {
