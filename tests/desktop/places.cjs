@@ -9,6 +9,8 @@ async function checkPlaces(browser, width) {
   const root = {id: "workshop", label: "Workshop", type: "room", active: true};
   const drawer = {id: "drawer", parent_id: root.id, type: "drawer", label: "Drawer", active: true, accepts_items: true, capacity_class: "small"};
   const shelf = {...drawer, id:"shelf", label:"Shelf", type:"shelf"};
+  const bottom = {...drawer, id:"bottom", label:"Bottom drawer"};
+  let drawerIds = [drawer.id, bottom.id];
   let updates = 0;
   const contents = [];
   await page.route("http://magpie.test/**", async route => {
@@ -37,7 +39,12 @@ async function checkPlaces(browser, width) {
       return route.fulfill({json: {ok: true, item_id: 11, location_id: "drawer"}});
     }
     if (url.pathname === "/locations/drawer/contents") return route.fulfill({json: {items: contents, total: contents.length}});
-    if (url.pathname === "/locations/workshop/tree") return route.fulfill({json: {...root, children: [drawer, shelf]}});
+    if (url.pathname === "/locations/workshop/drawer-order") {
+      assert.deepEqual(route.request().postDataJSON().previous_ids, drawerIds);
+      drawerIds = route.request().postDataJSON().drawer_ids;
+      return route.fulfill({json:{drawer_ids:drawerIds}});
+    }
+    if (url.pathname === "/locations/workshop/tree") return route.fulfill({json: {...root, drawer_ids:drawerIds, children: [...drawerIds.map(id=>id===drawer.id?drawer:bottom), shelf]}});
     if (url.pathname === "/locations/drawer") return route.fulfill({json: {location: drawer, path: [root, drawer], children: [], contents}});
     return route.fulfill({json: {}});
   });
@@ -79,6 +86,13 @@ async function checkPlaces(browser, width) {
   assert.equal(await drawerRow.getAttribute("aria-pressed"), "true");
   const add = page.locator("#binDetail").getByRole("button", {name:"Add item"});
   await add.waitFor();
+  await mapOptions.click();
+  await page.getByRole("button", {name:"Arrange drawers",exact:true}).click({timeout:1800});
+  const arrange = page.getByRole("dialog", {name:"Arrange drawers"});
+  await arrange.getByRole("button",{name:"Move Bottom drawer up"}).press("Enter");
+  await arrange.getByRole("button",{name:"Save order"}).click();
+  await page.waitForFunction(()=>document.querySelector("#grid [data-bin-id]")?.dataset.binId === "bottom");
+  assert.equal(await page.locator("#grid [aria-pressed=true]").first().getAttribute("data-bin-id"), "drawer");
   const heading = page.locator("#selectionPanel").getByRole("heading", {name:"Drawer", exact:true});
   const h = await heading.boundingBox(), a = await add.boundingBox();
   assert(a.y < h.y + h.height && h.y < a.y + a.height, "Add item stays alongside the selected drawer name");

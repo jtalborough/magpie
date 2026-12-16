@@ -2068,9 +2068,15 @@
     }
     function naturalCompare(left, right) { return NATURAL_COLLATOR.compare(String(left || ""), String(right || "")); }
     function childrenOf(parentId) {
-      return locations
-        .filter((location) => location.parent_id === parentId)
+      const children = locations.filter(location => location.parent_id === parentId)
         .sort((left, right) => naturalCompare(displayLocationLabel(left), displayLocationLabel(right)));
+      const order = locationById(parentId)?.drawer_order;
+      if (!order?.length) return children;
+      const byId = new Map(children.map(child => [child.id, child]));
+      const ordered = order.filter(id => byId.has(id));
+      const ranked = new Set(ordered);
+      let index = 0;
+      return children.map(child => ranked.has(child.id) ? byId.get(ordered[index++]) : child);
     }
     function locationById(id) { return locations.find((location) => location.id === id); }
     function anyLocationById(id) { return allLocations.find((location) => location.id === id); }

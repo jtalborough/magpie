@@ -731,6 +731,11 @@ class ScreenHeartbeatRequest(BaseModel):
     status: str = "active"
 
 
+class DrawerOrderRequest(BaseModel):
+    drawer_ids: list[str]
+    previous_ids: list[str]
+
+
 class LocationCreateRequest(BaseModel):
     id: str | None = None
     type: str
@@ -16501,6 +16506,69 @@ self.addEventListener("fetch", (event) => {
             ),
         )
 
+    def _arrangeable_drawers(parent: Location, children: list[Location]) -> list[Location]:
+        if parent.grid or any(
+            child.grid or child.col is not None or child.row is not None for child in children
+        ):
+            return []
+        drawers = [
+            child for child in children if child.active and (
+                child.type == "drawer" or (
+                    child.type == "bin"
+                    and re.search(r"(?i)(?:^drawer\b|\bdrawer$)", child.label.strip())
+                )
+            )
+        ]
+        return drawers if len(drawers) > 1 else []
+
+    def _drawer_preference(drawers: list[Location], event: dict | None) -> list[str]:
+        if event:
+            try:
+                saved = json.loads(event["note"])
+            except (ValueError, TypeError):
+                saved = None
+            if isinstance(saved, list) and all(isinstance(key, str) for key in saved):
+                present = {drawer.id for drawer in drawers}
+                ordered = dict.fromkeys(key for key in saved if key in present)
+                return [*ordered, *(drawer.id for drawer in drawers if drawer.id not in ordered)]
+        ranks = {"top": 0, "middle": 1, "bottom": 2}
+        named = []
+        for drawer in drawers:
+            name = drawer.label.strip().casefold().removesuffix(" drawer")
+            if name in ranks:
+                named.append((ranks[name], drawer.id))
+        if len(named) < 2 or len({rank for rank, _ in named}) != len(named):
+            return []
+        return [key for _, key in sorted(named)]
+
+    def _ordered_children(parent: Location, children: list[Location]) -> tuple[list[Location], list[str]]:
+        drawers = _arrangeable_drawers(parent, children)
+        if not drawers:
+            return children, []
+        event = locations.latest_event("drawer_order_saved", location_id=parent.id)
+        order = _drawer_preference(drawers, event)
+        by_id = {child.id: child for child in children}
+        ranked = set(order)
+        replacement = iter(order)
+        ordered = [by_id[next(replacement)] if child.id in ranked else child for child in children]
+        eligible = {drawer.id for drawer in drawers}
+        return ordered, [child.id for child in ordered if child.id in eligible]
+
+    @app.put("/locations/{location_id}/drawer-order")
+    def save_drawer_order(location_id: str, request: DrawerOrderRequest) -> dict[str, object]:
+        parent = locations.get(location_id)
+        if parent is None:
+            raise HTTPException(status_code=404, detail="Unknown cabinet")
+        _, current = _ordered_children(parent, locations.children(location_id))
+        if not current or request.previous_ids != current or sorted(request.drawer_ids) != sorted(current):
+            raise HTTPException(status_code=409, detail="The drawers have changed. Reopen Arrange drawers to see the current order.")
+        if current != request.drawer_ids:
+            locations.record_event(
+                event_type="drawer_order_saved", location_id=location_id,
+                note=json.dumps(request.drawer_ids, separators=(",", ":")),
+            )
+        return {"drawer_ids": request.drawer_ids}
+
     @app.get("/locations")
     def list_locations_tree(include_archived: bool = False) -> dict[str, object]:
         all_locs = locations.all(include_archived=include_archived)
@@ -16513,9 +16581,23 @@ self.addEventListener("fetch", (event) => {
         bindings_by_location = locations.hardware_bindings_by_location(location_ids)
         photos_by_location = store.location_photos_by_location(location_ids)
         child_counts: dict[str, int] = {}
+        by_parent: dict[str, list[Location]] = {}
         for loc in all_locs:
             if loc.parent_id:
                 child_counts[loc.parent_id] = child_counts.get(loc.parent_id, 0) + 1
+                if loc.active:
+                    by_parent.setdefault(loc.parent_id, []).append(loc)
+        parents = {loc.id: drawers for loc in all_locs if (
+            drawers := _arrangeable_drawers(loc, by_parent.get(loc.id, []))
+        )}
+        preferences = {}
+        if parents:
+            events, truncated = locations.latest_events_by_location("drawer_order_saved")
+            for parent_id, drawers in parents.items():
+                event = events.get(parent_id)
+                if not event and truncated:
+                    event = locations.latest_event("drawer_order_saved", location_id=parent_id)
+                preferences[parent_id] = _drawer_preference(drawers, event)
         return {
             "roots": [loc.id for loc in all_locs if loc.parent_id is None],
             "locations": [
@@ -16528,6 +16610,7 @@ self.addEventListener("fetch", (event) => {
                     bindings_by_location=bindings_by_location,
                     photos_by_location=photos_by_location,
                 )
+                | ({"drawer_order": preferences[loc.id]} if preferences.get(loc.id) else {})
                 for loc in all_locs
             ],
         }
@@ -17605,6 +17688,12 @@ self.addEventListener("fetch", (event) => {
             ),
         }
 
+    def _display_location_events(location_id: str, limit: int) -> list[dict]:
+        return [
+            {**event, "note": ""} if event.get("event_type") == "drawer_order_saved" else event
+            for event in locations.events(location_id, limit=limit)
+        ]
+
     @app.get("/locations/{location_id}/history")
     def location_history(location_id: str, limit: int = 25) -> dict[str, object]:
         loc = locations.get_any(location_id)
@@ -17614,7 +17703,7 @@ self.addEventListener("fetch", (event) => {
             "ok": True,
             "location_id": location_id,
             "location": loc.as_dict(),
-            "events": locations.events(location_id, limit=limit),
+            "events": _display_location_events(location_id, limit),
         }
 
     @app.get("/locations/{location_id}/hardware-bindings")
@@ -18612,7 +18701,7 @@ self.addEventListener("fetch", (event) => {
         if not content_rows:
             content_rows = "<li><span>Empty</span><strong></strong></li>"
         history_rows = []
-        for event in locations.events(location_id, limit=8):
+        for event in _display_location_events(location_id, 8):
             quantity = event.get("quantity")
             qty_text = f" · {_format_quantity(float(quantity))}" if quantity is not None else ""
             note = _history_detail(event.get("note"))
@@ -19377,7 +19466,7 @@ self.addEventListener("fetch", (event) => {
         ancestry = locations.ancestors(location_id)
         root = ancestry[-1] if ancestry else loc
         inventory_metrics = store.location_inventory_metrics()
-        children = locations.children(location_id) if include_children else []
+        children, _ = _ordered_children(loc, locations.children(location_id)) if include_children else ([], [])
         subtree_location_ids = locations.subtree_ids(location_id)
         summary_location_ids = [loc.id, *(child.id for child in children)]
         selected_event = locations.latest_event(
@@ -19617,7 +19706,9 @@ self.addEventListener("fetch", (event) => {
             )
 
         def node(loc) -> dict[str, object]:
+            children, drawer_ids = _ordered_children(loc, locations.children(loc.id))
             return {
+                "drawer_ids": drawer_ids,
                 "id": loc.id,
                 "type": loc.type,
                 "label": loc.label,
@@ -19629,7 +19720,7 @@ self.addEventListener("fetch", (event) => {
                 "is_lit": loc.is_lit,
                 "item_count": item_counts.get(loc.id, 0),
                 "items": items_by_loc.get(loc.id, []),
-                "children": [node(child) for child in locations.children(loc.id)],
+                "children": [node(child) for child in children],
             }
 
         tree = node(root)

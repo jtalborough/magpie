@@ -748,6 +748,10 @@
     .map-settings > summary::-webkit-details-marker { display:none; }
     .map-settings[open] > summary, .map-settings > summary:hover { background:var(--surface-muted); color:var(--text); }
     .map-settings-body { position:absolute; z-index:8; right:0; top:100%; width:220px; display:grid; gap:10px; padding:14px; border:1px solid var(--line); border-radius:12px; color:var(--text); background:var(--surface); box-shadow:var(--shadow); }
+    #drawerOrderRows { padding:0; margin:0; list-style:none; }
+    #drawerOrderRows li { display:flex; align-items:center; border-bottom:1px solid var(--line); gap:4px; }
+    #drawerOrderRows li span { flex:1; min-width:0; overflow-wrap:anywhere; }
+    #drawerOrderRows button { min-width:44px; min-height:44px; border:0; box-shadow:none; }
     .map-settings .check { display:flex; gap:8px; align-items:center; font-size:13px; }
     .map-settings .check input { width:16px; min-height:16px; }
     .map-settings #layoutMeta { max-width:none; text-align:left; }
@@ -898,7 +902,7 @@
         <button class="secondary" id="managePlacesTab" type="button">Manage places</button>
         <details class="map-settings">
           <summary aria-label="Map options" title="Map options">•••</summary>
-          <div class="map-settings-body"><label class="check"><input type="checkbox" id="memorableNames" checked> Memorable bin names</label><div class="muted" id="layoutMeta"></div></div>
+          <div class="map-settings-body"><button class="secondary" type="button" id="arrangeDrawers" hidden>Arrange drawers</button><label class="check"><input type="checkbox" id="memorableNames" checked> Memorable bin names</label><div class="muted" id="layoutMeta"></div></div>
         </details>
         </div>
       </div>
@@ -1144,6 +1148,13 @@
       </details>
     </section>
   </main>
+  <dialog id="drawerOrderDialog" class="place-item-dialog" aria-labelledby="drawerOrderTitle">
+    <h2 id="drawerOrderTitle">Arrange drawers</h2>
+    <p class="muted" id="drawerOrderCabinet"></p>
+    <ol id="drawerOrderRows"></ol>
+    <p id="drawerOrderError" role="alert"></p>
+    <div class="actions"><button class="secondary" id="drawerOrderCancel">Cancel</button><button id="drawerOrderSave">Save order</button></div>
+  </dialog>
   <nav class="product-bottom-nav" data-product-nav aria-label="Mobile product views"></nav>
 
   <div id="lightbox"><img alt="enlarged photo"></div>
@@ -2318,6 +2329,7 @@
     let containerRoots = [];
     let currentContainer = "main-cabinet";
     let containerRenderGeneration = 0;
+    let drawerOrderSource = null;
 
     async function loadContainers() {
       const tree = await api("/locations");
@@ -2385,6 +2397,8 @@
       containerRenderGeneration++;
       currentView = "storage";
       currentContainer = id;
+      drawerOrderSource = null;
+      byId("arrangeDrawers").hidden = true;
       const grid = byId("grid");
       grid.classList.remove("storage-start-grid", "loose-layout", "drawer-list");
       grid.style.display = "grid";
@@ -2416,6 +2430,8 @@
       });
 
       const gridEl = byId("grid");
+      drawerOrderSource = tree.drawer_ids?.length > 1 ? tree : null;
+      byId("arrangeDrawers").hidden = !drawerOrderSource;
       const list = !tree.grid?.cols && !tree.children.some(child => child.grid?.cols);
       gridEl.classList.toggle("drawer-list", list);
       gridEl.classList.toggle("loose-layout", !tree.grid?.cols);
@@ -2442,6 +2458,74 @@
       if (editBtn) editBtn.onclick = () => openStorageManager(id);
       const addButton = byId("emptyAddInside");
       if (addButton) addButton.onclick = () => openAddModal(id, tree.label || id);
+    }
+
+    function openDrawerOrder() {
+      const source = drawerOrderSource;
+      if (!source || !leaveItemEdit()) return;
+      const dialog = byId("drawerOrderDialog");
+      const rows = byId("drawerOrderRows");
+      const save = byId("drawerOrderSave");
+      const cancel = byId("drawerOrderCancel");
+      const error = byId("drawerOrderError");
+      const ids = [...source.drawer_ids];
+      const labels = new Map(source.children.map(child => [child.id, child.label || child.id]));
+      let saving = false;
+      const render = () => {
+        rows.replaceChildren();
+        ids.forEach((id, index) => {
+          const row = document.createElement("li");
+          const name = document.createElement("span");
+          name.textContent = labels.get(id);
+          row.append(name);
+          for (const step of [-1, 1]) {
+            const target = index + step;
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "secondary";
+            button.dataset.step = step;
+            button.textContent = step < 0 ? "↑" : "↓";
+            button.setAttribute("aria-label", `Move ${name.textContent} ${step < 0 ? "up" : "down"}`);
+            button.disabled = saving || target < 0 || target >= ids.length;
+            button.onclick = () => {
+              [ids[index], ids[target]] = [ids[target], ids[index]];
+              render();
+              const moved = rows.children[target];
+              (moved.querySelector(`button[data-step="${step}"]:enabled`) || moved.querySelector("button:enabled")).focus();
+            };
+            row.append(button);
+          }
+          rows.append(row);
+        });
+        save.disabled = saving || ids.every((id, index) => id === source.drawer_ids[index]);
+        cancel.disabled = saving;
+      };
+      error.textContent = "";
+      byId("drawerOrderCabinet").textContent = source.label || source.id;
+      mapSettings.open = false;
+      cancel.onclick = () => dialog.close();
+      dialog.oncancel = event => { if (saving) event.preventDefault(); };
+      dialog.onclose = () => mapSettings.querySelector("summary").focus();
+      save.onclick = async () => {
+        saving = true;
+        render();
+        try {
+          await api(`/locations/${encodeURIComponent(source.id)}/drawer-order`, {
+            method:"PUT", headers:{"Content-Type":"application/json"},
+            body:JSON.stringify({drawer_ids:ids, previous_ids:source.drawer_ids})
+          });
+          if (currentContainer === source.id) await renderContainer(source.id);
+          dialog.close();
+          setStatus("Drawer order saved");
+        } catch (failure) {
+          error.textContent = failure.message || "Could not save drawer order";
+          saving = false;
+          render();
+          if (failure.status === 409 && currentContainer === source.id) await renderContainer(source.id);
+        }
+      };
+      render();
+      dialog.showModal();
     }
 
     // Loose items stored directly on a container (not in a cell), shown as a list.
@@ -6005,6 +6089,7 @@
     document.addEventListener("click", event => {
       if (!mapSettings.contains(event.target)) mapSettings.open = false;
     });
+    byId("arrangeDrawers").onclick = openDrawerOrder;
     mapSettings.addEventListener("keydown", event => {
       if (event.key !== "Escape") return;
       mapSettings.open = false;

@@ -3741,3 +3741,29 @@ def test_drawer_name_matching_preserves_item_prepositions_and_reports_duplicate_
     ).json()["decision"]
     assert ambiguous["plan"] == []
     assert "east" in ambiguous["message"] and "west" in ambiguous["message"]
+
+
+def test_drawer_order_is_shared_by_cabinet_and_places_and_survives_restart(tmp_path) -> None:
+    client = _app(tmp_path)
+    client.post("/locations", json={"id":"printer","label":"Printer","type":"cabinet"}).raise_for_status()
+    for key, name in [("a","Bottom drawer"), ("b","Shelf"), ("c","Middle drawer"), ("d","Top drawer")]:
+        client.post("/locations", json={"id":key,"label":name,"type":"shelf" if key == "b" else "drawer","parent_id":"printer"}).raise_for_status()
+    def child_ids(response):
+        response.raise_for_status()
+        return [child["id"] for child in response.json()["children"]]
+
+    assert child_ids(client.get("/locations/printer/tree")) == ["d","b","c","a"]
+    path = "/locations/printer/drawer-order"
+    order = {"drawer_ids":["c","d","a"], "previous_ids":["d","c","a"]}
+    client.put(path, json=order).raise_for_status()
+    restarted = _app(tmp_path)
+    assert child_ids(restarted.get("/locations/printer/tree")) == ["c","b","d","a"]
+    assert child_ids(restarted.get("/locations/printer")) == ["c","b","d","a"]
+    cabinet = next(loc for loc in restarted.get("/locations").json()["locations"] if loc["id"] == "printer")
+    assert cabinet["drawer_order"] == ["c","d","a"]
+    history = restarted.get("/locations/printer/history").json()["events"]
+    assert next(event for event in history if event["event_type"] == "drawer_order_saved")["note"] == ""
+    assert "[&quot;c&quot;" not in restarted.get("/scan/local/l/printer").text
+    assert restarted.put(path, json={"drawer_ids":["a","d","c"], "previous_ids":["d","c","a"]}).status_code == 409
+    assert restarted.put(path, json={"drawer_ids":["c","d","b"], "previous_ids":["c","d","a"]}).status_code == 409
+    assert restarted.put("/locations/main-cabinet/drawer-order", json={"drawer_ids":["B002","B001"], "previous_ids":["B001","B002"]}).status_code == 409
