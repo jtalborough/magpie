@@ -14829,3 +14829,41 @@ def test_promote_learning_example_rejects_non_learning_actions(tmp_path) -> None
     promoted = client.post(f"/assistant/learning/examples/{example_id}/promote")
 
     assert promoted.status_code == 409
+
+
+@pytest.mark.parametrize("mode", ["auto", "agent"])
+def test_broad_find_colors_match_bins_active_key_and_cabinet_pixels(tmp_path, monkeypatch, mode):
+    layout = tmp_path / "layout.json"
+    layout.write_text(json.dumps({
+        "columns": 3, "name": "cabinet",
+        "rows_bottom_to_top": [{"size": "small", "bin_count": 3, "spans": [1, 1, 1]}],
+    }))
+    frames = []
+    monkeypatch.setattr("searchable_storage_led.controller.WledWriter.write_pixels",
+                        lambda self, pixels, config: frames.append(list(pixels)))
+    cfg = LedConfig(layout_path=str(layout), database_path=str(tmp_path / "inventory.db"),
+                    pixel_count=3, backend="wled", wled_url="http://127.0.0.1:1", default_brightness=1)
+    client = TestClient(create_app(cfg))
+    client.post("/locations", json={"type":"pouch", "id":"spares", "label":"Spares", "parent_id":"B002"}).raise_for_status()
+    hits = []
+    for name, location in [("M3 socket screws", "B001"), ("M4 socket screws", "B002"),
+                           ("M5 socket screws", "B003"), ("Short socket screws", "spares")]:
+        item = client.post("/inventory", json={"name":name, "bin_id":location}).json()
+        hits.append({"item_id":item["item_id"], "name":name, "location_id":location,
+                     "nearest_lit_location_id":"B002" if location == "spares" else location})
+
+    monkeypatch.setattr("searchable_storage_led.api.run_agent", lambda *args, **kwargs: AgentResult(
+        message="I found socket screws.", trace=[
+            {"tool":"search_items", "result":hits[:2]}, {"tool":"search_items", "result":hits[2:]},
+        ]))
+    response = client.post("/assistant/chat", json={"text":"Where are my socket screws?", "mode":mode})
+    response.raise_for_status()
+    answer = response.json().get("raw", response.json())
+    by_result = {assignment["location_id"]: assignment["color"] for assignment in answer["light_assignments"]}
+    assert len({tuple(by_result[key]) for key in ("B001", "B002", "B003")}) == 3
+    assert by_result["spares"] == by_result["B002"]
+    assert list(map(list, frames[-1])) == [by_result[key] for key in ("B001", "B002", "B003")]
+    for entry in client.get("/lights/active").json()["active_finds"]:
+        for match in entry["matches"]:
+            assert entry["color"] == by_result[match["location_id"]]
+    assert client.post("/clear").json()["active_finds"] == []
