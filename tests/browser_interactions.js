@@ -177,6 +177,11 @@ async function runBrowserInteractionChecks(sources) {
     check((rows.match(/class="result-row"/g) || []).length === 11, "Mobile results were truncated");
     check(rows.includes("item=10"), "Last mobile result has no item link");
     check(rows.includes("0 each"), "Zero quantity was omitted");
+    const shared = resultRows([{name: "Nuts", location_id: "pouch", lit_location: "B001",
+                                quantity: 2, unit: "each"}],
+                              [{location_id: "B001", lit_location: "B001", color: [0, 70, 255]}]);
+    check(shared.includes("rgb(0,70,255)"), "Mobile result lost the physical bin color");
+    check(shared.includes("pouch · 2 each"), "Mobile result joined the location and quantity");
     check(rows.includes(escapeHtml("<script>")) && !rows.includes("<script>"), "Result text was not escaped");
   }
   passed.push("Mobile results show every match, quantities and escaped item links");
