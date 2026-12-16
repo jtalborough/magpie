@@ -8,6 +8,7 @@ async function checkPlaces(browser, width) {
   const page = await browser.newPage({viewport: {width, height: 844}});
   const root = {id: "workshop", label: "Workshop", type: "room", active: true};
   const drawer = {id: "drawer", parent_id: root.id, type: "drawer", label: "Drawer", active: true, accepts_items: true, capacity_class: "small"};
+  const shelf = {...drawer, id:"shelf", label:"Shelf", type:"shelf"};
   let updates = 0;
   const contents = [];
   await page.route("http://magpie.test/**", async route => {
@@ -20,7 +21,8 @@ async function checkPlaces(browser, width) {
       const filename = name === "storage" ? "storage.html" : name;
       return route.fulfill({path: path.join(staticDir, filename)});
     }
-    if (url.pathname === "/locations") return route.fulfill({json: {roots: [root.id], locations: [root, drawer]}});
+    if (url.pathname === "/inventory/catalog") return route.fulfill({json:{items:contents, total:contents.length}});
+    if (url.pathname === "/locations") return route.fulfill({json: {roots: [root.id], locations: [root, drawer, shelf]}});
     if (url.pathname === "/locations/drawer/update") {
       updates++;
       if (updates === 1) return route.fulfill({status: 409, json: {detail: "Name already in use"}});
@@ -30,11 +32,12 @@ async function checkPlaces(browser, width) {
       const item = route.request().postDataJSON();
       assert.equal(item.quantity, 3);
       assert.equal(item.create_only, true);
-      contents.push({item_id: 11, bin_id: "drawer", name: item.name, quantity: item.quantity, unit: "each"});
+      contents.push({item_id: 11 + contents.length, bin_id: "drawer", name: item.name, quantity: item.quantity, unit: "each"});
+      drawer.item_count = contents.length;
       return route.fulfill({json: {ok: true, item_id: 11, location_id: "drawer"}});
     }
     if (url.pathname === "/locations/drawer/contents") return route.fulfill({json: {items: contents, total: contents.length}});
-    if (url.pathname === "/locations/workshop/tree") return route.fulfill({json: {...root, children: [drawer]}});
+    if (url.pathname === "/locations/workshop/tree") return route.fulfill({json: {...root, children: [drawer, shelf]}});
     if (url.pathname === "/locations/drawer") return route.fulfill({json: {location: drawer, path: [root, drawer], children: [], contents}});
     return route.fulfill({json: {}});
   });
@@ -46,6 +49,11 @@ async function checkPlaces(browser, width) {
   assert.equal(await current.getAttribute("data-product-view"), "places");
   assert(await current.getByText("Places", {exact:true}).isVisible());
   assert(await current.locator("svg[aria-hidden=true]").isVisible(), "Navigation pairs icons with labels");
+  if (width > 1200) {
+    await page.getByRole("button", {name:"Find an item", exact:true}).click();
+    assert.equal(await page.locator("#command").inputValue(), "Where is ");
+    await page.locator("#command").fill("");
+  }
   const mapOptions = page.getByLabel("Map options", {exact:true});
   await mapOptions.focus();
   await page.keyboard.press("Enter");
@@ -54,7 +62,24 @@ async function checkPlaces(browser, width) {
   await page.keyboard.press("Escape");
   assert(await mapOptions.evaluate(node => node === document.activeElement));
   assert(!await page.getByRole("checkbox", {name:"Memorable bin names"}).isVisible());
-  await page.locator("#grid [data-bin-id=drawer]").click();
+  const drawerRow = page.locator("#grid [data-bin-id=drawer]");
+  const shelfRow = page.locator("#grid [data-bin-id=shelf]");
+  await drawerRow.waitFor();
+  const drawerBox = await drawerRow.boundingBox();
+  const shelfBox = await shelfRow.boundingBox();
+  assert(shelfBox.y >= drawerBox.y + drawerBox.height - 1, "Unmapped places form a vertical list");
+  await drawerRow.click();
+  assert.equal(await drawerRow.getAttribute("aria-pressed"), "true");
+  const add = page.locator("#binDetail").getByRole("button", {name:"Add item"});
+  await add.waitFor();
+  const heading = page.locator("#selectionPanel").getByRole("heading", {name:"Drawer", exact:true});
+  const h = await heading.boundingBox(), a = await add.boundingBox();
+  assert(a.y < h.y + h.height && h.y < a.y + a.height, "Add item stays alongside the selected drawer name");
+  if (width > 1200) assert(h.x > drawerBox.x + drawerBox.width, "Desktop selection opens beside a drawer list");
+  if (width <= 680) {
+    const dock = await nav.boundingBox();
+    assert(dock.x >= 8 && dock.y + dock.height <= 836, "Mobile navigation is inset from screen edges");
+  }
   const options = page.locator("#binDetail").getByText("Location options", {exact:true});
   await options.click();
   assert(await page.getByRole("button", {name:"Print Label", exact:true}).isVisible());
@@ -70,6 +95,7 @@ async function checkPlaces(browser, width) {
   await mapForm.getByLabel("Quantity").fill("3");
   await mapForm.getByRole("button", {name: "Add item"}).click();
   await page.locator("#binDetail").getByText("Spare nozzle", {exact: true}).waitFor();
+  assert((await drawerRow.innerText()).includes("1 item"), "Drawer count refreshes after adding an item");
   const managerRequest = page.waitForRequest(request =>
     request.resourceType() === "document" && new URL(request.url()).pathname === "/storage");
   await page.getByRole("button", {name: "Manage places", exact: true}).click();
@@ -126,6 +152,15 @@ async function checkPlaces(browser, width) {
       return hint.color === getComputedStyle(document.querySelector(".product-status")).color && hint.opacity === "1";
     });
     assert(placeholderUsesSecondaryText, "The search hint should use the secondary text color in dark appearance");
+    const select = page.getByRole("button", {name:"Select", exact:true});
+    const selectItem = page.getByRole("checkbox", {name:"Select Spare nozzle", exact:true});
+    assert(!await selectItem.isVisible());
+    await select.click();
+    await selectItem.check();
+    await page.getByRole("button", {name:"Move selected", exact:true}).waitFor();
+    await page.getByRole("button", {name:"Done", exact:true}).click();
+    assert(!await selectItem.isVisible());
+    assert(!await page.getByRole("button", {name:"Move selected", exact:true}).isVisible());
     const filters = page.getByRole("button", {name:"Filters", exact:true});
     assert(!await page.getByRole("combobox", {name:"Sort inventory"}).isVisible());
     await filters.click();
@@ -133,6 +168,7 @@ async function checkPlaces(browser, width) {
     await page.getByRole("button", {name:"Filters (1)", exact:true}).click();
     assert(!await page.getByRole("combobox", {name:"Sort inventory"}).isVisible());
     await page.goto("http://magpie.test/mobile");
+    assert((await page.locator(".composer").boundingBox()).height <= 80, "Empty mobile composer fits a single row");
     const tools = page.getByText("Tools", {exact:true});
     await tools.click();
     assert(await page.getByRole("button", {name:"Scan", exact:true}).isVisible());
