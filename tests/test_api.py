@@ -14910,7 +14910,7 @@ def test_broad_find_colors_match_bins_active_key_and_cabinet_pixels(tmp_path, mo
         ("M3 socket screws", "B001"),
         ("M4 socket screws", "B002"),
         ("M5 socket screws", "B003"),
-        ("Short socket screws", "spares"),
+        ("M4 socket screws", "spares"),
     ]:
         item = client.post("/inventory", json={"name": name, "bin_id": location}).json()
         hits.append(
@@ -14946,9 +14946,12 @@ def test_broad_find_colors_match_bins_active_key_and_cabinet_pixels(tmp_path, mo
     assert list(map(list, frames[-1])) == [
         by_result[key] for key in ("B001", "B002", "B003")
     ]
-    for entry in client.get("/lights/active").json()["active_finds"]:
-        for match in entry["matches"]:
-            assert entry["color"] == by_result[match["location_id"]]
+    active = client.get("/lights/active").json()["active_finds"]
+    assert {
+        match["location_id"]: entry["color"]
+        for entry in active
+        for match in entry["matches"]
+    } == by_result
     assert client.post("/clear").json()["active_finds"] == []
 
 

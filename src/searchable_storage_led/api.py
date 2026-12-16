@@ -1913,7 +1913,7 @@ def create_app(
             }
             resolved_items: dict[int, int | None] = {}
             inventory_by_item: dict[int, list] = {}
-            seen_matches: set[tuple[str, str, int, str, tuple[int, ...]]] = set()
+            seen_matches: set[tuple[str, int, str, tuple[int, ...]]] = set()
             retained_reversed: list[dict[str, object]] = []
             for entry in reversed(current_entries):
                 retained_matches: list[dict[str, object]] = []
@@ -2004,14 +2004,9 @@ def create_app(
                             ):
                                 continue
                     lit = locations.nearest_lit(location_id)
-                    guidance = (
-                        ("light", lit.id)
-                        if lit is not None
-                        else ("location", location_id)
-                    )
+                    # Two placements may share an LED and still have different paths.
                     match_key = (
-                        guidance[0],
-                        guidance[1],
+                        location_id,
                         canonical_item_id,
                         canonical_name.strip().casefold(),
                         active_color,
