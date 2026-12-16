@@ -2653,7 +2653,7 @@ def test_storage_manager_exposes_root_and_bin_workflows(tmp_path) -> None:
     assert response.status_code == 200
     html = response.text
     assert "Storage spaces" in html
-    assert "Build the physical map Magpie uses for put-away and retrieval." in html
+    assert 'aria-label="Storage settings"' in html
     assert 'id="addRoot"' in html
     assert 'id="addChild"' in html
     assert 'id="detailAddMany"' in html

@@ -2368,3 +2368,25 @@ def test_supabase_api_uses_atomic_photo_putaway(tmp_path) -> None:
     ]
     assert body["photo_attachments"]["review_links"] == []
     assert inventory.list_inventory()[0].photos == [f"/photos/{photo.id}"]
+
+
+def test_drawer_preference_survives_new_hosted_repository_client(tmp_path) -> None:
+    transport, inventory = _repository()
+    config = LedConfig(backend="none", pixel_count=0,
+                       layout_path="config/storage-layout.json", database_path=str(tmp_path / "unused.db"))
+
+    def open_workspace():
+        locations = SupabaseLocationRepository(transport, workspace_id="workspace-1")
+        return TestClient(create_app(config, repositories=StorageRepositories(
+            inventory=inventory, locations=locations, backend="supabase", workspace_id="workspace-1"
+        )))
+
+    first = open_workspace()
+    first.post("/locations", json={"type":"cabinet", "label":"Printer", "id":"printer"}).raise_for_status()
+    for key, label in [("a", "Bottom drawer"), ("b", "Top drawer")]:
+        first.post("/locations", json={"type":"bin", "label":label, "id":key, "parent_id":"printer"}).raise_for_status()
+    path = "/locations/printer/drawer-order"
+    first.put(path, json={"previous_ids":["b","a"], "drawer_ids":["a","b"]}).raise_for_status()
+    second = open_workspace()
+    assert second.get("/locations/printer/tree").json()["drawer_ids"] == ["a", "b"]
+    assert next(loc for loc in second.get("/locations").json()["locations"] if loc["id"] == "printer")["drawer_order"] == ["a","b"]

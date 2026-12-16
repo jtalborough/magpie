@@ -3,7 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0f766e">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fffffc" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1c2620" media="(prefers-color-scheme: dark)">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Magpie">
@@ -51,7 +53,7 @@
     .review-empty, .review-error { padding:22px; color:var(--muted); font-size:13px; line-height:1.45; }
     .review-error { color:var(--danger); }
     @media (max-width:680px) {
-      .review-main { padding-bottom:calc(76px + env(safe-area-inset-bottom)); }
+      .review-main { padding-bottom:var(--mobile-nav-space); }
       .review-metrics { grid-template-columns:1fr; }
       .review-metric { display:grid; grid-template-columns:auto 1fr; align-items:baseline; gap:10px; border-right:0; border-bottom:1px solid var(--line); }
       .review-metric:last-child { border-bottom:0; }

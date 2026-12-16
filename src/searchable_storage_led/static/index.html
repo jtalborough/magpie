@@ -10,8 +10,9 @@
       window.location.replace("/mobile" + window.location.search + window.location.hash);
     }
   </script>
-  <meta name="theme-color" content="#0f766e">
-  <meta name="color-scheme" content="light">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fffffc" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1c2620" media="(prefers-color-scheme: dark)">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Magpie">
@@ -123,16 +124,16 @@
       color: var(--text);
       position: relative;
     }
-    .bin.small { border-left: 3px solid var(--accent); background: var(--soft); }
-    .bin.medium { border-left: 3px solid var(--blue); background: var(--blue-soft); min-height: 42px; }
-    .bin.large { border-left: 3px solid var(--warning); background: var(--large); min-height: 54px; }
+    .bin.small { background: var(--surface); }
+    .bin.medium { background: var(--surface-subtle); min-height: 42px; }
+    .bin.large { background: var(--surface-muted); min-height: 54px; }
     .bin.selected { outline: 3px solid var(--accent); outline-offset: 1px; }
     .bin.lit {
-      background: #fff6cc;
+      background: var(--warning-soft);
       box-shadow: 0 0 14px 3px rgba(245, 197, 24, 0.85);
     }
     .bin.lit-color {
-      background: color-mix(in srgb, var(--lit-color, #fff6cc) 22%, white);
+      background: color-mix(in srgb, var(--lit-color, #fff6cc) 22%, var(--surface));
       box-shadow: 0 0 14px 3px color-mix(in srgb, var(--lit-color, #f5c518) 70%, transparent);
     }
     .bin.lit .led-dot { background: #f5b50a; box-shadow: 0 0 6px 1px rgba(245, 181, 10, 0.95); }
@@ -168,11 +169,10 @@
       pointer-events: none;
     }
     .led-dot {
-      width: 6px;
-      height: 6px;
+      width: 4px;
+      height: 4px;
       border-radius: 999px;
-      background: var(--accent);
-      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.85);
+      background: var(--line-strong);
     }
     .led-dot.unwired {
       background: var(--danger);
@@ -353,28 +353,6 @@
     .assistant-empty-copy { display:grid; gap:6px; }
     .assistant-empty-copy span { color:var(--accent-strong); font-size:11px; font-weight:800; text-transform:uppercase; }
     .assistant-empty-copy strong { font-size:24px; line-height:1.2; }
-    .assistant-empty-actions { width:100%; display:grid; border-top:1px solid var(--line); }
-    .assistant-empty-action {
-      min-height:58px;
-      display:grid;
-      grid-template-columns:minmax(0,1fr) auto;
-      place-items:center stretch;
-      gap:12px;
-      align-items:center;
-      padding:10px 2px;
-      border:0;
-      border-bottom:1px solid var(--line);
-      border-radius:0;
-      background:transparent;
-      color:var(--text);
-      text-align:left;
-    }
-    .assistant-empty-action:hover,
-    .assistant-empty-action:focus-visible { background:var(--surface-hover); color:var(--accent-strong); }
-    .assistant-empty-action-copy { min-width:0; display:flex; align-items:baseline; justify-content:space-between; gap:18px; }
-    .assistant-empty-action-copy strong { color:var(--text); font-size:14px; }
-    .assistant-empty-action-copy span { color:var(--muted); font-size:12px; }
-    .assistant-empty-action::after { content:"\2192"; color:var(--accent); font-size:20px; }
     .chat-msg { margin-top: 8px; }
     .chat-msg.user { text-align: right; }
     .chat-msg.user .bubble { display: inline-block; background: var(--accent); color: var(--accent-ink);
@@ -594,12 +572,6 @@
       .quick-chip, .plan-light, .rule-actions button, .plan-edit-actions button { min-height: 40px; }
     }
     @media (max-width: 560px) {
-      .product-header { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px 10px; padding-right:calc(12px + env(safe-area-inset-right)); padding-left:calc(12px + env(safe-area-inset-left)); }
-      .product-header > div { gap:8px !important; min-width:0; }
-      .product-header > div:first-child { grid-column:1; grid-row:1; }
-      .product-header > div:nth-child(2) { grid-column:2; grid-row:1; width:auto; justify-content:flex-end; }
-      .product-header:has(> .magpie-auth-signout) > div:nth-child(2) { grid-column:1/-1; grid-row:2; width:100%; }
-      .product-header > .magpie-auth-signout { grid-column:2; grid-row:1; }
       .product-header .check { line-height:1.2; }
       #advancedToggle { display:none; }
       main { gap: 10px; padding: 10px calc(10px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left)); }
@@ -611,11 +583,10 @@
       .assistant-panel #clearChatBtn { grid-column:2; grid-row:1; }
       .assistant-empty { min-height:220px; padding:24px 4px; }
       .assistant-empty-copy strong { font-size:20px; }
-      .assistant-empty-action { min-height:52px; }
       .assistant-actions { grid-template-columns: 1fr 1fr; }
     }
     @media (max-width: 680px) {
-      body { padding-bottom: calc(58px + env(safe-area-inset-bottom)); }
+      body { padding-bottom: var(--mobile-nav-space); }
     }
     body.cabinet-workspace main { width:100%; max-width:none; height:calc(100dvh - var(--cabinet-header-height, 80px)); min-height:520px; padding:12px 20px; gap:12px 20px; grid-template-columns:minmax(0,1.2fr) minmax(360px,1fr); grid-template-rows:minmax(180px,.9fr) minmax(240px,1.1fr); align-items:stretch; }
     .cabinet-workspace #cabinetTools { order:0; grid-column:1; grid-row:1; position:static; height:100%; max-height:none; min-height:0; min-width:0; border-radius:0; }
@@ -655,7 +626,8 @@
       .cabinet-workspace #grid > .bin { min-width:44px; min-height:44px; }
       .cabinet-workspace #grid:has(> .bin) { grid-template-columns:repeat(14,minmax(44px,1fr)); }
     }
-    .cabinet-workspace .cabinet-item-more { width:100%; }
+    .cabinet-workspace .cabinet-item-more { width:auto; }
+    .cabinet-workspace .cabinet-item-more[open] { width:100%; }
     .cabinet-workspace .cabinet-item-more > summary { cursor:pointer; min-height:44px; display:flex; align-items:center; color:var(--accent); }
     .cabinet-workspace .cabinet-item-more .actions { flex-wrap:wrap; }
     .cabinet-workspace .edit-form > .actions { position:sticky; bottom:0; padding:10px 0; background:var(--surface); }
@@ -673,16 +645,44 @@
       .cabinet-workspace #grid:has(> .bin) { grid-template-columns:repeat(14,minmax(44px,1fr)); }
       .cabinet-workspace .bin { min-height:44px; }
     }
+    .product-header { flex-wrap:wrap; }
+    .product-header > .product-brand, .product-brand .product-title, .product-header > .magpie-auth-signout { flex-shrink:0; }
+    .cabinet-workspace .product-header-actions:not(:has(#cabinetConnection:not(:empty), #status:not(:empty), #retryLoadBtn:not([hidden]))) { display:none; }
+    @media (max-width:1224px) {
+      .product-header { justify-content:flex-start; gap:6px 10px; }
+      .product-header > .product-header-actions { order:1; flex:1 0 100%; grid-column:1/-1; width:100%; flex-wrap:wrap; justify-content:flex-start; }
+      .product-header-actions .cabinet-connection { flex:1 1 140px; justify-content:space-between; }
+      #cabinetConnection { overflow-wrap:anywhere; }
+      .product-header-actions:has(#cabinetConnection:not(:empty)) #status:not(:empty) {
+        order:2; flex:1 0 100%; max-width:100%; text-align:left; padding-inline:0;
+      }
+    }
+    @media (max-width:900px) {
+      .product-header:has(> .magpie-workspace-control) { display:grid; grid-template-columns:auto minmax(0,1fr) auto auto; }
+      .product-header:has(> .magpie-workspace-control) .product-brand { display:contents; }
+      .product-header .product-mark { grid-column:1; grid-row:1; }
+      .product-header .product-title { grid-column:2; grid-row:1; }
+      .product-header .magpie-workspace-control { grid-column:3; grid-row:1; }
+      .product-header .magpie-auth-signout { grid-column:4; grid-row:1; }
+      .product-header .product-nav { grid-column:1/-1; grid-row:2; margin-left:0; }
+    }
+    @media (max-width:680px) {
+      .product-header:has(> .magpie-workspace-control) { grid-template-columns:auto minmax(0,1fr) auto; }
+      .product-header .magpie-auth-signout { grid-column:3; }
+      .product-header .magpie-workspace-control { grid-column:1/-1; grid-row:2; width:100%; margin:0; }
+      .product-header .magpie-workspace-select { flex:1; max-width:none; }
+      .cabinet-connection #checkConnection { min-height:44px; }
+    }
   </style>
   <style id="desktopWorkspaceStyles">
     @media (min-width:901px) {
-      body.desktop-workspace { background:#f5f6f7; overflow:hidden; padding:0; letter-spacing:0; }
-      .desktop-workspace .product-header { background:#fff; padding:12px 24px; border-bottom:1px solid var(--line); }
+      body.desktop-workspace { display:flex; flex-direction:column; height:100dvh; background:var(--bg); overflow:hidden; padding:0; letter-spacing:0; }
+      .desktop-workspace .product-header { flex:none; padding:12px 24px; border-bottom:1px solid var(--line); }
       .desktop-workspace .product-title h1 { font-size:20px; }
       .desktop-workspace .product-context,
       .desktop-workspace .product-header .check,
       .desktop-workspace #advancedToggle { display:none !important; }
-      body.desktop-workspace main { height:calc(100dvh - var(--cabinet-header-height,80px)); min-height:0; width:100%; max-width:none; padding:0; gap:0; grid-template-columns:minmax(360px,420px) minmax(0,1fr); grid-template-rows:minmax(0,1fr); }
+      body.desktop-workspace main { flex:1; height:auto; min-height:0; width:100%; max-width:none; padding:0; gap:0; grid-template-columns:minmax(360px,420px) minmax(0,1fr); grid-template-rows:minmax(0,1fr); }
       .desktop-context { display:grid; grid-column:2; grid-row:1; grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(180px,1.15fr) minmax(180px,1fr); min-height:0; min-width:0; overflow:hidden; padding:0 24px; }
       .desktop-workspace #cabinetTools,
       .desktop-workspace #selectionPanel { grid-area:auto; border:0; border-radius:0; box-shadow:none; background:transparent; min-height:0; max-height:none; height:auto; }
@@ -697,9 +697,9 @@
       .desktop-workspace .bin { border-radius:4px; box-shadow:none; transition:background-color .12s; }
       .desktop-workspace .bin.lit-color { box-shadow:inset 0 -3px var(--lit-color); }
       .desktop-workspace .bin.selected { outline-width:2px; outline-offset:1px; }
-      .desktop-workspace .node-grid { border-radius:4px; background:#fff; }
+      .desktop-workspace .node-grid { border-radius:4px; background:var(--surface); }
       .desktop-workspace #selectionPanel { display:flex; flex-direction:column; overflow:hidden; grid-column:1; grid-row:2; contain:layout paint; border-top:1px solid var(--line); }
-      .desktop-workspace #selectionPanel > .panel-head { position:static; flex-shrink:0; min-height:64px; padding:16px 0 12px; background:#f5f6f7; border:0; z-index:auto; }
+      .desktop-workspace #selectionPanel > .panel-head { position:static; flex-shrink:0; min-height:64px; padding:16px 0 12px; background:var(--bg); border:0; z-index:auto; }
       .desktop-workspace #binDetail > .location-name { display:none; }
       .desktop-context.manager-open { grid-template-rows:minmax(0,1fr); padding:0; }
       body.desktop-workspace .desktop-context.manager-open #cabinetTools,
@@ -712,8 +712,8 @@
       .workspace-manager-status { padding:12px 24px; }
       .desktop-workspace #selectionTitle { font-size:16px; }
       .desktop-workspace #selectionPanel > .body { overflow:auto; min-height:0; padding:0 4px 16px 0; }
-      .desktop-workspace #binDetail .result { background:#fff; border-radius:6px; box-shadow:none; }
-      .desktop-workspace .stack { grid-column:1; grid-row:1; border-right:1px solid var(--line); background:#fff; padding:0 20px; min-width:0; min-height:0; }
+      .desktop-workspace #binDetail .result { background:var(--surface); border-radius:6px; box-shadow:none; }
+      .desktop-workspace .stack { grid-column:1; grid-row:1; border-right:1px solid var(--line); background:var(--surface); padding:0 20px; min-width:0; min-height:0; }
       .desktop-workspace .stack > .advanced-only { display:none !important; }
       .desktop-workspace .cabinet-assistant { display:contents; }
       .desktop-workspace .cabinet-assistant > summary { display:none; }
@@ -727,23 +727,23 @@
       .desktop-workspace .assistant-empty-copy strong { font-size:20px; }
       .desktop-workspace .assistant-empty-copy span { display:none; }
       .desktop-workspace .assistant-active-finds { margin:0 0 10px; max-height:130px; overflow:auto; }
-      .desktop-composer { padding:10px; margin:0 0 18px; border:1px solid #d5d9dd; border-radius:8px; background:#fff; min-width:0; }
+      .desktop-composer { padding:10px; margin:0 0 18px; border:1px solid var(--line-strong); border-radius:8px; background:var(--surface); min-width:0; }
       .desktop-composer:focus-within { border-color:var(--accent); box-shadow:0 0 0 2px var(--soft); }
       .desktop-workspace .desktop-composer .command-box { margin:0; padding:0; border:0; box-shadow:none; background:transparent; }
       .desktop-workspace .desktop-composer #command { display:block; min-height:54px; height:68px; max-height:120px; padding:4px 2px 10px; resize:vertical; border:0; box-shadow:none; outline:0; font-size:14px; }
       .desktop-workspace .desktop-composer .assistant-actions { display:flex; align-items:center; gap:4px; padding:4px 0 0; margin:0; }
-      .desktop-workspace .desktop-composer #commandBtn { margin-left:auto; background:var(--accent); color:white; }
+      .desktop-workspace .desktop-composer #commandBtn { margin-left:auto; background:var(--accent); color:var(--accent-ink); }
       .desktop-workspace .desktop-icon { flex:none; display:grid; place-items:center; width:36px; height:36px; min-height:36px; min-width:36px; padding:8px; font-size:0; border:0; border-radius:6px; box-shadow:none; }
       .desktop-icon::before { content:""; display:block; width:20px; height:20px; background:currentColor; mask:var(--desktop-icon) center/contain no-repeat; }
       .desktop-workspace .desktop-icon:focus-visible,
       .desktop-workspace .desktop-more summary:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
       .desktop-workspace .desktop-icon[disabled] { opacity:.5; }
-      .desktop-workspace #micBtn[aria-label="Stop recording"] { color:var(--danger); background:#fff0f0; }
+      .desktop-workspace #micBtn[aria-label="Stop recording"] { color:var(--danger); background:var(--danger-soft); }
       .desktop-more { position:relative; }
       .desktop-more > summary { list-style:none; cursor:pointer; color:var(--muted); }
       .desktop-more > summary::-webkit-details-marker { display:none; }
       .desktop-more[open] > summary { background:var(--surface-hover); }
-      .desktop-more-menu { position:absolute; bottom:44px; left:0; z-index:30; width:220px; max-height:min(400px,60dvh); overflow:auto; padding:6px; background:#fff; border:1px solid var(--line); border-radius:8px; box-shadow:0 8px 32px #0002; }
+      .desktop-more-menu { position:absolute; bottom:44px; left:0; z-index:30; width:220px; max-height:min(400px,60dvh); overflow:auto; padding:6px; background:var(--surface); border:1px solid var(--line); border-radius:8px; box-shadow:0 8px 32px #0002; }
       .desktop-workspace .desktop-more-menu button,
       .desktop-workspace .desktop-more-menu a { display:block; width:100%; text-align:left; margin:0; padding:10px; border:0; border-radius:4px; background:transparent; color:var(--text); font-size:13px !important; text-decoration:none; }
       .desktop-workspace .desktop-more-menu button:hover,
@@ -755,6 +755,147 @@
       .desktop-workspace #speechStatus { padding:6px 2px 0; max-height:54px; overflow:auto; }
       @media (min-width:1440px) { body.desktop-workspace main { grid-template-columns:minmax(400px,460px) minmax(0,1fr); } }
       @media (max-height:640px) { .desktop-context { grid-template-rows:minmax(120px,1fr) minmax(120px,1fr); } .desktop-workspace .desktop-composer #command { height:48px; min-height:48px; } .desktop-composer { margin-bottom:10px; } }
+    }
+    .map-toolbar { display:flex; align-items:center; gap:6px; }
+    .map-toolbar #managePlacesTab { border:0; background:transparent; white-space:nowrap; }
+    .cabinet-workspace #binDetail > .location-name { display:none; }
+    .cabinet-workspace #binDetail > .actions { align-items:center; margin-block:10px; }
+    .cabinet-workspace #clearBinInventoryBtn:disabled { display:none !important; }
+    .cabinet-workspace .loose-layout > .container-card { align-items:flex-start; min-height:64px; padding:10px 14px; text-align:left; background:var(--surface); border:1px solid var(--line); color:var(--text); }
+    .cabinet-workspace .loose-layout > .container-card.selected { border-color:var(--accent); background:var(--soft); color:var(--accent-strong); }
+    .cabinet-workspace .loose-layout .bin-label { font-size:15px; }
+    .cabinet-workspace .loose-layout .bin-label .muted { font-size:12px; font-weight:450; }
+    .map-settings { position:relative; flex:none; }
+    .map-settings > summary { list-style:none; cursor:pointer; padding:5px 10px; border-radius:8px; color:var(--muted); font-weight:700; }
+    .map-settings > summary::-webkit-details-marker { display:none; }
+    .map-settings[open] > summary, .map-settings > summary:hover { background:var(--surface-muted); color:var(--text); }
+    .map-settings-body { position:absolute; z-index:8; right:0; top:100%; width:220px; display:grid; gap:10px; padding:14px; border:1px solid var(--line); border-radius:12px; color:var(--text); background:var(--surface); box-shadow:var(--shadow); }
+    #cabinetConnection { color:var(--warning); font-size:13px; font-weight:650; }
+    #cabinetConnection:empty, #status:empty, .cabinet-connection:has(#cabinetConnection:empty) { display:none; }
+    .cabinet-connection { display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:2px 8px; }
+    #checkConnection { border:0; background:transparent; box-shadow:none; min-height:32px; padding:2px 4px; color:var(--accent-strong); }
+    #drawerOrderDialog[open] { display:flex; flex-direction:column; }
+    #drawerOrderDialog h2, #drawerOrderDialog .actions { flex:none; }
+    #drawerOrderRows { overflow-y:auto; min-height:0; overscroll-behavior:contain; padding:0; margin:0; list-style:none; }
+    #drawerOrderRows li { display:flex; align-items:center; border-bottom:1px solid var(--line); gap:4px; padding-block:4px; }
+    #drawerOrderRows li span { flex:1; min-width:0; overflow-wrap:anywhere; }
+    #drawerOrderRows button { min-width:44px; min-height:44px; border:0; box-shadow:none; }
+    .map-settings .check { display:flex; gap:8px; align-items:center; font-size:13px; }
+    .map-settings .check input { width:16px; min-height:16px; }
+    .map-settings #layoutMeta { max-width:none; text-align:left; }
+    .cabinet-workspace #containerTabs { align-self:flex-start; display:flex; max-width:100%; gap:2px; padding:3px; margin:0 0 16px; border:0; border-radius:11px; background:var(--surface-inset); overflow-x:auto; flex-wrap:nowrap; }
+    .cabinet-workspace #containerTabs .tab { flex:0 0 auto; background:transparent; color:var(--muted); border:0; border-radius:8px; padding:7px 13px; }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="kiosk"]) .cabinet-workspace #containerTabs .active { background:#4b6b58; color:var(--text); }
+    }
+    .cabinet-workspace #containerTabs .active { background:var(--surface); color:var(--accent-strong); box-shadow:0 1px 4px rgb(34 44 28 / 13%); }
+    .cabinet-workspace #managePlacesTab { margin-left:auto; color:var(--accent-strong); }
+    .cabinet-workspace #grid .bin:not(.lit, .lit-color) { box-shadow:var(--control-shadow); }
+    .cabinet-workspace #grid > .bin:is(.small, .medium, .large) { font-variant-numeric:tabular-nums; letter-spacing:.025em; }
+    .cabinet-workspace #grid .bin.selected:not(.lit, .lit-color) { border-color:var(--accent); background:var(--soft); color:var(--accent-strong); }
+    .cabinet-workspace #grid .bin.selected { border:2px solid var(--accent); outline:none; }
+    .cabinet-workspace #grid .bin.selected:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+
+    .cabinet-workspace [data-add-item] { box-shadow:var(--control-shadow); }
+    .cabinet-workspace #binDetail > .result strong { color:var(--text); font-size:15px; letter-spacing:-.02em; }
+    .cabinet-workspace #grid > .bin:hover { border-color:var(--accent); }
+    .cabinet-workspace #clearBinInventoryBtn:disabled, .cabinet-workspace #flashBinBtn:disabled { display:none; }
+    .cabinet-workspace #grid.drawer-list { padding:0; align-content:start; min-width:0; max-width:100%; border-radius:14px; background:var(--surface); }
+    .drawer-row { display:grid; grid-template-columns:22px minmax(0,1fr) auto 14px; align-items:center; justify-items:start; gap:12px; min-height:56px; padding:8px 15px; border:0; border-radius:0; background:var(--surface); color:var(--text); text-align:left; }
+    .drawer-row + .drawer-row { border-top:1px solid var(--line); }
+    .drawer-row:first-child { border-radius:14px 14px 0 0; }
+    .drawer-row:last-child { border-radius:0 0 14px 14px; }
+    .drawer-row:only-child { border-radius:14px; }
+    .drawer-row svg { width:22px; height:22px; fill:none; stroke:var(--muted); stroke-width:1.6; stroke-linejoin:round; stroke-linecap:round; }
+    .drawer-row strong { font-size:15px; font-weight:640; overflow-wrap:anywhere; }
+    .drawer-row span { color:var(--muted); font-size:12px; font-weight:450; white-space:nowrap; }
+    .drawer-row[aria-pressed=true] { background:var(--soft); color:var(--accent-strong); }
+    .drawer-row[aria-pressed=true] svg { stroke:currentColor; }
+    .drawer-row[aria-pressed=true] i { width:12px; height:7px; border-left:2px solid currentColor; border-bottom:2px solid currentColor; transform:rotate(-45deg); }
+    .drawer-row:focus-visible { outline-offset:-3px; }
+    .cabinet-workspace #selectionPanel:has(#flashBinBtn:disabled) > .panel-head { display:none; }
+    .cabinet-workspace #selectionPanel:has(#flashBinBtn:disabled) > .body { padding-block:16px; }
+    .cabinet-workspace #selectionPanel:has(.drawer-detail-head) > .panel-head { min-height:0; padding:0; border:0; background:transparent; }
+    .cabinet-workspace #selectionPanel:has(.drawer-detail-head) #selectionTitle { display:none; }
+    .drawer-detail-head { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    .drawer-detail-head h3 { margin:0; color:var(--text); font-size:clamp(23px,2.3vw,30px); letter-spacing:-.04em; line-height:1.15; overflow-wrap:anywhere; }
+    .drawer-detail-head [data-add-item] { flex:none; display:inline-flex; align-items:center; gap:5px; border:0; padding:7px 11px; }
+    .drawer-detail-head [data-add-item]::before { content:"+" / ""; font-size:17px; line-height:1; }
+    .cabinet-workspace #binDetail > .result { border:0; border-top:1px solid var(--line); border-radius:0; padding:13px 0; background:transparent; box-shadow:none; }
+    .cabinet-workspace #binDetail .result > .actions { align-items:center; gap:9px; }
+    .cabinet-workspace #binDetail .result:has(> .actions):not(:has(details[open], img, .move-pick, .edit-form)) { grid-template-columns:minmax(0,1fr) auto; }
+    .cabinet-workspace #binDetail .result:has(> .actions):not(:has(details[open], img, .move-pick, .edit-form)) > :not(.actions) { grid-column:1; }
+    .cabinet-workspace #binDetail .result:has(> .actions):not(:has(details[open], img, .move-pick, .edit-form)) > .actions { grid-column:2; grid-row:1/span 2; align-self:center; }
+    .cabinet-workspace #binDetail .result > .actions > button { min-width:44px; padding:0 2px; border:0; background:transparent; color:var(--accent-strong); }
+    .assistant-shortcuts { display:grid; width:100%; }
+    .assistant-shortcuts button { display:flex; justify-content:space-between; min-height:45px; padding:9px 0; border:0; border-bottom:1px solid var(--line); border-radius:0; background:transparent; color:var(--accent-strong); font-weight:550; }
+    .assistant-shortcuts button::after { content:"›" / ""; color:var(--muted); }
+    .desktop-location-more > summary { display:flex; align-items:center; gap:6px; width:fit-content; min-height:38px; cursor:pointer; font-size:13px; color:var(--muted); }
+    .desktop-location-more > summary::after { content:"⌄"; }
+    .desktop-location-more[open] > summary::after { transform:rotate(180deg); }
+    .desktop-workspace .desktop-more-menu #assistantMeta { display:block; padding:8px 10px; border-top:1px solid var(--line); overflow-wrap:anywhere; font-size:11px; }
+    @media (min-width:901px) {
+      .desktop-context:not(.manager-open):not(:has(.drawer-list)):has(#flashBinBtn:disabled) { grid-template-rows:minmax(0,1fr) 100px; }
+      .desktop-context:not(.manager-open):has(#grid.loose-layout:not(.drawer-list)):has(#flashBinBtn:not(:disabled)) { grid-template-rows:fit-content(48%) minmax(0,1fr); }
+      .desktop-workspace .desktop-context { padding-inline:clamp(18px,2.2vw,36px); }
+      .desktop-workspace .desktop-context.manager-open { padding:0; }
+      @media (min-width:1200px) {
+        .desktop-context:not(.manager-open):has(#grid.drawer-list) { grid-template-columns:minmax(230px,.85fr) minmax(0,1.2fr); grid-template-rows:auto auto minmax(0,1fr); column-gap:26px; align-content:start; }
+        body.desktop-workspace .desktop-context:not(.manager-open) #cabinetTools:has(.drawer-list) { display:contents !important; }
+        .desktop-context:has(.drawer-list) #cabinetTools > .panel-head { grid-column:1/-1; grid-row:1; }
+        .desktop-context:has(.drawer-list) #containerTabs { grid-column:1/-1; grid-row:2; justify-self:start; }
+        .desktop-context:has(.drawer-list) #grid.drawer-list { grid-column:1; grid-row:3; align-self:start; max-height:100%; }
+        .desktop-workspace .desktop-context:has(.drawer-list) #selectionPanel { grid-column:2; grid-row:3; min-width:0; padding:4px 0 0 22px; border:0; border-left:1px solid var(--line); }
+      }
+      .desktop-workspace #cabinetTools .product-surface-title h2 { font-size:34px; letter-spacing:-.045em; }
+
+      .desktop-workspace #grid { gap:5px; }
+
+      .desktop-workspace #selectionTitle { font-size:19px; letter-spacing:-.025em; }
+      .desktop-workspace .bin, .desktop-workspace .node-grid { border-radius:7px; }
+      .desktop-workspace .stack { padding-inline:clamp(18px,2vw,32px); }
+      .desktop-workspace .assistant-empty-copy strong { font-size:clamp(28px,2.5vw,38px); line-height:1.08; letter-spacing:-.045em; }
+      .desktop-workspace #results:has(> .assistant-empty:only-child) { display:flex; align-items:center; }
+      .desktop-workspace .assistant-empty { min-height:0; gap:16px; padding:12px 0 8vh; }
+      .desktop-workspace .desktop-composer { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:0 4px; border-radius:22px; padding:6px 8px; background:var(--surface); box-shadow:var(--panel-shadow); }
+      .desktop-workspace .desktop-composer:focus-within { box-shadow:0 0 0 3px var(--soft), var(--panel-shadow); }
+      .desktop-workspace .desktop-composer .command-box { grid-column:1; grid-row:2; }
+      .desktop-workspace .desktop-composer #command { min-height:40px; height:40px; padding:10px 2px 8px 6px; resize:none; background:transparent; }
+      .desktop-workspace .desktop-composer:focus-within #command:not(:placeholder-shown) { min-height:64px; }
+      .desktop-workspace .desktop-composer .assistant-actions { grid-column:2; grid-row:2; padding:0; gap:2px; }
+      .desktop-workspace .desktop-composer #assistantPhotos { grid-column:1/-1; grid-row:1; }
+      .desktop-workspace .desktop-composer #speechStatus { grid-column:1/-1; grid-row:3; }
+      .desktop-workspace .desktop-icon { border-radius:50%; }
+      .desktop-workspace .desktop-icon.secondary { background:transparent; color:var(--muted); }
+    }
+    @media (max-width:900px) {
+      .cabinet-workspace #cabinetTools:has(+ #selectionPanel #flashBinBtn:disabled) { max-height:59dvh; }
+      .cabinet-workspace #containerTabs { flex-wrap:nowrap; overflow-x:auto; }
+      .cabinet-workspace #containerTabs > .tab { flex:1 0 auto; }
+      .cabinet-workspace #grid.loose-layout:not(.drawer-list) { grid-template-columns:repeat(auto-fit,minmax(105px,1fr)) !important; }
+      body.cabinet-workspace { padding-bottom:0; }
+      body.cabinet-workspace main { padding:8px 18px var(--mobile-nav-space); gap:24px; }
+      .cabinet-workspace #cabinetTools, .cabinet-workspace #selectionPanel { border:0; border-radius:0; background:transparent; box-shadow:none; }
+      .cabinet-workspace #cabinetTools:has(.drawer-list) { max-height:none; overflow:visible; }
+      .cabinet-workspace #grid.drawer-list { max-height:min(36dvh,340px); overflow:auto; scroll-padding-block:5px; }
+      .cabinet-workspace #selectionPanel:has(.drawer-detail-head) { scroll-margin-top:calc(var(--cabinet-header-height,64px) + 8px); }
+      .cabinet-workspace #cabinetTools .product-surface-header { display:flex; flex-wrap:wrap; gap:4px 12px; padding:12px 0; border:0; background:transparent; }
+      .cabinet-workspace #containerTitle { font-size:clamp(27px,7.6vw,37px); line-height:1.12; letter-spacing:-.045em; overflow-wrap:anywhere; }
+      .cabinet-workspace #selectionPanel { max-height:none; overflow:visible; }
+      .cabinet-workspace #selectionPanel > .body { padding:0; }
+      .cabinet-workspace .cabinet-assistant > summary { padding:8px 0; }
+      .cabinet-workspace #binDetail > .result { border:0; border-top:1px solid var(--line); border-radius:0; padding:11px 0; }
+      .cabinet-workspace .panel { border-radius:12px; }
+      .cabinet-workspace .product-header-actions { min-width:0; }
+      .cabinet-workspace #status { max-width:min(56vw,320px); height:auto; white-space:normal; text-align:right; overflow-wrap:anywhere; background:transparent; }
+      .cabinet-workspace #cabinetTools .panel-head { align-items:center; }
+      .cabinet-workspace #cabinetTools .product-surface-title { min-width:0; flex:1 1 max-content; }
+      .cabinet-workspace #cabinetTools .map-toolbar { flex:none; margin-left:auto; }
+      @media (max-width:360px) {
+        .cabinet-workspace #cabinetTools .product-surface-title { flex-basis:100%; }
+        .cabinet-workspace #cabinetTools .map-toolbar { margin-left:0; }
+        .cabinet-workspace #containerTitle { font-size:29px; overflow-wrap:break-word; }
+      }
     }
   </style>
 </head>
@@ -776,8 +917,8 @@
       <nav class="product-nav" data-product-nav aria-label="Product views"></nav>
     </div>
     <div class="product-header-actions">
-      <label class="check advanced-only-inline" style="font-size:12px;color:var(--muted)"><input type="checkbox" id="memorableNames" checked> memorable bin names</label>
       <button class="secondary header-mode" id="advancedToggle" type="button" aria-controls="cabinetTools" aria-expanded="false">Cabinet tools</button>
+      <div class="cabinet-connection"><span id="cabinetConnection" role="status" aria-live="polite"></span><button type="button" class="secondary" id="checkConnection" hidden>Check connection</button></div>
       <div class="status product-status" id="status" role="status" aria-live="polite">Loading</div>
       <button class="secondary" id="retryLoadBtn" type="button" hidden>Retry loading</button>
     </div>
@@ -785,8 +926,14 @@
   <main>
     <section class="panel cabinet-panel product-surface advanced-only" id="cabinetTools">
       <div class="panel-head product-surface-header">
-        <div class="product-surface-title"><h2 id="containerTitle">Cabinet</h2><p>Physical layout</p></div>
-        <div class="muted" id="layoutMeta"></div>
+        <div class="product-surface-title"><h2 id="containerTitle">Cabinet</h2></div>
+        <div class="map-toolbar">
+        <button class="secondary" id="managePlacesTab" type="button">Manage places</button>
+        <details class="map-settings">
+          <summary aria-label="Map options" title="Map options">•••</summary>
+          <div class="map-settings-body"><button class="secondary" type="button" id="arrangeDrawers" hidden>Arrange drawers</button><label class="check"><input type="checkbox" id="memorableNames" checked> Memorable bin names</label><div class="muted" id="layoutMeta"></div></div>
+        </details>
+        </div>
       </div>
       <div class="tabs" id="containerTabs"></div>
       <div class="grid" id="grid"></div>
@@ -805,7 +952,8 @@
         <div class="body">
           <div class="results" id="results" role="log" aria-label="Magpie conversation" aria-live="polite" aria-relevant="additions">
             <section class="assistant-empty" data-assistant-empty aria-label="Start a Magpie request">
-              <div class="assistant-empty-copy"><span>Ready</span><strong>What do you need?</strong></div>
+              <div class="assistant-empty-copy"><strong>What do you need?</strong></div>
+              <div class="assistant-shortcuts"><button type="button" data-start-command="find">Find an item</button><button type="button" data-start-command="put-away">Put away an item</button></div>
             </section>
           </div>
           <section id="assistantActiveFindsPanel" class="product-active-finds assistant-active-finds" aria-labelledby="assistantActiveFindsTitle" aria-live="polite" hidden>
@@ -814,7 +962,7 @@
             <div id="assistantActiveFindsList" class="product-active-finds-list"></div>
           </section>
           <div class="field command-box">
-            <textarea id="command" placeholder="Find solder wick or put away M3 screws"></textarea>
+            <textarea id="command" placeholder="Ask Magpie"></textarea>
             <div class="quick-actions" aria-label="Quick commands">
               <button class="quick-chip" data-quick-action="learn-rule">Teach Magpie</button>
               <a class="quick-link" href="/storage?view=rules">Rules</a>
@@ -837,7 +985,7 @@
       <div class="panel selection-panel" id="selectionPanel" hidden>
         <div class="panel-head"><h2>Selected</h2></div>
         <div class="body">
-          <div id="binDetail" class="muted">Click a bin or drawer to see what's in it.</div>
+          <div id="binDetail" class="muted">Select a place to see its contents.</div>
           <div class="actions" style="margin-top: 10px;">
             <button id="flashBinBtn">Flash Bin</button>
             <button id="clearBinInventoryBtn" class="secondary advanced-only-inline">Clear Inventory</button>
@@ -1029,6 +1177,13 @@
       </details>
     </section>
   </main>
+  <dialog id="drawerOrderDialog" class="place-item-dialog" aria-labelledby="drawerOrderTitle">
+    <h2 id="drawerOrderTitle">Arrange drawers</h2>
+    <p class="muted" id="drawerOrderCabinet"></p>
+    <ol id="drawerOrderRows"></ol>
+    <p id="drawerOrderError" role="alert"></p>
+    <div class="actions"><button class="secondary" id="drawerOrderCancel">Cancel</button><button id="drawerOrderSave">Save order</button></div>
+  </dialog>
   <nav class="product-bottom-nav" data-product-nav aria-label="Mobile product views"></nav>
 
   <div id="lightbox"><img alt="enlarged photo"></div>
@@ -1145,21 +1300,19 @@
         more.append(summary, group);
         actions.append(more);
       });
-      if (document.body.classList.contains("desktop-workspace")) {
-        byId("binDetail").querySelectorAll(":scope > .actions").forEach((actions) => {
-          const secondary = [...actions.children].filter((control) => !control.matches("[data-open], [data-add-item], .desktop-location-more"));
-          if (!secondary.length) return;
-          const more = document.createElement("details");
-          more.className = "desktop-location-more";
-          const summary = document.createElement("summary");
-          summary.textContent = "Location options";
-          const group = document.createElement("div");
-          group.className = "actions";
-          group.append(...secondary);
-          more.append(summary, group);
-          actions.append(more);
-        });
-      }
+      byId("binDetail").querySelectorAll(":scope > .actions").forEach((actions) => {
+        const secondary = [...actions.children].filter((control) => !control.matches("[data-open], [data-add-item], .desktop-location-more"));
+        if (!secondary.length) return;
+        const more = document.createElement("details");
+        more.className = "desktop-location-more";
+        const summary = document.createElement("summary");
+        summary.textContent = "Location options";
+        const group = document.createElement("div");
+        group.className = "actions";
+        group.append(...secondary);
+        more.append(summary, group);
+        actions.append(more);
+      });
     }
 
     initializeCabinetWorkspace();
@@ -1388,6 +1541,7 @@
           toolbar.append(more);
           for (const id of ["sortPhotoBtn", "wakeBtn", "clearBtn", "clearChatBtn"]) move(byId(id), menu);
           move(document.querySelector(".quick-actions"), menu);
+          move(byId("assistantMeta"), menu);
           byId("clearChatBtn").textContent = "Clear conversation";
           move(byId("photoBtn"), toolbar);
           move(byId("micBtn"), toolbar);
@@ -1432,10 +1586,6 @@
         if (event.key === "Escape") { more.open = false; summary.focus(); event.preventDefault(); }
       });
       media.addEventListener("change", syncWorkspace);
-      const header = document.querySelector(".product-header");
-      new ResizeObserver(() => document.body.style.setProperty(
-        "--cabinet-header-height", `${header.getBoundingClientRect().height}px`
-      )).observe(header);
       byId("command").setAttribute("aria-label", "Message Magpie");
       syncWorkspace();
     }
@@ -1485,7 +1635,7 @@
       if (!visible && document.body.classList.contains("cabinet-workspace")) {
         document.body.classList.remove("cabinet-editing");
         byId("selectionTitle").textContent = "Selected bin";
-        byId("binDetail").textContent = "Select a bin to see its contents.";
+        byId("binDetail").textContent = "Select a place to see its contents.";
         byId("flashBinBtn").disabled = true;
         byId("clearBinInventoryBtn").disabled = true;
       }
@@ -1550,8 +1700,131 @@
       if (seconds) litBinTimer = setTimeout(() => setLitBinColors([]), seconds * 1000);
     }
 
+    const failedServiceChecks = new Set();
+    let connectionHealth = {};
+    let lightTargets = new Map();
+    let locationTargets = new Map();
+    let devicesRequest = null;
+    let devicesCheckedAt = 0;
+    let devices = [];
+    const failedLightTargets = new Set();
+    const serviceWarning = "Magpie service unreachable";
+
+    function renderConnection() {
+      const notice = byId("cabinetConnection");
+      if (!notice || kioskMode) return;
+      const targets = lightTargets.get(currentContainer);
+      const lightsUnavailable = targets && [...targets].some(target => {
+        if (failedLightTargets.has(target)) return true;
+        const device = devices.find(entry => entry.device_id === target);
+        if (!device?.enrolled) return false;
+        return device.connection_state === "offline" || (
+          device.connection_state === "connected" && device.service_readiness?.lights?.ready === false
+        );
+      });
+      const message = failedServiceChecks.size ? serviceWarning : lightsUnavailable ? "Cabinet lights unavailable" : "";
+      if (notice.textContent !== message) notice.textContent = message;
+      byId("checkConnection").hidden = !message || !byId("retryLoadBtn").hidden
+        || (!failedServiceChecks.size && !connectionHealth.edge?.enabled);
+    }
+
+    function setConnectionLocations(locations) {
+      const edge = connectionHealth.edge || {};
+      const lookup = new Map(locations.map(place => [place.id, place]));
+      lightTargets = new Map();
+      locationTargets = new Map();
+      for (const place of locations) {
+        if (!place.light_indexes?.length) continue;
+        const target = edge.mode === "central" ? edge.target_device_id
+          : edge.mode === "workspace" ? place.light_target
+          : connectionHealth.runtime?.hardware_owner && connectionHealth.backend !== "none" ? "local" : "";
+        if (!target) continue;
+        locationTargets.set(place.id, target);
+        const seen = new Set();
+        let node = place;
+        while (node && !seen.has(node.id)) {
+          seen.add(node.id);
+          if (!lightTargets.has(node.id)) lightTargets.set(node.id, new Set());
+          lightTargets.get(node.id).add(target);
+          node = lookup.get(node.parent_id);
+        }
+      }
+    }
+
+    async function refreshConnectionDevices(force = false) {
+      renderConnection();
+      const edge = connectionHealth.edge;
+      if (!edge?.enabled || !["central","workspace"].includes(edge.mode) || !lightTargets.has(currentContainer) || kioskMode) return;
+      if (devicesRequest || (!force && Date.now() - devicesCheckedAt < 60000)) return;
+      const request = api("/workspace/devices");
+      devicesRequest = request;
+      byId("checkConnection").disabled = true;
+      try {
+        const result = await request;
+        if (request !== devicesRequest) return;
+        devices = result.devices || [];
+        devicesCheckedAt = Date.now();
+        for (const device of devices) {
+          if (device.enrolled && device.connection_state === "connected" && device.service_readiness?.lights?.ready === true) {
+            failedLightTargets.delete(device.device_id);
+          }
+        }
+        renderConnection();
+      } catch {
+        // Device status is optional. Keep the most recent observation.
+      } finally {
+        if (request === devicesRequest) {
+          devicesRequest = null;
+          byId("checkConnection").disabled = false;
+        }
+      }
+    }
+
+    function observeLightResult(result) {
+      const target = locationTargets.get(result.lit_location);
+      if (!target || typeof result.lit !== "boolean") return;
+      if (result.lit) {
+        failedLightTargets.delete(target);
+        const device = devices.find(entry => entry.device_id === target);
+        if (device && (device.connection_state === "offline" || device.service_readiness?.lights?.ready === false)) {
+          refreshConnectionDevices(true);
+        }
+      } else {
+        failedLightTargets.add(target);
+      }
+      renderConnection();
+    }
+
+    async function recheckConnection(event) {
+      if (kioskMode || document.visibilityState === "hidden") return;
+      if (failedServiceChecks.size) {
+        if (!byId("retryLoadBtn").hidden) {
+          await startApplicationView();
+          return;
+        }
+        try { await Promise.all([...failedServiceChecks].map(path => api(path))); } catch { return; }
+      }
+      await refreshConnectionDevices(event?.type !== "visibilitychange");
+    }
+
     async function api(path, options = {}) {
-      const response = await fetch(path, {cache: "no-store", ...options});
+      const essential = path === "/health" || path === "/layout";
+      let response;
+      try {
+        response = await fetch(path, {cache: "no-store", ...options});
+      } catch (error) {
+        if (error.name !== "AbortError") {
+          failedServiceChecks.add(essential ? path : "/build");
+          renderConnection();
+          throw new Error(serviceWarning);
+        }
+        throw error;
+      }
+      if (essential && response.status >= 500) {
+        failedServiceChecks.add(path);
+        renderConnection();
+        throw new Error(serviceWarning);
+      }
       if (!response.ok) {
         const body = await response.text();
         let detail = body;
@@ -1563,7 +1836,13 @@
         error.status = response.status;
         throw error;
       }
-      return response.json();
+      const data = await response.json();
+      if (failedServiceChecks.size && navigator.onLine !== false) {
+        if (essential) failedServiceChecks.delete(path);
+        failedServiceChecks.delete("/build");
+        renderConnection();
+      }
+      return data;
     }
 
     function assistantErrorMessage(error) {
@@ -1577,8 +1856,13 @@
       return message || "Magpie could not complete that request. Nothing was changed.";
     }
 
-    function setStatus(text) {
-      byId("status").textContent = text;
+    let statusTimer;
+    function setStatus(text, detail = text, duration = 0) {
+      clearTimeout(statusTimer);
+      const notice = byId("status");
+      notice.textContent = text === serviceWarning && !kioskMode ? "" : text;
+      notice.title = notice.textContent ? detail : "";
+      if (duration) statusTimer = setTimeout(() => setStatus(""), duration);
     }
 
     function setSpeechStatus(text) {
@@ -1844,7 +2128,7 @@
       const home = item.home_location_id || "";
       const lastSeen = item.last_seen_location_id || "";
       const bits = [];
-      if (home) bits.push(`home ${escapeHtml(home)}`);
+      if (home && home !== item.bin_id) bits.push(`home ${escapeHtml(home)}`);
       if (lastSeen && lastSeen !== home) bits.push(`last seen ${escapeHtml(lastSeen)}`);
       return bits.length ? `<span class="muted">${bits.join(" · ")}</span>` : "";
     }
@@ -1954,11 +2238,12 @@
 
     // Selecting any location lights the nearest lit ancestor; the controller
     // always times the light out on its own.
-    async function lightLocation(id) {
+    async function lightLocation(id, {reportUnavailable = true} = {}) {
       try {
         const result = await api("/locations/" + encodeURIComponent(id) + "/light", { method: "POST" });
+        observeLightResult(result);
         if (result.lit) setLitBin(id, 120);
-        else setStatus(`${id} has no available cabinet light`);
+        else if (reportUnavailable) setStatus(`${id} has no available cabinet light`);
         return result;
       } catch (error) {
         setStatus(error.message || `Could not light ${id}`);
@@ -1987,6 +2272,8 @@
         api("/health"),
         api("/layout")
       ]);
+      connectionHealth = health;
+      devicesCheckedAt = 0;
       cabinetHardwareOwner = health.runtime?.hardware_owner === true;
       currentBuildLabel = health.build_label || "";
       bins = layout.bins;
@@ -2002,7 +2289,7 @@
       await loadContainers();
       await loadReviewQueue();
       await loadMoveTargets();
-      setStatus(`API ready, ${health.backend}`);
+      setStatus("");
     }
 
     let initialViewLoading = false;
@@ -2024,6 +2311,7 @@
         setStatus(error.message || "Could not load storage. Retry loading.");
         retry.hidden = false;
       } finally {
+        renderConnection();
         initialViewLoading = false;
         retry.disabled = false;
       }
@@ -2203,10 +2491,12 @@
     let containerRoots = [];
     let currentContainer = "main-cabinet";
     let containerRenderGeneration = 0;
+    let drawerOrderSource = null;
 
     async function loadContainers() {
       const tree = await api("/locations");
       if (activeItemEdit) return;
+      setConnectionLocations(tree.locations);
       const lookup = {};
       tree.locations.forEach((l) => { lookup[l.id] = l; });
       containerRoots = tree.roots.map((id) => lookup[id]).filter(Boolean);
@@ -2232,6 +2522,7 @@
       byId("containerTitle").textContent = "Storage";
       byId("layoutMeta").textContent = "No storage places yet";
       const grid = byId("grid");
+      grid.classList.remove("loose-layout", "drawer-list");
       grid.classList.add("storage-start-grid");
       grid.style.display = "grid";
       grid.style.gridTemplateColumns = "1fr";
@@ -2256,9 +2547,8 @@
       tabs.innerHTML = containerRoots.map((c) => {
         const label = c.label || c.id;
         const displayLabel = labelCounts.get(label) > 1 ? `${label} (${c.id})` : label;
-        return `<button class="tab${(currentView === "storage" && c.id === currentContainer) ? " active" : ""}" data-container="${escapeHtml(c.id)}">${escapeHtml(displayLabel)}</button>`;
-      }).join("")
-        + `<button class="tab" id="managePlacesTab">Manage places</button>`;
+        return `<button class="tab${(currentView === "storage" && c.id === currentContainer) ? " active" : ""}" aria-pressed="${currentView === "storage" && c.id === currentContainer}" data-container="${escapeHtml(c.id)}">${escapeHtml(displayLabel)}</button>`;
+      }).join("");
       tabs.querySelectorAll("[data-container]").forEach((b) => {
         b.onclick = () => selectContainer(b.dataset.container);
       });
@@ -2270,8 +2560,11 @@
       containerRenderGeneration++;
       currentView = "storage";
       currentContainer = id;
+      refreshConnectionDevices();
+      drawerOrderSource = null;
+      byId("arrangeDrawers").hidden = true;
       const grid = byId("grid");
-      grid.classList.remove("storage-start-grid");
+      grid.classList.remove("storage-start-grid", "loose-layout", "drawer-list");
       grid.style.display = "grid";
       if (id === "main-cabinet") {
         updateLightControls(true);  // the wall cabinet is lit
@@ -2301,6 +2594,11 @@
       });
 
       const gridEl = byId("grid");
+      drawerOrderSource = tree.drawer_ids?.length > 1 ? tree : null;
+      byId("arrangeDrawers").hidden = !drawerOrderSource;
+      const list = !tree.grid?.cols && !tree.children.some(child => child.grid?.cols);
+      gridEl.classList.toggle("drawer-list", list);
+      gridEl.classList.toggle("loose-layout", !tree.grid?.cols);
       gridEl.innerHTML = "";
       if (tree.grid && tree.grid.cols) {
         byId("layoutMeta").innerHTML =
@@ -2312,10 +2610,10 @@
         byId("layoutMeta").innerHTML = `${tree.children.length} inside · ${loose.length} loose `
           + `<button class="secondary" id="editContainerBtn" style="margin-left:6px;padding:4px 9px">Manage</button>`;
         gridEl.style.display = "grid";
-        gridEl.style.gridTemplateColumns = "repeat(auto-fill, minmax(124px, 1fr))";
+        gridEl.style.gridTemplateColumns = list ? "minmax(0,1fr)" : "repeat(auto-fill, minmax(124px, 1fr))";
         gridEl.style.gridAutoRows = "";
-        gridEl.style.gap = "6px";
-        tree.children.forEach((child) => gridEl.appendChild(cellFor(child)));
+        gridEl.style.gap = list ? "0" : "6px";
+        tree.children.forEach((child) => gridEl.appendChild(list ? placeListRow(child) : cellFor(child)));
         appendLooseItems(loose, gridEl);
         if (!tree.children.length && !loose.length)
           gridEl.innerHTML = `<div class="empty-location"><strong>${escapeHtml(tree.label || id)} is empty</strong><span>Add cabinets, shelves, totes, boxes, or other storage inside it.</span><div class="actions"><button id="emptyAddInside">Add inside</button></div></div>`;
@@ -2324,6 +2622,91 @@
       if (editBtn) editBtn.onclick = () => openStorageManager(id);
       const addButton = byId("emptyAddInside");
       if (addButton) addButton.onclick = () => openAddModal(id, tree.label || id);
+    }
+
+    function openDrawerOrder() {
+      let source = drawerOrderSource;
+      if (!source || !leaveItemEdit()) return;
+      const dialog = byId("drawerOrderDialog");
+      const rows = byId("drawerOrderRows");
+      const save = byId("drawerOrderSave");
+      const cancel = byId("drawerOrderCancel");
+      const error = byId("drawerOrderError");
+      let ids = [...source.drawer_ids];
+      let labels = new Map(source.children.map(child => [child.id, child.label || child.id]));
+      let stale = false;
+      let saving = false;
+      const render = () => {
+        rows.replaceChildren();
+        ids.forEach((id, index) => {
+          const row = document.createElement("li");
+          const name = document.createElement("span");
+          name.textContent = labels.get(id);
+          row.append(name);
+          for (const step of [-1, 1]) {
+            const target = index + step;
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "secondary";
+            button.dataset.step = step;
+            button.textContent = step < 0 ? "↑" : "↓";
+            button.setAttribute("aria-label", `Move ${name.textContent} ${step < 0 ? "up" : "down"}`);
+            button.disabled = saving || stale || target < 0 || target >= ids.length;
+            button.onclick = () => {
+              [ids[index], ids[target]] = [ids[target], ids[index]];
+              render();
+              const moved = rows.children[target];
+              (moved.querySelector(`button[data-step="${step}"]:enabled`) || moved.querySelector("button:enabled")).focus();
+            };
+            row.append(button);
+          }
+          rows.append(row);
+        });
+        save.disabled = saving || stale || ids.every((id, index) => id === source.drawer_ids[index]);
+        cancel.disabled = saving;
+      };
+      error.textContent = "";
+      byId("drawerOrderCabinet").textContent = source.label || source.id;
+      mapSettings.open = false;
+      cancel.onclick = () => dialog.close();
+      dialog.oncancel = event => { if (saving) event.preventDefault(); };
+      dialog.onclose = () => mapSettings.querySelector("summary").focus();
+      save.onclick = async () => {
+        saving = true;
+        render();
+        try {
+          await api(`/locations/${encodeURIComponent(source.id)}/drawer-order`, {
+            method:"PUT", headers:{"Content-Type":"application/json"},
+            body:JSON.stringify({drawer_ids:ids, previous_ids:source.drawer_ids})
+          });
+          if (currentContainer === source.id) await renderContainer(source.id);
+          dialog.close();
+          setStatus("Drawer order saved", "Drawer order saved", 3500);
+        } catch (failure) {
+          error.textContent = failure.message || "Could not save drawer order";
+          if (failure.status === 409) {
+            stale = true;
+            try {
+              await renderContainer(source.id);
+              if (drawerOrderSource?.id === source.id) {
+                source = drawerOrderSource;
+                ids = [...source.drawer_ids];
+                labels = new Map(source.children.map(child => [child.id, child.label || child.id]));
+                stale = false;
+                error.textContent = "The drawers changed. The current order is shown.";
+              } else {
+                error.textContent = "These drawers can no longer be arranged.";
+              }
+            } catch {
+              error.textContent = "Could not refresh the drawer order. Close and try again.";
+            }
+          }
+          saving = false;
+          render();
+        }
+      };
+      render();
+      dialog.showModal();
     }
 
     // Loose items stored directly on a container (not in a cell), shown as a list.
@@ -2397,6 +2780,24 @@
 
     // One node as a DOM element: a leaf bin, or a sub-grid that expands inline
     // under a clickable header label.
+    function placeListCount(node) {
+      const inside = Number(node.child_count ?? node.children?.length) || 0;
+      const count = Number(node.item_count) || 0;
+      return inside ? `${inside} inside` : `${count} item${count === 1 ? "" : "s"}`;
+    }
+
+    function placeListRow(node) {
+      const row = document.createElement("button");
+      row.type = "button";
+      row.className = "drawer-row";
+      row.dataset.binId = node.id;
+      row.setAttribute("aria-pressed", String(selectedBin === node.id));
+      const glyph = node.type === "drawer" ? "M3 7h18v11H3zM9 10h6" : "m3 7 9-4 9 4-9 4-9-4Zm0 0v10l9 4 9-4V7M12 11v10";
+      row.innerHTML = `<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${glyph}"/></svg><strong>${escapeHtml(node.label || node.id)}</strong><span>${placeListCount(node)}</span><i aria-hidden="true"></i>`;
+      row.onclick = () => selectChildLocation(node.id);
+      return row;
+    }
+
     function cellFor(node) {
       const hasGrid = node.grid && node.grid.cols;
       const el = document.createElement(hasGrid ? "div" : "button");
@@ -2414,8 +2815,8 @@
         renderGridInto(node, cells);
         el.appendChild(cells);
       } else {
-        const sub = node.children && node.children.length ? `${node.children.length} in`
-          : (node.item_count ? `${node.item_count}` : "");
+        const sub = node.children && node.children.length ? `${node.children.length} inside`
+          : (node.item_count ? `${node.item_count} item${node.item_count === 1 ? "" : "s"}` : "");
         el.innerHTML = `<span class="bin-label">${escapeHtml(node.label || node.id)}${sub ? `<br><span class="muted">${sub}</span>` : ""}</span>`;
         el.onclick = (e) => { e.stopPropagation(); selectChildLocation(node.id); };
       }
@@ -2433,23 +2834,34 @@
       prepareCabinetSelection(id);
       setSelectionPanelVisible(true);
       clearItemForm();
-      lightLocation(id);
+      lightLocation(id, {reportUnavailable:false});
       byId("itemBin").value = id;
-      document.querySelectorAll("[data-bin-id]").forEach((el) => el.classList.toggle("selected", el.dataset.binId === id));
+      document.querySelectorAll("[data-bin-id]").forEach((el) => {
+        const selected = el.dataset.binId === id;
+        el.classList.toggle("selected", selected);
+        if (el.classList.contains("drawer-row")) el.setAttribute("aria-pressed", String(selected));
+      });
       const data = await loadSelectedContents("/locations/" + encodeURIComponent(id), id, generation);
       if (!data || selectedBin !== id || activeItemEdit || generation !== selectionRequestGeneration) return;
       const loc = data.location;
+      const selectedRow = byId("grid").querySelector('.drawer-row[aria-pressed="true"]');
+      if (selectedRow?.dataset.binId === id) selectedRow.querySelector("span").textContent = placeListCount(loc);
       const isContainer = !!(loc.grid || data.children.length);
       if (selectedBin !== id) return;
       const contents = (data.contents && data.contents.length) ? data.contents : (data.items || []);
       currentBinInventory = contents;
       const hardwareCount = Array.isArray(loc.hardware_bindings) ? loc.hardware_bindings.length : 0;
+      const parentPath = MagpieLocationDisplay.pathText((data.path || []).slice(0, -1), [], " › ");
+      const context = [
+        parentPath && data.path.at(-2)?.id !== currentContainer ? `In ${parentPath}` : "",
+        loc.grid ? `${loc.grid.cols}×${loc.grid.rows} grid` : "",
+        loc.is_lit ? "Lit" : "",
+        hardwareCount ? `${hardwareCount} hardware binding${hardwareCount === 1 ? "" : "s"}` : "",
+      ].filter(Boolean).join(" · ");
       byId("binDetail").innerHTML = `
-        ${(data.path && data.path.length > 1) ? `<div class="muted" style="font-size:11px;margin-bottom:2px">${escapeHtml(MagpieLocationDisplay.pathText(data.path.slice(0, -1), [], " › "))} ›</div>` : ""}
-        <strong class="location-name">${escapeHtml(loc.label || id)}</strong>
-        <div class="muted">${escapeHtml(loc.type)}${loc.grid ? ` · grid ${loc.grid.cols}×${loc.grid.rows}` : ""}${loc.is_lit ? " · lit" : ""}${hardwareCount ? ` · ${hardwareCount} hardware binding${hardwareCount === 1 ? "" : "s"}` : ""}</div>
+        <div class="drawer-detail-head"><h3>${escapeHtml(loc.label || id)}</h3>${loc.accepts_items && loc.active !== false ? '<button data-add-item type="button">Add item</button>' : ""}</div>
+        ${context ? `<div class="muted">${escapeHtml(context)}</div>` : ""}
         <div class="actions">
-          ${loc.accepts_items && loc.active !== false ? '<button data-add-item type="button">Add item</button>' : ""}
           ${isContainer ? `<button data-open="${escapeHtml(id)}">Open ▸</button><button class="secondary" data-add-inside="${escapeHtml(id)}">Add inside in Storage</button>` : ""}
           <button class="secondary" data-print-label="${escapeHtml(id)}">Print Label</button>
           <a class="button-link secondary" href="/locations/${encodeURIComponent(id)}/labels.html" target="_blank" rel="noreferrer">Label Sheet</a>
@@ -2458,8 +2870,8 @@
           <button class="secondary" data-edit-location="${escapeHtml(id)}">Manage in Storage</button>
         </div>
         ${locationPhotosHtml(loc)}
-        <div class="muted" style="margin-top:8px">Contents</div>
-        ${contents.length ? contents.map((item) => `<div class="result"><strong>${escapeHtml(item.name)}</strong><span>${escapeHtml(item.quantity)} ${escapeHtml(item.unit)}${item.bin_id !== id ? ` <span class="muted">in ${escapeHtml(item.bin_id)}</span>` : ""}</span>${itemLocationMetaHtml(item)}${contentsPhotosHtml(item)}${item.item_id ? `<div class="actions"><button class="secondary" data-img-item="${escapeHtml(item.item_id)}" data-img-name="${escapeHtml(item.name)}">🔍 Find image</button><a class="button-link secondary" href="${scanUrl("i", item.item_id)}" target="_blank" rel="noreferrer">Item QR</a><a class="button-link secondary" href="/items/${encodeURIComponent(item.item_id)}/label.pdf" target="_blank" rel="noreferrer">Item PDF</a>${setHomeButton(item, item.bin_id || id)}<button class="secondary" data-move-item="${escapeHtml(item.item_id)}" data-move-from="${escapeHtml(item.bin_id)}">↪ Move</button><button class="danger" data-remove-item="${escapeHtml(item.item_id)}" data-remove-from="${escapeHtml(item.bin_id)}">Remove</button></div>` : ""}</div>`).join("") : '<div class="muted">Nothing stored here.</div>'}`;
+
+        ${contents.length ? contents.map((item) => `<div class="result"><strong>${escapeHtml(item.name)}</strong><span>${escapeHtml(item.quantity)} ${escapeHtml(item.unit)}${item.bin_id !== id ? ` <span class="muted">in ${escapeHtml(item.bin_id)}</span>` : ""}</span>${itemLocationMetaHtml(item)}${contentsPhotosHtml(item)}${item.item_id ? `<div class="actions"><button class="secondary" data-img-item="${escapeHtml(item.item_id)}" data-img-name="${escapeHtml(item.name)}">🔍 Find image</button><a class="button-link secondary" href="${scanUrl("i", item.item_id)}" target="_blank" rel="noreferrer">Item QR</a><a class="button-link secondary" href="/items/${encodeURIComponent(item.item_id)}/label.pdf" target="_blank" rel="noreferrer">Item PDF</a>${setHomeButton(item, item.bin_id || id)}<button class="secondary" data-move-item="${escapeHtml(item.item_id)}" data-move-from="${escapeHtml(item.bin_id)}">Move</button><button class="danger" data-remove-item="${escapeHtml(item.item_id)}" data-remove-from="${escapeHtml(item.bin_id)}">Remove</button></div>` : ""}</div>`).join("") : '<div class="muted">Nothing stored here.</div>'}`;
       const openBtn = byId("binDetail").querySelector("[data-open]");
       if (document.body.classList.contains("cabinet-workspace")) byId("selectionTitle").textContent = loc.label || id;
       byId("binDetail").querySelectorAll("[data-move-item]").forEach((move) => {
@@ -2471,6 +2883,13 @@
         move.before(edit);
       });
       compactCabinetItemActions();
+      if (selectedRow && window.matchMedia("(max-width:900px)").matches) {
+        const heading = byId("binDetail").querySelector(".drawer-detail-head");
+        const nav = document.querySelector(".product-bottom-nav");
+        const lowerEdge = nav?.getClientRects().length ? nav.getBoundingClientRect().top : window.innerHeight;
+        const overflow = heading.getBoundingClientRect().bottom + 12 - lowerEdge;
+        if (overflow > 0) window.scrollBy(0, overflow);
+      }
       if (openBtn) openBtn.onclick = () => selectContainer(id);
       const addItem = byId("binDetail").querySelector("[data-add-item]");
       if (addItem) addItem.onclick = async () => {
@@ -2574,7 +2993,7 @@
       selectedBin = binId;
       prepareCabinetSelection(binId);
       setSelectionPanelVisible(true);
-      lightLocation(binId);
+      lightLocation(binId, {reportUnavailable:false});
       document.querySelectorAll(".bin").forEach((el) => {
         el.classList.toggle("selected", el.dataset.binId === binId);
       });
@@ -2589,7 +3008,7 @@
         <div>${data.bin.size}, LEDs ${data.bin.led_indexes.join(", ")}</div>
         <div class="muted">${inv.length ? "" : "No inventory recorded."}</div>
         <div class="actions"><button class="secondary" data-manage-location="${escapeHtml(binId)}">Manage in Storage</button></div>
-        ${inv.map(item => `<div class="result"><strong>${escapeHtml(item.name)}</strong><span>${escapeHtml(item.quantity)} ${escapeHtml(item.unit)}</span><span class="muted">${escapeHtml(item.category || "")}</span>${reviewMetaHtml(item)}${itemLocationMetaHtml(item)}${contentsPhotosHtml(item)}<div class="actions"><button class="secondary" data-edit-item="${escapeHtml(item.item_id)}">Edit</button><a class="button-link secondary" href="${scanUrl("i", item.item_id)}" target="_blank" rel="noreferrer">Item QR</a><a class="button-link secondary" href="/items/${encodeURIComponent(item.item_id)}/label.pdf" target="_blank" rel="noreferrer">Item PDF</a>${itemHistoryButton(item.item_id)}${setHomeButton(item, item.bin_id || binId)}<button class="secondary" data-move-item="${escapeHtml(item.item_id)}" data-move-from="${escapeHtml(item.bin_id)}">↪ Move</button><button class="danger" data-remove-item="${escapeHtml(item.item_id)}" data-remove-from="${escapeHtml(item.bin_id)}">Remove</button>${item.needs_review ? `<button data-reviewed-item="${escapeHtml(item.item_id)}" data-reviewed-bin="${escapeHtml(item.bin_id)}">Looks Right</button>` : ""}</div></div>`).join("")}
+        ${inv.map(item => `<div class="result"><strong>${escapeHtml(item.name)}</strong><span>${escapeHtml(item.quantity)} ${escapeHtml(item.unit)}</span><span class="muted">${escapeHtml(item.category || "")}</span>${reviewMetaHtml(item)}${itemLocationMetaHtml(item)}${contentsPhotosHtml(item)}<div class="actions"><button class="secondary" data-edit-item="${escapeHtml(item.item_id)}">Edit</button><a class="button-link secondary" href="${scanUrl("i", item.item_id)}" target="_blank" rel="noreferrer">Item QR</a><a class="button-link secondary" href="/items/${encodeURIComponent(item.item_id)}/label.pdf" target="_blank" rel="noreferrer">Item PDF</a>${itemHistoryButton(item.item_id)}${setHomeButton(item, item.bin_id || binId)}<button class="secondary" data-move-item="${escapeHtml(item.item_id)}" data-move-from="${escapeHtml(item.bin_id)}">Move</button><button class="danger" data-remove-item="${escapeHtml(item.item_id)}" data-remove-from="${escapeHtml(item.bin_id)}">Remove</button>${item.needs_review ? `<button data-reviewed-item="${escapeHtml(item.item_id)}" data-reviewed-bin="${escapeHtml(item.bin_id)}">Looks Right</button>` : ""}</div></div>`).join("")}
       `;
       bindResultActions(byId("binDetail"));
       compactCabinetItemActions();
@@ -2736,6 +3155,7 @@
         headers: {"content-type": "application/json"},
         body: JSON.stringify({color: [255, 255, 255], brightness: 1.0, seconds: 180})
       });
+      observeLightResult(result);
       if (!result.lit) {
         setStatus(`${binId} has no available cabinet light`);
         return;
@@ -3175,7 +3595,7 @@
           ${itemLocationMetaHtml(r)}
           <div class="actions">
             <button class="secondary" data-select="${escapeHtml(locationId)}">Select</button>
-            ${itemId ? `<a class="button-link secondary" href="${scanUrl("i", itemId)}" target="_blank" rel="noreferrer">Item QR</a><a class="button-link secondary" href="/items/${encodeURIComponent(itemId)}/label.pdf" target="_blank" rel="noreferrer">Item PDF</a>${itemHistoryButton(itemId)}${setHomeButton(r, locationId)}<button class="secondary" data-move-item="${escapeHtml(itemId)}" data-move-from="${escapeHtml(locationId)}">↪ Move</button><button class="danger" data-remove-item="${escapeHtml(itemId)}" data-remove-from="${escapeHtml(locationId)}">Remove</button>` : ""}
+            ${itemId ? `<a class="button-link secondary" href="${scanUrl("i", itemId)}" target="_blank" rel="noreferrer">Item QR</a><a class="button-link secondary" href="/items/${encodeURIComponent(itemId)}/label.pdf" target="_blank" rel="noreferrer">Item PDF</a>${itemHistoryButton(itemId)}${setHomeButton(r, locationId)}<button class="secondary" data-move-item="${escapeHtml(itemId)}" data-move-from="${escapeHtml(locationId)}">Move</button><button class="danger" data-remove-item="${escapeHtml(itemId)}" data-remove-from="${escapeHtml(locationId)}">Remove</button>` : ""}
           </div>
         </div>`;
       }).join(""));
@@ -4021,7 +4441,7 @@
         pendingCommand = `${pendingCommand}\n${correction}`.trim();
         pendingSourceInteractionId = res.interaction_id || null;
         byId("command").value = "";
-        byId("command").placeholder = "Find solder wick or put away M3 screws";
+        byId("command").placeholder = "Ask Magpie";
         renderPendingPlan(
           res.plan,
           res.message || "Updated the destination.",
@@ -4693,15 +5113,15 @@
       pendingPlanNode = null;
       pendingPlanPhotoIds = [];
       pendingSourceInteractionId = null;
-      byId("command").placeholder = "Find solder wick or put away M3 screws";
+      byId("command").placeholder = "Ask Magpie";
     }
 
     // --- assistant chat log ---------------------------------------------------
-    function assistantEmptyHtml() {
-      return `<section class="assistant-empty" data-assistant-empty aria-label="Start a Magpie request">
-        <div class="assistant-empty-copy"><span>Ready</span><strong>What do you need?</strong></div>
-      </section>`;
-    }
+    const assistantWelcome = document.querySelector("[data-assistant-empty]").cloneNode(true);
+    byId("results").addEventListener("click", event => {
+      const starter = event.target.closest("[data-start-command]");
+      if (starter) applyQuickCommand(starter.dataset.startCommand);
+    });
 
     function renderAssistantEmpty() {
       const results = byId("results");
@@ -4709,7 +5129,7 @@
         renderStorageStart();
         return;
       }
-      results.innerHTML = assistantEmptyHtml();
+      results.replaceChildren(assistantWelcome.cloneNode(true));
     }
 
     function appendChat(html, who) {
@@ -5846,6 +6266,20 @@
     });
     document.querySelectorAll("[data-quick-action]").forEach((button) => {
       button.onclick = () => applyQuickCommand(button.dataset.quickAction || "");
+    });
+    const mapSettings = document.querySelector(".map-settings");
+    document.addEventListener("click", event => {
+      if (!mapSettings.contains(event.target)) mapSettings.open = false;
+    });
+    byId("checkConnection").onclick = recheckConnection;
+    window.addEventListener("offline", () => { failedServiceChecks.add("/build"); renderConnection(); });
+    window.addEventListener("online", recheckConnection);
+    document.addEventListener("visibilitychange", recheckConnection);
+    byId("arrangeDrawers").onclick = openDrawerOrder;
+    mapSettings.addEventListener("keydown", event => {
+      if (event.key !== "Escape") return;
+      mapSettings.open = false;
+      mapSettings.querySelector("summary").focus();
     });
     byId("micBtn").onclick = toggleSpeech;
     byId("wakeBtn").onclick = toggleWake;

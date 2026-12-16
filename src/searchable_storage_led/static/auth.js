@@ -159,27 +159,27 @@
     const style = document.createElement("style");
     style.id = "magpieAuthStyles";
     style.textContent = `
-      .magpie-auth-shell { position:fixed; inset:0; z-index:100000; display:grid; place-items:center; padding:20px; background:var(--bg,#f5f6f8); color:var(--text,#171a1f); font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+      .magpie-auth-shell { position:fixed; inset:0; z-index:100000; display:grid; place-items:center; padding:20px; background:var(--bg,#fbf8f1); color:var(--text,#20271f); font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
       body.magpie-auth-locked { overflow:hidden !important; }
-      .magpie-auth-panel { width:min(400px,100%); background:var(--surface,#fff); border:1px solid var(--line,#d7dfdc); border-radius:8px; padding:26px; box-shadow:var(--shadow,0 16px 40px rgba(23,26,31,.12)); }
-      .magpie-auth-step { margin:0 0 10px; color:var(--accent,#0f766e); font-size:11px; font-weight:750; text-transform:uppercase; }
+      .magpie-auth-panel { width:min(400px,100%); background:var(--surface,#fffffc); border:1px solid var(--line,#e4e2d7); border-radius:8px; padding:26px; box-shadow:var(--shadow,0 16px 40px rgba(40,49,30,.12)); }
+      .magpie-auth-step { margin:0 0 10px; color:var(--accent,#086246); font-size:11px; font-weight:750; text-transform:uppercase; }
       .magpie-auth-brand { margin:0 0 6px; font-size:24px; font-weight:750; }
-      .magpie-auth-copy { margin:0 0 22px; color:var(--muted,#626a75); font-size:14px; line-height:1.45; }
-      .magpie-auth-label { display:block; margin-bottom:6px; color:var(--muted,#626a75); font-size:12px; font-weight:650; }
-      .magpie-auth-input { width:100%; min-height:44px; border:1px solid var(--line-strong,#b9c6c1); border-radius:6px; padding:10px 11px; background:var(--surface,#fff); color:var(--text,#171a1f); font:inherit; }
-      .magpie-auth-input:focus-visible { outline:2px solid var(--focus-ring,#8dc8be); outline-offset:1px; border-color:var(--accent,#0f766e); }
-      .magpie-auth-submit { width:100%; min-height:44px; margin-top:12px; border:1px solid var(--accent,#0f766e); border-radius:6px; background:var(--accent,#0f766e); color:var(--accent-ink,#fff); font:inherit; font-weight:700; cursor:pointer; }
+      .magpie-auth-copy { margin:0 0 22px; color:var(--muted,#565f54); font-size:14px; line-height:1.45; }
+      .magpie-auth-label { display:block; margin-bottom:6px; color:var(--muted,#565f54); font-size:12px; font-weight:650; }
+      .magpie-auth-input { width:100%; min-height:44px; border:1px solid var(--line-strong,#b1b6a5); border-radius:6px; padding:10px 11px; background:var(--surface,#fffffc); color:var(--text,#20271f); font:inherit; }
+      .magpie-auth-input:focus-visible { outline:2px solid var(--focus-ring,#347952); outline-offset:1px; border-color:var(--accent,#086246); }
+      .magpie-auth-submit { width:100%; min-height:44px; margin-top:12px; border:1px solid var(--accent,#086246); border-radius:6px; background:var(--accent,#086246); color:var(--accent-ink,#fff); font:inherit; font-weight:700; cursor:pointer; }
       .magpie-auth-submit:disabled { opacity:.55; cursor:wait; }
-      .magpie-auth-message { min-height:20px; margin:12px 0 0; color:var(--muted,#626a75); font-size:13px; line-height:1.4; }
+      .magpie-auth-message { min-height:20px; margin:12px 0 0; color:var(--muted,#565f54); font-size:13px; line-height:1.4; }
       .magpie-auth-message.error { color:var(--danger,#b42318); }
-      .magpie-auth-signout { margin-left:auto; min-height:34px; border:1px solid var(--line,#d7dfdc); border-radius:6px; padding:7px 9px; background:var(--surface,#fff); color:var(--muted,#626a75); font:inherit; font-size:12px; font-weight:650; white-space:nowrap; cursor:pointer; }
+      .magpie-auth-signout { margin-left:auto; min-height:34px; border:1px solid var(--line,#e4e2d7); border-radius:6px; padding:7px 9px; background:var(--surface,#fffffc); color:var(--muted,#565f54); font:inherit; font-size:12px; font-weight:650; white-space:nowrap; cursor:pointer; }
       .magpie-auth-signout.with-workspace { margin-left:0; }
       .magpie-workspace-control { margin-left:auto; display:flex; align-items:center; gap:6px; min-width:0; }
-      .magpie-workspace-select { min-height:34px; max-width:190px; border:1px solid var(--line,#d7dfdc); border-radius:6px; padding:5px 28px 5px 8px; background:var(--surface,#fff); color:var(--text,#171a1f); font:inherit; font-size:12px; font-weight:650; }
-      .magpie-workspace-add { width:34px; height:34px; border:1px solid var(--line,#d7dfdc); border-radius:6px; background:var(--surface,#fff); color:var(--text,#171a1f); font:inherit; font-size:20px; line-height:1; cursor:pointer; }
-      .magpie-auth-cancel { width:100%; min-height:40px; margin-top:8px; border:0; background:transparent; color:var(--muted,#626a75); font:inherit; font-weight:650; cursor:pointer; }
+      .magpie-workspace-select { min-height:34px; max-width:190px; border:1px solid var(--line,#e4e2d7); border-radius:6px; padding:5px 28px 5px 8px; background:var(--surface,#fffffc); color:var(--text,#20271f); font:inherit; font-size:12px; font-weight:650; }
+      .magpie-workspace-add { width:34px; height:34px; border:1px solid var(--line,#e4e2d7); border-radius:6px; background:var(--surface,#fffffc); color:var(--text,#20271f); font:inherit; font-size:20px; line-height:1; cursor:pointer; }
+      .magpie-auth-cancel { width:100%; min-height:40px; margin-top:8px; border:0; background:transparent; color:var(--muted,#565f54); font:inherit; font-weight:650; cursor:pointer; }
       .magpie-auth-delete { width:100%; min-height:40px; margin-top:4px; border:0; background:transparent; color:var(--danger,#b42318); font:inherit; font-weight:650; cursor:pointer; }
-      .magpie-auth-submit:focus-visible, .magpie-auth-signout:focus-visible, .magpie-workspace-select:focus-visible, .magpie-workspace-add:focus-visible, .magpie-auth-cancel:focus-visible, .magpie-auth-delete:focus-visible { outline:3px solid var(--focus-ring,#8dc8be); outline-offset:2px; }
+      .magpie-auth-submit:focus-visible, .magpie-auth-signout:focus-visible, .magpie-workspace-select:focus-visible, .magpie-workspace-add:focus-visible, .magpie-auth-cancel:focus-visible, .magpie-auth-delete:focus-visible { outline:3px solid var(--focus-ring,#347952); outline-offset:2px; }
       body.kiosk-mode .magpie-auth-signout { display:none; }
       body.kiosk-mode .magpie-workspace-control { display:none; }
       @media (max-width:640px) { .magpie-workspace-select { max-width:132px; } }

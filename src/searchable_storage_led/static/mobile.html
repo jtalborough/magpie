@@ -3,7 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0f766e">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fffffc" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1c2620" media="(prefers-color-scheme: dark)">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -93,7 +95,7 @@
     .review-actions .receipt-action.primary { background:var(--accent); color:var(--accent-ink); }
     .offline-queue {
       margin-bottom:18px;
-      --notice-color:var(--blue);
+      --notice-color:var(--accent-strong);
     }
     .offline-queue .section-head { align-items:flex-start; }
     .offline-heading { display:grid; gap:2px; min-width:0; }
@@ -204,7 +206,7 @@
       z-index:30;
       left:0;
       right:0;
-      bottom:58px;
+      bottom:var(--mobile-nav-space);
       padding:6px max(10px,calc((100vw - 720px)/2 + 10px));
       border-top:1px solid var(--line);
       background:color-mix(in srgb,var(--bg) 97%,transparent);
@@ -240,21 +242,6 @@
     .photo { position:relative; width:58px; min-width:58px; height:58px; }
     .photo img { width:100%; height:100%; object-fit:cover; border:1px solid var(--line); border-radius:6px; }
     .photo button { position:absolute; top:-11px; right:-11px; width:44px; height:44px; padding:0; border:1px solid var(--line); border-radius:50%; background:var(--surface); color:var(--danger); font-weight:800; }
-    .bottom-nav {
-      position:fixed;
-      z-index:31;
-      left:0;
-      right:0;
-      bottom:0;
-      height:calc(58px + env(safe-area-inset-bottom));
-      display:grid;
-      grid-template-columns:repeat(4,1fr);
-      padding:0 max(8px,calc((100vw - 720px)/2 + 8px)) env(safe-area-inset-bottom);
-      border-top:1px solid var(--line);
-      background:var(--surface);
-    }
-    .bottom-nav a { display:grid; place-items:center; color:var(--muted); text-decoration:none; font-size:12px; font-weight:700; }
-    .bottom-nav a.active { color:var(--accent); }
     dialog { width:min(520px,calc(100vw - 24px)); border:0; border-radius:8px; padding:0; background:#101715; color:#fff; box-shadow:0 20px 60px rgba(0,0,0,.35); }
     dialog::backdrop { background:rgba(0,0,0,.65); }
     .scanner-head { min-height:52px; display:flex; align-items:center; justify-content:space-between; padding:8px 12px; }
@@ -362,6 +349,53 @@
       .connection span:last-child { display:none; }
     }
     @media (prefers-reduced-motion:reduce) { * { animation:none !important; scroll-behavior:auto !important; } }
+    .welcome-launchers { border:0; background:transparent; }
+    .welcome-launcher { grid-template-columns:24px minmax(0,1fr) auto; gap:16px; padding:13px 3px; }
+    .welcome-launcher::before { content:""; width:20px; height:20px; background:var(--accent); mask:var(--launch-icon) center / contain no-repeat; }
+    .welcome-launcher[data-action=find] { --launch-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='m16 16 5 5'/%3E%3C/svg%3E"); }
+    .welcome-launcher[data-action=put-away] { --launch-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 11v9h16v-9M12 3v11m-4-4 4 4 4-4'/%3E%3C/svg%3E"); }
+    .welcome-launcher[data-action=sort-photo] { --launch-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='16' rx='3'/%3E%3Ccircle cx='15.5' cy='9' r='1'/%3E%3Cpath d='m4 17 5-5 5 5 3-3 4 4'/%3E%3C/svg%3E"); }
+    .welcome-launcher:last-child { border-bottom:0; }
+    .welcome-launcher-copy { flex-direction:column; align-items:flex-start; gap:3px; }
+    .welcome-launcher::after { content:"›"; font-size:22px; font-weight:450; color:var(--muted); }
+    .welcome h2 { font-size:clamp(35px,9vw,48px); max-width:16ch; line-height:1.04; letter-spacing:-.055em; }
+    .welcome-launcher-copy strong { font-size:16px; font-weight:620; }
+    .composer { border-radius:16px; padding:10px 12px; box-shadow:var(--panel-shadow); }
+    .composer:focus-within { border-color:var(--accent); box-shadow:0 0 0 3px var(--soft), var(--panel-shadow); }
+    .composer-shell { border-top:0; }
+    .composer-actions { grid-column:1/-1; }
+    .composer-tools { position:relative; }
+    .composer-tools summary, .composer-actions .tool-button { display:flex; align-items:center; gap:6px; min-height:44px; padding:6px 9px; border:0; border-radius:8px; background:transparent; color:var(--muted); font-size:13px; font-weight:600; cursor:pointer; }
+    .composer-tools summary { list-style:none; }
+    .composer-tools summary::-webkit-details-marker { display:none; }
+    .composer-tools summary::after { content:"⌄"; }
+    .composer-tools[open] summary, .composer-actions .tool-button:hover { background:var(--surface-muted); color:var(--text); }
+    .composer-menu { position:absolute; left:0; bottom:calc(100% + 6px); display:grid; width:190px; max-height:46dvh; overflow:auto; padding:5px; border:1px solid var(--line); border-radius:12px; background:var(--surface); box-shadow:var(--shadow); }
+    .composer-menu .quick-actions { display:grid; grid-template-columns:1fr; gap:0; }
+    .composer-menu .quick-actions button, .composer-menu .quick-actions a, .composer-menu .tool-button { display:flex; align-items:center; padding:8px 12px; background:transparent; color:var(--text); border:0; font-size:13px; font-weight:550; }
+    .composer-menu .quick-actions button.active { color:var(--accent-strong); background:var(--soft); }
+
+    .composer-shell { background:transparent; }
+    .composer { grid-template-columns:44px minmax(0,1fr) repeat(3,44px); grid-template-areas:"location location location location location" "photos photos photos photos photos" "tools input photo mic send" "status status status status status"; align-items:center; gap:0; padding:5px; border-radius:25px; }
+    .composer .composer-actions { display:contents; }
+    .composer-tools { grid-area:tools; }
+    .composer #command { grid-area:input; min-width:0; padding:11px 2px; }
+    #photoButton { grid-area:photo; }
+    #micButton { grid-area:mic; }
+    #sendButton { grid-area:send; }
+    .composer .location-context { grid-area:location; margin:3px 5px 5px; }
+    .composer .photo-list { grid-area:photos; margin:3px 5px 5px; }
+    .composer .composer-status:not(:empty) { grid-area:status; padding:3px 9px 6px; }
+    .composer .composer-tools summary, .composer .composer-actions > button { display:grid; place-items:center; width:44px; height:44px; min-width:44px; padding:0; font-size:0; border-radius:50%; }
+    .composer-tools summary::after { display:none; }
+    .composer-tools summary::before, .composer-actions > button::before { content:""; display:block; width:20px; height:20px; background:currentColor; mask:var(--tool-icon) center/contain no-repeat; }
+    #sendButton { box-shadow:none; }
+    #sendButton.working::before { visibility:hidden; }
+    #micButton[aria-pressed=true] { background:var(--danger-soft); color:var(--danger); }
+    .composer-tools summary { --tool-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M12 5v14'/%3E%3C/svg%3E"); }
+    #photoButton { --tool-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h4l1.5-3h5L16 7h4v13H4zM15.5 13a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0Z'/%3E%3C/svg%3E"); }
+    #micButton { --tool-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0Zm-4 6v1a7 7 0 0 0 14 0v-1m-7 8v3'/%3E%3C/svg%3E"); }
+    #sendButton { --tool-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20V4m-6 6 6-6 6 6'/%3E%3C/svg%3E"); }
   </style>
 </head>
 <body class="product-app">
@@ -386,7 +420,7 @@
     </aside>
     <section id="feed" class="feed" aria-live="polite" aria-atomic="false">
       <div id="welcome" class="welcome">
-        <div class="welcome-copy"><span>Ready</span><h2>What do you need?</h2></div>
+        <div class="welcome-copy"><h2>What do you need?</h2></div>
         <div class="welcome-launchers">
           <button class="welcome-launcher" type="button" data-action="find"><span class="welcome-launcher-copy"><strong>Find an item</strong><span>Search all storage</span></span></button>
           <button class="welcome-launcher" type="button" data-action="put-away"><span class="welcome-launcher-copy"><strong>Put away an item</strong><span>Choose the right existing place</span></span></button>
@@ -405,17 +439,22 @@
     <div class="composer">
       <div id="photoList" class="photo-list" hidden></div>
       <div id="locationContext" class="location-context" hidden><span id="locationContextLabel"></span><button id="clearLocationContext" type="button" aria-label="Clear selected location">&times;</button></div>
-      <textarea id="command" rows="1" placeholder="Ask Magpie" autocomplete="off"></textarea>
-      <div class="quick-actions" aria-label="Quick actions">
+      <textarea id="command" rows="1" aria-label="Message Magpie" placeholder="Ask Magpie" autocomplete="off"></textarea>
+      <div class="composer-actions">
+        <details id="composerTools" class="composer-tools">
+          <summary>Tools</summary>
+          <div class="composer-menu">
+            <div class="quick-actions" aria-label="Quick actions">
         <button type="button" data-action="find" data-mode-action aria-pressed="false">Find</button>
         <button type="button" data-action="put-away" data-mode-action aria-pressed="false">Put away</button>
         <button type="button" data-action="learn-rule" data-mode-action aria-pressed="false">Teach Magpie</button>
         <a href="/storage?view=rules">Rules</a>
       </div>
-      <div class="composer-actions">
-        <button id="scanButton" class="tool-button" type="button" title="Scan QR label">Scan</button>
+            <button id="scanButton" class="tool-button" type="button" title="Scan QR label">Scan</button>
+            <button id="sortPhotoButton" class="tool-button" type="button" data-action="sort-photo" title="Sort the next photo">Sort photo</button>
+          </div>
+        </details>
         <button id="photoButton" class="tool-button" type="button" title="Take or add photo">Photo</button>
-        <button id="sortPhotoButton" class="tool-button" type="button" data-action="sort-photo" title="Sort the next photo">Sort photo</button>
         <button id="micButton" class="tool-button" type="button" title="Speak a find, put-away, or confirmation">Mic</button>
         <button id="sendButton" class="send-button" type="button">Send</button>
       </div>
@@ -650,9 +689,9 @@
     }
 
     function updateDockSpace() {
-      const composerHeight = byId("composerStatus")?.closest(".composer-shell")?.getBoundingClientRect().height || 0;
-      const navHeight = document.querySelector(".bottom-nav")?.getBoundingClientRect().height || 0;
-      document.documentElement.style.setProperty("--dock-space",`${Math.ceil(composerHeight + navHeight)}px`);
+      const docks = [document.querySelector(".composer-shell"), document.querySelector(".bottom-nav")];
+      const top = Math.min(window.innerHeight, ...docks.filter(node => node?.getClientRects().length).map(node => node.getBoundingClientRect().top));
+      document.documentElement.style.setProperty("--dock-space",`${Math.ceil(window.innerHeight - top)}px`);
       revealPendingPlan(byId("feed")?.querySelector(".plan-card"));
     }
 
@@ -730,7 +769,7 @@
     }
 
     function generalWelcomeHtml() {
-      return `<div class="welcome-copy"><span>Ready</span><h2>What do you need?</h2></div>
+      return `<div class="welcome-copy"><h2>What do you need?</h2></div>
         <div class="welcome-launchers">
           <button class="welcome-launcher" type="button" data-action="find"><span class="welcome-launcher-copy"><strong>Find an item</strong><span>Search all storage</span></span></button>
           <button class="welcome-launcher" type="button" data-action="put-away"><span class="welcome-launcher-copy"><strong>Put away an item</strong><span>Choose the right existing place</span></span></button>
@@ -2553,6 +2592,7 @@
       recognition.maxAlternatives = 1;
       recognition.onstart = () => {
         byId("micButton").textContent = "Listening";
+        byId("micButton").setAttribute("aria-pressed", "true");
         setComposerStatus("Listening for a find or put-away");
       };
       recognition.onresult = (event) => {
@@ -2570,7 +2610,7 @@
         });
       };
       recognition.onerror = (event) => setComposerStatus(event.error === "not-allowed" ? "Microphone permission denied" : "Voice input failed","error");
-      recognition.onend = () => { byId("micButton").textContent = "Mic"; };
+      recognition.onend = () => { byId("micButton").textContent = "Mic"; byId("micButton").setAttribute("aria-pressed", "false"); };
       byId("micButton").onclick = () => recognition.start();
     }
 
@@ -2734,6 +2774,18 @@
         await submit("rules");
       }
     }
+
+    const composerTools = byId("composerTools");
+    document.addEventListener("click", event => {
+      if (composerTools.open && (!composerTools.contains(event.target) || event.target.closest(".composer-menu button, .composer-menu a"))) {
+        composerTools.open = false;
+      }
+    });
+    composerTools.addEventListener("keydown", event => {
+      if (event.key !== "Escape") return;
+      composerTools.open = false;
+      composerTools.querySelector("summary").focus();
+    });
 
     function bindActionButtons(root = document) {
       root.querySelectorAll("[data-action]").forEach((button) => {

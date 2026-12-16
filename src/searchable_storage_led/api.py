@@ -192,6 +192,18 @@ VOICE_AGENT_TOOLS = frozenset(
         "suggest_locations",
     }
 )
+PRODUCT_APPEARANCE_HEAD = """<meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fffffc" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1c2620" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/app-icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">"""
+INSTALL_ASSET_PATHS = (
+    "/manifest.webmanifest",
+    "/app-icon.svg",
+    "/app-icon-192.png",
+    "/app-icon-512.png",
+    "/apple-touch-icon.png",
+)
 APP_SHELL_PATHS = (
     "/",
     "/mobile",
@@ -208,11 +220,7 @@ APP_SHELL_PATHS = (
     "/photo-utils.js",
     "/place-item.js",
     "/jsqr.min.js",
-    "/manifest.webmanifest",
-    "/app-icon.svg",
-    "/app-icon-192.png",
-    "/app-icon-512.png",
-    "/apple-touch-icon.png",
+    *INSTALL_ASSET_PATHS,
 )
 NETWORK_FIRST_SHELL_PATHS = (
     "/theme.css",
@@ -721,6 +729,11 @@ class ScreenHeartbeatRequest(BaseModel):
     build_label: str = ""
     last_seen_interaction_id: int = 0
     status: str = "active"
+
+
+class DrawerOrderRequest(BaseModel):
+    drawer_ids: list[str]
+    previous_ids: list[str]
 
 
 class LocationCreateRequest(BaseModel):
@@ -2845,14 +2858,18 @@ def create_app(
 
     shell_asset_version = (build.commit or build.version or "dev")[:16]
 
+    versioned_shell_paths = (*NETWORK_FIRST_SHELL_PATHS, *INSTALL_ASSET_PATHS)
+
     def _version_shell_assets(content: str) -> str:
-        for path in NETWORK_FIRST_SHELL_PATHS:
+        for path in versioned_shell_paths:
             for attribute in ("href", "src"):
                 content = content.replace(
                     f'{attribute}="{path}"',
                     f'{attribute}="{path}?v={shell_asset_version}"',
                 )
         return content
+
+    product_appearance_head = _version_shell_assets(PRODUCT_APPEARANCE_HEAD)
 
     def _app_shell(name: str) -> str:
         content = (
@@ -2929,7 +2946,8 @@ def create_app(
         content = (
             resources.files("searchable_storage_led")
             .joinpath("static", "theme.css")
-            .read_bytes()
+            .read_text(encoding="utf-8")
+            .replace('url("/app-icon.svg")', f'url("/app-icon.svg?v={shell_asset_version}")')
         )
         return Response(
             content=content,
@@ -3000,25 +3018,25 @@ def create_app(
             "scope": "/",
             "display": "standalone",
             "display_override": ["standalone", "minimal-ui"],
-            "background_color": "#f5f6f8",
-            "theme_color": "#0f766e",
+            "background_color": "#fbf8f1",
+            "theme_color": "#086246",
             "categories": ["productivity", "utilities"],
             "launch_handler": {"client_mode": "navigate-existing"},
             "icons": [
                 {
-                    "src": "/app-icon-192.png",
+                    "src": f"/app-icon-192.png?v={shell_asset_version}",
                     "sizes": "192x192",
                     "type": "image/png",
                     "purpose": "any",
                 },
                 {
-                    "src": "/app-icon-512.png",
+                    "src": f"/app-icon-512.png?v={shell_asset_version}",
                     "sizes": "512x512",
                     "type": "image/png",
                     "purpose": "any",
                 },
                 {
-                    "src": "/app-icon-512.png",
+                    "src": f"/app-icon-512.png?v={shell_asset_version}",
                     "sizes": "512x512",
                     "type": "image/png",
                     "purpose": "maskable",
@@ -3029,25 +3047,25 @@ def create_app(
                     "name": "Find an item",
                     "short_name": "Find",
                     "url": "/mobile?action=find&source=shortcut",
-                    "icons": [{"src": "/app-icon-192.png", "sizes": "192x192"}],
+                    "icons": [{"src": f"/app-icon-192.png?v={shell_asset_version}", "sizes": "192x192"}],
                 },
                 {
                     "name": "Put an item away",
                     "short_name": "Put away",
                     "url": "/mobile?action=put-away&source=shortcut",
-                    "icons": [{"src": "/app-icon-192.png", "sizes": "192x192"}],
+                    "icons": [{"src": f"/app-icon-192.png?v={shell_asset_version}", "sizes": "192x192"}],
                 },
                 {
                     "name": "Browse inventory",
                     "short_name": "Items",
                     "url": "/storage?view=inventory&source=shortcut",
-                    "icons": [{"src": "/app-icon-192.png", "sizes": "192x192"}],
+                    "icons": [{"src": f"/app-icon-192.png?v={shell_asset_version}", "sizes": "192x192"}],
                 },
                 {
                     "name": "Add a storage place",
                     "short_name": "Add place",
                     "url": "/storage?view=places&create=top&source=shortcut",
-                    "icons": [{"src": "/app-icon-192.png", "sizes": "192x192"}],
+                    "icons": [{"src": f"/app-icon-192.png?v={shell_asset_version}", "sizes": "192x192"}],
                 },
             ],
         }
@@ -3058,7 +3076,7 @@ def create_app(
         app_shell = json.dumps(
             [
                 f"{path}?v={shell_asset_version}"
-                if path in NETWORK_FIRST_SHELL_PATHS
+                if path in versioned_shell_paths
                 else path
                 for path in APP_SHELL_PATHS
             ]
@@ -3192,13 +3210,14 @@ self.addEventListener("fetch", (event) => {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0f766e">
+  {product_appearance_head}
+  <link rel="stylesheet" href="/theme.css?v={shell_asset_version}">
   <title>Open storage - Magpie</title>
   <style>
-    body {{ margin:0; min-height:100vh; display:grid; place-items:center; background:#f5f6f8; color:#171a1f; font-family:system-ui,-apple-system,sans-serif; }}
+    body {{ margin:0; min-height:100vh; display:grid; place-items:center; background:var(--bg); color:var(--text); font-family:system-ui,-apple-system,sans-serif; }}
     main {{ text-align:center; padding:24px; }}
     strong {{ display:block; margin-bottom:8px; font-size:24px; }}
-    span {{ color:#626a75; }}
+    span {{ color:var(--muted); }}
   </style>
   <script>sessionStorage.setItem("magpie.auth.scan.workspace.v1", {safe_workspace});</script>
   <script src="/auth.js?v={shell_asset_version}"></script>
@@ -16487,6 +16506,69 @@ self.addEventListener("fetch", (event) => {
             ),
         )
 
+    def _arrangeable_drawers(parent: Location, children: list[Location]) -> list[Location]:
+        if parent.grid or any(
+            child.grid or child.col is not None or child.row is not None for child in children
+        ):
+            return []
+        drawers = [
+            child for child in children if child.active and (
+                child.type == "drawer" or (
+                    child.type == "bin"
+                    and re.search(r"(?i)(?:^drawer\b|\bdrawer$)", child.label.strip())
+                )
+            )
+        ]
+        return drawers if len(drawers) > 1 else []
+
+    def _drawer_preference(drawers: list[Location], event: dict | None) -> list[str]:
+        if event:
+            try:
+                saved = json.loads(event["note"])
+            except (ValueError, TypeError):
+                saved = None
+            if isinstance(saved, list) and all(isinstance(key, str) for key in saved):
+                present = {drawer.id for drawer in drawers}
+                ordered = dict.fromkeys(key for key in saved if key in present)
+                return [*ordered, *(drawer.id for drawer in drawers if drawer.id not in ordered)]
+        ranks = {"top": 0, "middle": 1, "bottom": 2}
+        named = []
+        for drawer in drawers:
+            name = drawer.label.strip().casefold().removesuffix(" drawer")
+            if name in ranks:
+                named.append((ranks[name], drawer.id))
+        if len(named) < 2 or len({rank for rank, _ in named}) != len(named):
+            return []
+        return [key for _, key in sorted(named)]
+
+    def _ordered_children(parent: Location, children: list[Location]) -> tuple[list[Location], list[str]]:
+        drawers = _arrangeable_drawers(parent, children)
+        if not drawers:
+            return children, []
+        event = locations.latest_event("drawer_order_saved", location_id=parent.id)
+        order = _drawer_preference(drawers, event)
+        by_id = {child.id: child for child in children}
+        ranked = set(order)
+        replacement = iter(order)
+        ordered = [by_id[next(replacement)] if child.id in ranked else child for child in children]
+        eligible = {drawer.id for drawer in drawers}
+        return ordered, [child.id for child in ordered if child.id in eligible]
+
+    @app.put("/locations/{location_id}/drawer-order")
+    def save_drawer_order(location_id: str, request: DrawerOrderRequest) -> dict[str, object]:
+        parent = locations.get(location_id)
+        if parent is None:
+            raise HTTPException(status_code=404, detail="Unknown cabinet")
+        _, current = _ordered_children(parent, locations.children(location_id))
+        if not current or request.previous_ids != current or sorted(request.drawer_ids) != sorted(current):
+            raise HTTPException(status_code=409, detail="The drawers have changed. Reopen Arrange drawers to see the current order.")
+        if current != request.drawer_ids:
+            locations.record_event(
+                event_type="drawer_order_saved", location_id=location_id,
+                note=json.dumps(request.drawer_ids, separators=(",", ":")),
+            )
+        return {"drawer_ids": request.drawer_ids}
+
     @app.get("/locations")
     def list_locations_tree(include_archived: bool = False) -> dict[str, object]:
         all_locs = locations.all(include_archived=include_archived)
@@ -16499,9 +16581,23 @@ self.addEventListener("fetch", (event) => {
         bindings_by_location = locations.hardware_bindings_by_location(location_ids)
         photos_by_location = store.location_photos_by_location(location_ids)
         child_counts: dict[str, int] = {}
+        by_parent: dict[str, list[Location]] = {}
         for loc in all_locs:
             if loc.parent_id:
                 child_counts[loc.parent_id] = child_counts.get(loc.parent_id, 0) + 1
+                if loc.active:
+                    by_parent.setdefault(loc.parent_id, []).append(loc)
+        parents = {loc.id: drawers for loc in all_locs if (
+            drawers := _arrangeable_drawers(loc, by_parent.get(loc.id, []))
+        )}
+        preferences = {}
+        if parents:
+            events, truncated = locations.latest_events_by_location("drawer_order_saved")
+            for parent_id, drawers in parents.items():
+                event = events.get(parent_id)
+                if not event and truncated:
+                    event = locations.latest_event("drawer_order_saved", location_id=parent_id)
+                preferences[parent_id] = _drawer_preference(drawers, event)
         return {
             "roots": [loc.id for loc in all_locs if loc.parent_id is None],
             "locations": [
@@ -16514,6 +16610,7 @@ self.addEventListener("fetch", (event) => {
                     bindings_by_location=bindings_by_location,
                     photos_by_location=photos_by_location,
                 )
+                | ({"drawer_order": preferences[loc.id]} if preferences.get(loc.id) else {})
                 for loc in all_locs
             ],
         }
@@ -17591,6 +17688,12 @@ self.addEventListener("fetch", (event) => {
             ),
         }
 
+    def _display_location_events(location_id: str, limit: int) -> list[dict]:
+        return [
+            {**event, "note": ""} if event.get("event_type") == "drawer_order_saved" else event
+            for event in locations.events(location_id, limit=limit)
+        ]
+
     @app.get("/locations/{location_id}/history")
     def location_history(location_id: str, limit: int = 25) -> dict[str, object]:
         loc = locations.get_any(location_id)
@@ -17600,7 +17703,7 @@ self.addEventListener("fetch", (event) => {
             "ok": True,
             "location_id": location_id,
             "location": loc.as_dict(),
-            "events": locations.events(location_id, limit=limit),
+            "events": _display_location_events(location_id, limit),
         }
 
     @app.get("/locations/{location_id}/hardware-bindings")
@@ -18598,7 +18701,7 @@ self.addEventListener("fetch", (event) => {
         if not content_rows:
             content_rows = "<li><span>Empty</span><strong></strong></li>"
         history_rows = []
-        for event in locations.events(location_id, limit=8):
+        for event in _display_location_events(location_id, 8):
             quantity = event.get("quantity")
             qty_text = f" · {_format_quantity(float(quantity))}" if quantity is not None else ""
             note = _history_detail(event.get("note"))
@@ -18659,6 +18762,7 @@ self.addEventListener("fetch", (event) => {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  {product_appearance_head}
   <title>{html.escape(title)} - Magpie Location</title>
   <link rel="stylesheet" href="/theme.css">
   <script src="/product-shell.js" defer></script>
@@ -19060,6 +19164,7 @@ self.addEventListener("fetch", (event) => {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  {product_appearance_head}
   <title>{html.escape(title)} - Magpie Item</title>
   <link rel="stylesheet" href="/theme.css">
   <script src="/product-shell.js" defer></script>
@@ -19361,7 +19466,7 @@ self.addEventListener("fetch", (event) => {
         ancestry = locations.ancestors(location_id)
         root = ancestry[-1] if ancestry else loc
         inventory_metrics = store.location_inventory_metrics()
-        children = locations.children(location_id) if include_children else []
+        children, _ = _ordered_children(loc, locations.children(location_id)) if include_children else ([], [])
         subtree_location_ids = locations.subtree_ids(location_id)
         summary_location_ids = [loc.id, *(child.id for child in children)]
         selected_event = locations.latest_event(
@@ -19601,7 +19706,9 @@ self.addEventListener("fetch", (event) => {
             )
 
         def node(loc) -> dict[str, object]:
+            children, drawer_ids = _ordered_children(loc, locations.children(loc.id))
             return {
+                "drawer_ids": drawer_ids,
                 "id": loc.id,
                 "type": loc.type,
                 "label": loc.label,
@@ -19613,7 +19720,7 @@ self.addEventListener("fetch", (event) => {
                 "is_lit": loc.is_lit,
                 "item_count": item_counts.get(loc.id, 0),
                 "items": items_by_loc.get(loc.id, []),
-                "children": [node(child) for child in locations.children(loc.id)],
+                "children": [node(child) for child in children],
             }
 
         tree = node(root)
