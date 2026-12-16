@@ -1059,6 +1059,11 @@ html {
   display: none !important;
 }
 
+.product-app :is(input, textarea)::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
 :focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 2px;

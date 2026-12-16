@@ -120,6 +120,12 @@ async function checkPlaces(browser, width) {
   await page.locator("#locationContents").getByText("Knurled nut", {exact: true}).waitFor();
   if (width <= 680) {
     await page.goto("http://magpie.test/storage?view=inventory");
+    await page.emulateMedia({colorScheme:"dark"});
+    const placeholderUsesSecondaryText = await page.locator("#inventorySearch").evaluate(input => {
+      const hint = getComputedStyle(input, "::placeholder");
+      return hint.color === getComputedStyle(document.querySelector(".product-status")).color && hint.opacity === "1";
+    });
+    assert(placeholderUsesSecondaryText, "The search hint should use the secondary text color in dark appearance");
     const filters = page.getByRole("button", {name:"Filters", exact:true});
     assert(!await page.getByRole("combobox", {name:"Sort inventory"}).isVisible());
     await filters.click();
