@@ -13,6 +13,7 @@ async function checkPlaces(browser, width) {
   await page.route("http://magpie.test/**", async route => {
     const url = new URL(route.request().url());
     const name = path.basename(url.pathname);
+    if (name === "mobile") return route.fulfill({path: path.join(staticDir, "mobile.html")});
     if (name === "cabinet") return route.fulfill({path: path.join(staticDir, "index.html")});
     if (name === "layout") return route.fulfill({json: {bins: []}});
     if (name === "storage" || /\.(js|css)$/.test(name)) {
@@ -39,10 +40,32 @@ async function checkPlaces(browser, width) {
   });
 
   await page.goto("http://magpie.test/cabinet");
+  const nav = page.locator(width <= 680 ? ".product-bottom-nav" : ".product-header nav");
+  const current = nav.locator('[aria-current="page"]');
+  await current.waitFor();
+  assert.equal(await current.getAttribute("data-product-view"), "places");
+  assert(await current.getByText("Places", {exact:true}).isVisible());
+  assert(await current.locator("svg[aria-hidden=true]").isVisible(), "Navigation pairs icons with labels");
+  const mapOptions = page.getByLabel("Map options", {exact:true});
+  await mapOptions.focus();
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Tab");
+  assert(await page.getByRole("checkbox", {name:"Memorable bin names"}).isVisible());
+  await page.keyboard.press("Escape");
+  assert(await mapOptions.evaluate(node => node === document.activeElement));
+  assert(!await page.getByRole("checkbox", {name:"Memorable bin names"}).isVisible());
   await page.locator("#grid [data-bin-id=drawer]").click();
+  const options = page.locator("#binDetail").getByText("Location options", {exact:true});
+  await options.click();
+  assert(await page.getByRole("button", {name:"Print Label", exact:true}).isVisible());
+  await options.click();
+  assert(!await page.getByRole("button", {name:"Print Label", exact:true}).isVisible());
   await page.locator("#binDetail").getByRole("button", {name: "Add item"}).click();
   const mapForm = page.getByRole("dialog", {name: "Add item"});
   assert((await mapForm.innerText()).includes("Workshop › Drawer"));
+  await page.emulateMedia({colorScheme:"dark"});
+  assert.equal(await mapForm.evaluate(dialog => getComputedStyle(dialog).colorScheme), "dark");
+  await page.emulateMedia({colorScheme:"light"});
   await mapForm.getByLabel("Item name").fill("Spare nozzle");
   await mapForm.getByLabel("Quantity").fill("3");
   await mapForm.getByRole("button", {name: "Add item"}).click();
@@ -95,6 +118,22 @@ async function checkPlaces(browser, width) {
   await addItem.getByLabel("Quantity").fill("3");
   await addItem.getByRole("button", {name: "Add item", exact: true}).click();
   await page.locator("#locationContents").getByText("Knurled nut", {exact: true}).waitFor();
+  if (width <= 680) {
+    await page.goto("http://magpie.test/storage?view=inventory");
+    const filters = page.getByRole("button", {name:"Filters", exact:true});
+    assert(!await page.getByRole("combobox", {name:"Sort inventory"}).isVisible());
+    await filters.click();
+    await page.getByRole("combobox", {name:"Sort inventory"}).selectOption("quantity");
+    await page.getByRole("button", {name:"Filters (1)", exact:true}).click();
+    assert(!await page.getByRole("combobox", {name:"Sort inventory"}).isVisible());
+    await page.goto("http://magpie.test/mobile");
+    const tools = page.getByText("Tools", {exact:true});
+    await tools.click();
+    assert(await page.getByRole("button", {name:"Scan", exact:true}).isVisible());
+    await tools.click();
+    assert(!await page.getByRole("button", {name:"Scan", exact:true}).isVisible());
+    assert(await page.getByRole("button", {name:"Send", exact:true}).isVisible());
+  }
   await page.close();
 }
 
@@ -102,7 +141,7 @@ async function checkPlaces(browser, width) {
   const browser = await chromium.launch({channel: process.env.CHROME_CHANNEL || undefined});
   try {
     for (const width of [390, 1366]) await checkPlaces(browser, width);
-    console.log("PASS: browse and edit places, then add drawer inventory directly from the map and Places on phone and desktop");
+    console.log("PASS: phone and desktop navigation, map options, drawer entry and editing, system appearance, mobile filters and chat tools");
   } finally {
     await browser.close();
   }
