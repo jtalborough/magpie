@@ -572,12 +572,6 @@
       .quick-chip, .plan-light, .rule-actions button, .plan-edit-actions button { min-height: 40px; }
     }
     @media (max-width: 560px) {
-      .product-header { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px 10px; padding-right:calc(12px + env(safe-area-inset-right)); padding-left:calc(12px + env(safe-area-inset-left)); }
-      .product-header > div { gap:8px !important; min-width:0; }
-      .product-header > div:first-child { grid-column:1; grid-row:1; }
-      .product-header > div:nth-child(2) { grid-column:2; grid-row:1; width:auto; justify-content:flex-end; }
-      .product-header:has(> .magpie-auth-signout) > div:nth-child(2) { grid-column:1/-1; grid-row:2; width:100%; }
-      .product-header > .magpie-auth-signout { grid-column:2; grid-row:1; }
       .product-header .check { line-height:1.2; }
       #advancedToggle { display:none; }
       main { gap: 10px; padding: 10px calc(10px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left)); }
@@ -650,6 +644,34 @@
       .cabinet-workspace .cabinet-panel .grid { min-width:0; }
       .cabinet-workspace #grid:has(> .bin) { grid-template-columns:repeat(14,minmax(44px,1fr)); }
       .cabinet-workspace .bin { min-height:44px; }
+    }
+    .product-header { flex-wrap:wrap; }
+    .product-header > .product-brand, .product-brand .product-title, .product-header > .magpie-auth-signout { flex-shrink:0; }
+    .cabinet-workspace .product-header-actions:not(:has(#cabinetConnection:not(:empty), #status:not(:empty), #retryLoadBtn:not([hidden]))) { display:none; }
+    @media (max-width:1224px) {
+      .product-header { justify-content:flex-start; gap:6px 10px; }
+      .product-header > .product-header-actions { order:1; flex:1 0 100%; grid-column:1/-1; width:100%; flex-wrap:wrap; justify-content:flex-start; }
+      .product-header-actions .cabinet-connection { flex:1 1 140px; justify-content:space-between; }
+      #cabinetConnection { overflow-wrap:anywhere; }
+      .product-header-actions:has(#cabinetConnection:not(:empty)) #status:not(:empty) {
+        order:2; flex:1 0 100%; max-width:100%; text-align:left; padding-inline:0;
+      }
+    }
+    @media (max-width:900px) {
+      .product-header:has(> .magpie-workspace-control) { display:grid; grid-template-columns:auto minmax(0,1fr) auto auto; }
+      .product-header:has(> .magpie-workspace-control) .product-brand { display:contents; }
+      .product-header .product-mark { grid-column:1; grid-row:1; }
+      .product-header .product-title { grid-column:2; grid-row:1; }
+      .product-header .magpie-workspace-control { grid-column:3; grid-row:1; }
+      .product-header .magpie-auth-signout { grid-column:4; grid-row:1; }
+      .product-header .product-nav { grid-column:1/-1; grid-row:2; margin-left:0; }
+    }
+    @media (max-width:680px) {
+      .product-header:has(> .magpie-workspace-control) { grid-template-columns:auto minmax(0,1fr) auto; }
+      .product-header .magpie-auth-signout { grid-column:3; }
+      .product-header .magpie-workspace-control { grid-column:1/-1; grid-row:2; width:100%; margin:0; }
+      .product-header .magpie-workspace-select { flex:1; max-width:none; }
+      .cabinet-connection #checkConnection { min-height:44px; }
     }
   </style>
   <style id="desktopWorkspaceStyles">
@@ -748,6 +770,10 @@
     .map-settings > summary::-webkit-details-marker { display:none; }
     .map-settings[open] > summary, .map-settings > summary:hover { background:var(--surface-muted); color:var(--text); }
     .map-settings-body { position:absolute; z-index:8; right:0; top:100%; width:220px; display:grid; gap:10px; padding:14px; border:1px solid var(--line); border-radius:12px; color:var(--text); background:var(--surface); box-shadow:var(--shadow); }
+    #cabinetConnection { color:var(--warning); font-size:13px; font-weight:650; }
+    #cabinetConnection:empty, #status:empty, .cabinet-connection:has(#cabinetConnection:empty) { display:none; }
+    .cabinet-connection { display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:2px 8px; }
+    #checkConnection { border:0; background:transparent; box-shadow:none; min-height:32px; padding:2px 4px; color:var(--accent-strong); }
     #drawerOrderDialog[open] { display:flex; flex-direction:column; }
     #drawerOrderDialog h2, #drawerOrderDialog .actions { flex:none; }
     #drawerOrderRows { overflow-y:auto; min-height:0; overscroll-behavior:contain; padding:0; margin:0; list-style:none; }
@@ -892,6 +918,7 @@
     </div>
     <div class="product-header-actions">
       <button class="secondary header-mode" id="advancedToggle" type="button" aria-controls="cabinetTools" aria-expanded="false">Cabinet tools</button>
+      <div class="cabinet-connection"><span id="cabinetConnection" role="status" aria-live="polite"></span><button type="button" class="secondary" id="checkConnection" hidden>Check connection</button></div>
       <div class="status product-status" id="status" role="status" aria-live="polite">Loading</div>
       <button class="secondary" id="retryLoadBtn" type="button" hidden>Retry loading</button>
     </div>
@@ -1677,8 +1704,131 @@
       if (seconds) litBinTimer = setTimeout(() => setLitBinColors([]), seconds * 1000);
     }
 
+    const failedServiceChecks = new Set();
+    let connectionHealth = {};
+    let lightTargets = new Map();
+    let locationTargets = new Map();
+    let devicesRequest = null;
+    let devicesCheckedAt = 0;
+    let devices = [];
+    const failedLightTargets = new Set();
+    const serviceWarning = "Magpie service unreachable";
+
+    function renderConnection() {
+      const notice = byId("cabinetConnection");
+      if (!notice || kioskMode) return;
+      const targets = lightTargets.get(currentContainer);
+      const lightsUnavailable = targets && [...targets].some(target => {
+        if (failedLightTargets.has(target)) return true;
+        const device = devices.find(entry => entry.device_id === target);
+        if (!device?.enrolled) return false;
+        return device.connection_state === "offline" || (
+          device.connection_state === "connected" && device.service_readiness?.lights?.ready === false
+        );
+      });
+      const message = failedServiceChecks.size ? serviceWarning : lightsUnavailable ? "Cabinet lights unavailable" : "";
+      if (notice.textContent !== message) notice.textContent = message;
+      byId("checkConnection").hidden = !message || !byId("retryLoadBtn").hidden
+        || (!failedServiceChecks.size && !connectionHealth.edge?.enabled);
+    }
+
+    function setConnectionLocations(locations) {
+      const edge = connectionHealth.edge || {};
+      const lookup = new Map(locations.map(place => [place.id, place]));
+      lightTargets = new Map();
+      locationTargets = new Map();
+      for (const place of locations) {
+        if (!place.light_indexes?.length) continue;
+        const target = edge.mode === "central" ? edge.target_device_id
+          : edge.mode === "workspace" ? place.light_target
+          : connectionHealth.runtime?.hardware_owner && connectionHealth.backend !== "none" ? "local" : "";
+        if (!target) continue;
+        locationTargets.set(place.id, target);
+        const seen = new Set();
+        let node = place;
+        while (node && !seen.has(node.id)) {
+          seen.add(node.id);
+          if (!lightTargets.has(node.id)) lightTargets.set(node.id, new Set());
+          lightTargets.get(node.id).add(target);
+          node = lookup.get(node.parent_id);
+        }
+      }
+    }
+
+    async function refreshConnectionDevices(force = false) {
+      renderConnection();
+      const edge = connectionHealth.edge;
+      if (!edge?.enabled || !["central","workspace"].includes(edge.mode) || !lightTargets.has(currentContainer) || kioskMode) return;
+      if (devicesRequest || (!force && Date.now() - devicesCheckedAt < 60000)) return;
+      const request = api("/workspace/devices");
+      devicesRequest = request;
+      byId("checkConnection").disabled = true;
+      try {
+        const result = await request;
+        if (request !== devicesRequest) return;
+        devices = result.devices || [];
+        devicesCheckedAt = Date.now();
+        for (const device of devices) {
+          if (device.enrolled && device.connection_state === "connected" && device.service_readiness?.lights?.ready === true) {
+            failedLightTargets.delete(device.device_id);
+          }
+        }
+        renderConnection();
+      } catch {
+        // Device status is optional. Keep the most recent observation.
+      } finally {
+        if (request === devicesRequest) {
+          devicesRequest = null;
+          byId("checkConnection").disabled = false;
+        }
+      }
+    }
+
+    function observeLightResult(result) {
+      const target = locationTargets.get(result.lit_location);
+      if (!target || typeof result.lit !== "boolean") return;
+      if (result.lit) {
+        failedLightTargets.delete(target);
+        const device = devices.find(entry => entry.device_id === target);
+        if (device && (device.connection_state === "offline" || device.service_readiness?.lights?.ready === false)) {
+          refreshConnectionDevices(true);
+        }
+      } else {
+        failedLightTargets.add(target);
+      }
+      renderConnection();
+    }
+
+    async function recheckConnection(event) {
+      if (kioskMode || document.visibilityState === "hidden") return;
+      if (failedServiceChecks.size) {
+        if (!byId("retryLoadBtn").hidden) {
+          await startApplicationView();
+          return;
+        }
+        try { await Promise.all([...failedServiceChecks].map(path => api(path))); } catch { return; }
+      }
+      await refreshConnectionDevices(event?.type !== "visibilitychange");
+    }
+
     async function api(path, options = {}) {
-      const response = await fetch(path, {cache: "no-store", ...options});
+      const essential = path === "/health" || path === "/layout";
+      let response;
+      try {
+        response = await fetch(path, {cache: "no-store", ...options});
+      } catch (error) {
+        if (error.name !== "AbortError") {
+          failedServiceChecks.add(essential ? path : "/build");
+          renderConnection();
+          throw new Error(serviceWarning);
+        }
+        throw error;
+      }
+      if (essential && response.status >= 500) {
+        failedServiceChecks.add(path);
+        renderConnection();
+        throw new Error(serviceWarning);
+      }
       if (!response.ok) {
         const body = await response.text();
         let detail = body;
@@ -1690,7 +1840,13 @@
         error.status = response.status;
         throw error;
       }
-      return response.json();
+      const data = await response.json();
+      if (failedServiceChecks.size && navigator.onLine !== false) {
+        if (essential) failedServiceChecks.delete(path);
+        failedServiceChecks.delete("/build");
+        renderConnection();
+      }
+      return data;
     }
 
     function assistantErrorMessage(error) {
@@ -1707,8 +1863,9 @@
     let statusTimer;
     function setStatus(text, detail = text, duration = 0) {
       clearTimeout(statusTimer);
-      byId("status").textContent = text;
-      byId("status").title = detail;
+      const notice = byId("status");
+      notice.textContent = text === serviceWarning && !kioskMode ? "" : text;
+      notice.title = notice.textContent ? detail : "";
       if (duration) statusTimer = setTimeout(() => setStatus(""), duration);
     }
 
@@ -2088,6 +2245,7 @@
     async function lightLocation(id, {reportUnavailable = true} = {}) {
       try {
         const result = await api("/locations/" + encodeURIComponent(id) + "/light", { method: "POST" });
+        observeLightResult(result);
         if (result.lit) setLitBin(id, 120);
         else if (reportUnavailable) setStatus(`${id} has no available cabinet light`);
         return result;
@@ -2118,6 +2276,8 @@
         api("/health"),
         api("/layout")
       ]);
+      connectionHealth = health;
+      devicesCheckedAt = 0;
       cabinetHardwareOwner = health.runtime?.hardware_owner === true;
       currentBuildLabel = health.build_label || "";
       bins = layout.bins;
@@ -2133,7 +2293,7 @@
       await loadContainers();
       await loadReviewQueue();
       await loadMoveTargets();
-      setStatus("Connected", `API ready, ${health.backend}`);
+      setStatus("");
     }
 
     let initialViewLoading = false;
@@ -2155,6 +2315,7 @@
         setStatus(error.message || "Could not load storage. Retry loading.");
         retry.hidden = false;
       } finally {
+        renderConnection();
         initialViewLoading = false;
         retry.disabled = false;
       }
@@ -2339,6 +2500,7 @@
     async function loadContainers() {
       const tree = await api("/locations");
       if (activeItemEdit) return;
+      setConnectionLocations(tree.locations);
       const lookup = {};
       tree.locations.forEach((l) => { lookup[l.id] = l; });
       containerRoots = tree.roots.map((id) => lookup[id]).filter(Boolean);
@@ -2402,6 +2564,7 @@
       containerRenderGeneration++;
       currentView = "storage";
       currentContainer = id;
+      refreshConnectionDevices();
       drawerOrderSource = null;
       byId("arrangeDrawers").hidden = true;
       const grid = byId("grid");
@@ -2996,6 +3159,7 @@
         headers: {"content-type": "application/json"},
         body: JSON.stringify({color: [255, 255, 255], brightness: 1.0, seconds: 180})
       });
+      observeLightResult(result);
       if (!result.lit) {
         setStatus(`${binId} has no available cabinet light`);
         return;
@@ -6111,6 +6275,10 @@
     document.addEventListener("click", event => {
       if (!mapSettings.contains(event.target)) mapSettings.open = false;
     });
+    byId("checkConnection").onclick = recheckConnection;
+    window.addEventListener("offline", () => { failedServiceChecks.add("/build"); renderConnection(); });
+    window.addEventListener("online", recheckConnection);
+    document.addEventListener("visibilitychange", recheckConnection);
     byId("arrangeDrawers").onclick = openDrawerOrder;
     mapSettings.addEventListener("keydown", event => {
       if (event.key !== "Escape") return;

@@ -214,10 +214,124 @@ async function checkPlaces(browser, width) {
   await page.close();
 }
 
+async function checkHeaderBounds(page) {
+  const report = await page.evaluate(() => {
+    const header = document.querySelector(".product-header");
+    if (!header.querySelector(".magpie-workspace-control")) {
+      const controls = document.createElement("div");
+      controls.className = "magpie-workspace-control";
+      controls.innerHTML = '<select class="magpie-workspace-select" aria-label="Workspace"><option>Workshop inventory</option></select><button class="magpie-workspace-add">+</button>';
+      const signout = document.createElement("button");
+      signout.className = "magpie-auth-signout with-workspace";
+      signout.textContent = "Sign out";
+      header.append(controls, signout);
+    }
+    const nodes = [...header.querySelectorAll(".product-mark,h1,.product-nav a,#cabinetConnection,#checkConnection,#retryLoadBtn,#status,.magpie-workspace-select,.magpie-workspace-add,.magpie-auth-signout")].filter(node=>node.getClientRects().length);
+    const bounds = nodes.map(node => {
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      return {name:node.id || node.className || node.tagName, box:node.matches("#cabinetConnection,h1") ? range.getBoundingClientRect() : node.getBoundingClientRect()};
+    });
+    return bounds.flatMap(({name,box},i) => {
+      const outside = box.right > innerWidth+1 || box.left < -1 ? [name+" exceeds viewport"] : [];
+      return outside.concat(bounds.slice(i+1).filter(other =>
+        Math.min(box.right,other.box.right)-Math.max(box.left,other.box.left)>1 &&
+        Math.min(box.bottom,other.box.bottom)-Math.max(box.top,other.box.top)>1
+      ).map(other => name+" overlaps "+other.name));
+    });
+  });
+  assert.deepEqual(report,[], "Brand, workspace controls, notices and actions must remain distinct");
+}
+
+async function checkCabinetStatus(browser, width) {
+  const page = await browser.newPage({viewport:{width, height:844}});
+  let reachable = false, onlineLights = false, mode = "workspace", bindsLight = true, lightResult = {};
+  let reads = 0, commands = 0;
+  await page.route("http://magpie.test/**", async route => {
+    const pathname = new URL(route.request().url()).pathname;
+    if (pathname === "/cabinet") return route.fulfill({path:path.join(staticDir,"index.html")});
+    if (/\.(js|css)$/.test(pathname)) return route.fulfill({path:path.join(staticDir,path.basename(pathname))});
+    if (pathname.startsWith("/auth/") || pathname === "/client/bootstrap") return route.fulfill({json:{}});
+    if (!reachable && (width <= 680 || pathname === "/health")) {
+      if (width > 680) return route.fulfill({status:503,contentType:"text/html",body:"<h1>Gateway unavailable</h1>"});
+      return route.abort("connectionrefused");
+    }
+    if (pathname === "/health") return route.fulfill({json:{
+      backend:mode === "local" ? "wled" : "none", runtime:{hardware_owner:mode === "local"},
+      edge:{enabled:mode === "workspace", mode}
+    }});
+    const root = {id:"cab",type:"cabinet",label:"Printer"};
+    const drawer = {id:"lower",parent_id:root.id,type:"drawer",label:"Drawer",light_target:"cab-pi",light_indexes:bindsLight ? [0] : []};
+    if (pathname === "/layout") return route.fulfill({json:{bins:[]}});
+    if (pathname === "/locations") return route.fulfill({json:{roots:[root.id],locations:[root,drawer]}});
+    if (pathname === "/locations/cab/tree") return route.fulfill({json:{...root,children:[drawer]}});
+    if (pathname === "/workspace/devices") {
+      reads++;
+      return route.fulfill({json:{devices:[
+        {device_id:"voice-pi", enrolled:true,connection_state:"offline"},
+        {device_id:"cab-pi", enrolled:true,connection_state:onlineLights?"connected":"offline",service_readiness:{lights:{granted:true,reported:true,ready:onlineLights}}}
+      ]}});
+    }
+    if (pathname.endsWith("/light")) { commands++; return route.fulfill({json:lightResult}); }
+    if (pathname === "/locations/lower/contents") return route.fulfill({json:{items:[],total:0}});
+    return route.fulfill({json:{}});
+  });
+  await page.goto("http://magpie.test/cabinet");
+  const notice = page.locator("#cabinetConnection");
+  await notice.filter({hasText:/^Magpie service unreachable$/}).waitFor({timeout:2200});
+  await page.evaluate(()=>api("/build").catch(()=>{}));
+  assert.equal(await notice.innerText(),"Magpie service unreachable","Background requests cannot clear startup failures");
+  assert(!(await page.locator("#status").innerText()).includes("<h1>"));
+  await checkHeaderBounds(page);
+  reachable = true;
+  await page.getByRole("button",{name:"Retry loading"}).click();
+  await notice.filter({hasText:/^Cabinet lights unavailable$/}).waitFor();
+  {
+    await page.evaluate(()=>setStatus("Drawer order saved"));
+    await checkHeaderBounds(page);
+  }
+  if (width <= 680) assert((await page.locator("#checkConnection").boundingBox()).height >= 44);
+  assert.equal(commands,0,"Checking status must not activate the hardware");
+  onlineLights = true;
+  if (width <= 680) {
+    lightResult = {lit:false,lit_location:"lower"};
+    await page.locator("#grid .drawer-row").click();
+    await page.getByRole("button",{name:"Check connection"}).click({timeout:1800});
+  }
+  else {
+    lightResult = {lit:true,lit_location:"lower"};
+    await page.locator("#grid .drawer-row").click();
+  }
+  await page.waitForFunction(()=>!document.getElementById("cabinetConnection").textContent,null,{timeout:2500});
+  assert(!(await page.locator("#status").innerText()).includes("Connected"));
+  assert.equal(reads,2);
+  bindsLight = false;
+  onlineLights = false;
+  await page.reload();
+  await page.locator("#grid .drawer-row").waitFor();
+  assert.equal(reads,2,"No device lookup for an unconfigured cabinet");
+  assert.equal(await notice.innerText(),"");
+  mode = "local"; bindsLight = true;
+  await page.reload();
+  const select = page.locator("#grid .drawer-row");
+  await select.waitFor();
+  lightResult = {lit:false, lit_location:"lower"};
+  await select.click();
+  await notice.filter({hasText:/^Cabinet lights unavailable$/}).waitFor();
+  lightResult = {lit:true, lit_location:"lower"};
+  await select.click();
+  await page.waitForFunction(()=>!document.getElementById("cabinetConnection").textContent,null,{timeout:2500});
+  await page.close();
+}
+
 (async () => {
   const browser = await chromium.launch({channel: process.env.CHROME_CHANNEL || undefined});
   try {
-    for (const width of [390, 1366]) await checkPlaces(browser, width);
+    for (const width of [320, 681, 768, 1024, 1224]) await checkCabinetStatus(browser, width);
+    for (const width of [390, 1366]) {
+      await checkCabinetStatus(browser, width);
+      await checkPlaces(browser, width);
+    }
     console.log("PASS: phone and desktop navigation, map options, drawer entry and editing, system appearance, mobile filters and chat tools");
   } finally {
     await browser.close();

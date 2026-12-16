@@ -2406,8 +2406,8 @@ def test_assistant_empty_state_does_not_duplicate_composer_actions() -> None:
     assert "if (pendingPlan || commandBusy)" in html
     assert "Confirm or cancel the current proposal before clearing." in html
     assert 'class="muted advanced-only-inline" id="assistantMeta"' in html
-    assert ".product-header > div:nth-child(2) { grid-column:2; grid-row:1;" in html
-    assert ".product-header:has(> .magpie-auth-signout) > div:nth-child(2)" in html
+    assert ".product-header > .product-header-actions { order:1; flex:1 0 100%; grid-column:1/-1;" in html
+    assert ".product-header:has(> .magpie-workspace-control)" in html
     assert "#advancedToggle { display:none; }" in html
 
 
