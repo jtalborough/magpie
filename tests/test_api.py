@@ -3057,6 +3057,38 @@ def test_workspace_find_only_reports_lit_for_a_command_ready_cabinet(tmp_path) -
     assert command.kind == "set_pixels"
     assert command.payload["pixels"] == [[102, 0, 0]]
 
+    locations.upsert(
+        Location(
+            id="B002",
+            type="bin",
+            parent_id="main-cabinet",
+            label="B002",
+            light_target="main-cabinet",
+            light_indexes=[2, 3],
+        )
+    )
+    other_item = inventory.upsert_item(name="USB cable")
+    inventory.put_inventory(item_id=other_item, bin_id="B002", quantity=1, unit="each")
+    answer = client.post(
+        "/assistant/find", json={"query": "USB"}, headers=headers
+    ).json()
+    assert answer["lit"] is True
+    by_bin = {
+        entry["lit_location"]: entry["color"] for entry in answer["light_assignments"]
+    }
+    assert by_bin["B001"] != by_bin["B002"]
+    command = edge.claim("main-cabinet", claim_timeout=5, max_attempts=3)
+    assert command is not None and command.kind == "set_pixels"
+    scaled = {
+        key: [round(channel * 0.4) for channel in rgb] for key, rgb in by_bin.items()
+    }
+    assert command.payload["pixels"] == [
+        scaled["B001"],
+        [0, 0, 0],
+        scaled["B002"],
+        scaled["B002"],
+    ]
+
 
 def test_active_find_session_survives_restart_until_clear(
     tmp_path,
@@ -13350,7 +13382,12 @@ def test_forced_openai_backend_requires_api_key(tmp_path, monkeypatch) -> None:
     assert "OPENROUTER_API_KEY" in command_response.text
 
 
-def test_assistant_find_lights_all_matching_bins(tmp_path) -> None:
+def test_assistant_find_lights_all_matching_bins(tmp_path, monkeypatch) -> None:
+    frames = []
+    monkeypatch.setattr(
+        "searchable_storage_led.controller.WledWriter.write_pixels",
+        lambda self, pixels, config: frames.append(list(pixels)),
+    )
     layout_path = tmp_path / "layout.json"
     layout_path.write_text(
         json.dumps(
@@ -13387,6 +13424,11 @@ def test_assistant_find_lights_all_matching_bins(tmp_path) -> None:
     assert set(automation["bin_ids"]) == {"B001", "B002"}
     assert automation["match_count"] == 2
     assert automation["truncated"] is False
+    assignments = {entry["location_id"]: entry["color"] for entry in automation["light_assignments"]}
+    assert assignments["B001"] != assignments["B002"]
+    assert [list(rgb) for rgb in frames[-1][:2]] == [assignments["B001"], assignments["B002"]]
+    client.post("/assistant/command", json={"text": "find M3 screw"}).raise_for_status()
+    assert frames[-1][0] == (255, 255, 255)
 
 
 def test_update_inventory_edits_fields_in_place(tmp_path, monkeypatch) -> None:
@@ -14834,36 +14876,164 @@ def test_promote_learning_example_rejects_non_learning_actions(tmp_path) -> None
 @pytest.mark.parametrize("mode", ["auto", "agent"])
 def test_broad_find_colors_match_bins_active_key_and_cabinet_pixels(tmp_path, monkeypatch, mode):
     layout = tmp_path / "layout.json"
-    layout.write_text(json.dumps({
-        "columns": 3, "name": "cabinet",
-        "rows_bottom_to_top": [{"size": "small", "bin_count": 3, "spans": [1, 1, 1]}],
-    }))
+    layout.write_text(
+        json.dumps(
+            {
+                "columns": 3,
+                "name": "cabinet",
+                "rows_bottom_to_top": [
+                    {"size": "small", "bin_count": 3, "spans": [1, 1, 1]}
+                ],
+            }
+        )
+    )
     frames = []
-    monkeypatch.setattr("searchable_storage_led.controller.WledWriter.write_pixels",
-                        lambda self, pixels, config: frames.append(list(pixels)))
-    cfg = LedConfig(layout_path=str(layout), database_path=str(tmp_path / "inventory.db"),
-                    pixel_count=3, backend="wled", wled_url="http://127.0.0.1:1", default_brightness=1)
+    monkeypatch.setattr(
+        "searchable_storage_led.controller.WledWriter.write_pixels",
+        lambda self, pixels, config: frames.append(list(pixels)),
+    )
+    cfg = LedConfig(
+        layout_path=str(layout),
+        database_path=str(tmp_path / "inventory.db"),
+        pixel_count=3,
+        backend="wled",
+        wled_url="http://127.0.0.1:1",
+        default_brightness=1,
+    )
     client = TestClient(create_app(cfg))
-    client.post("/locations", json={"type":"pouch", "id":"spares", "label":"Spares", "parent_id":"B002"}).raise_for_status()
+    client.post(
+        "/locations",
+        json={"type": "pouch", "id": "spares", "label": "Spares", "parent_id": "B002"},
+    ).raise_for_status()
     hits = []
-    for name, location in [("M3 socket screws", "B001"), ("M4 socket screws", "B002"),
-                           ("M5 socket screws", "B003"), ("Short socket screws", "spares")]:
-        item = client.post("/inventory", json={"name":name, "bin_id":location}).json()
-        hits.append({"item_id":item["item_id"], "name":name, "location_id":location,
-                     "nearest_lit_location_id":"B002" if location == "spares" else location})
+    for name, location in [
+        ("M3 socket screws", "B001"),
+        ("M4 socket screws", "B002"),
+        ("M5 socket screws", "B003"),
+        ("Short socket screws", "spares"),
+    ]:
+        item = client.post("/inventory", json={"name": name, "bin_id": location}).json()
+        hits.append(
+            {
+                "item_id": item["item_id"],
+                "name": name,
+                "location_id": location,
+                "nearest_lit_location_id": "B002" if location == "spares" else location,
+            }
+        )
 
-    monkeypatch.setattr("searchable_storage_led.api.run_agent", lambda *args, **kwargs: AgentResult(
-        message="I found socket screws.", trace=[
-            {"tool":"search_items", "result":hits[:2]}, {"tool":"search_items", "result":hits[2:]},
-        ]))
-    response = client.post("/assistant/chat", json={"text":"Where are my socket screws?", "mode":mode})
+    monkeypatch.setattr(
+        "searchable_storage_led.api.run_agent",
+        lambda *args, **kwargs: AgentResult(
+            message="I found socket screws.",
+            trace=[
+                {"tool": "search_items", "result": hits[:2]},
+                {"tool": "search_items", "result": hits[2:]},
+            ],
+        ),
+    )
+    response = client.post(
+        "/assistant/chat", json={"text": "Where are my socket screws?", "mode": mode}
+    )
     response.raise_for_status()
     answer = response.json().get("raw", response.json())
-    by_result = {assignment["location_id"]: assignment["color"] for assignment in answer["light_assignments"]}
+    by_result = {
+        assignment["location_id"]: assignment["color"]
+        for assignment in answer["light_assignments"]
+    }
     assert len({tuple(by_result[key]) for key in ("B001", "B002", "B003")}) == 3
     assert by_result["spares"] == by_result["B002"]
-    assert list(map(list, frames[-1])) == [by_result[key] for key in ("B001", "B002", "B003")]
+    assert list(map(list, frames[-1])) == [
+        by_result[key] for key in ("B001", "B002", "B003")
+    ]
     for entry in client.get("/lights/active").json()["active_finds"]:
         for match in entry["matches"]:
             assert entry["color"] == by_result[match["location_id"]]
     assert client.post("/clear").json()["active_finds"] == []
+
+
+def test_find_restores_colors_across_tool_turns_at_the_bin_limit(tmp_path, monkeypatch):
+    count = 12
+    bins = [f"B{number:03}" for number in range(1, count + 1)]
+    layout = tmp_path / "layout.json"
+    layout.write_text(
+        json.dumps(
+            {
+                "columns": count,
+                "name": "cabinet",
+                "rows_bottom_to_top": [
+                    {"size": "small", "bin_count": count, "spans": [1] * count}
+                ],
+            }
+        )
+    )
+    cfg = LedConfig(
+        layout_path=str(layout),
+        database_path=str(tmp_path / "inventory.db"),
+        pixel_count=count,
+        backend="wled",
+        wled_url="http://127.0.0.1:1",
+    )
+    monkeypatch.setattr(
+        "searchable_storage_led.controller.WledWriter.write_pixels", lambda *args: None
+    )
+    inventory = InventoryStore(cfg.database_path)
+    hits = []
+    for location in bins:
+        name = f"Socket screw {location}"
+        item = inventory.upsert_item(name=name)
+        inventory.put_inventory(item_id=item, bin_id=location, quantity=1, unit="each")
+        hits.append(
+            {
+                "item_id": item,
+                "name": name,
+                "location_id": location,
+                "nearest_lit_location_id": location,
+            }
+        )
+    # Older versions saved the entire search with one shared red light.
+    inventory.save_active_guidance_state(
+        {
+            "next_id": 2,
+            "entries": [
+                {
+                    "id": 1,
+                    "kind": "find",
+                    "query": "socket screws",
+                    "color": [255, 0, 0],
+                    "created_at": 1,
+                    "matches": [
+                        {**hit, "lit_location": hit["location_id"]} for hit in hits
+                    ],
+                }
+            ],
+        }
+    )
+    monkeypatch.setattr(
+        "searchable_storage_led.api.run_agent",
+        lambda *args, **kwargs: AgentResult(
+            message="I found the screws.",
+            trace=[
+                {"tool": "search_items", "result": hits[:6]},
+                {"tool": "search_items", "result": hits[6:]},
+            ],
+        ),
+    )
+
+    def find(client):
+        response = client.post(
+            "/assistant/chat",
+            json={"mode": "agent", "text": "Where are my socket screws?"},
+        )
+        response.raise_for_status()
+        return {
+            entry["location_id"]: tuple(entry["color"])
+            for entry in response.json()["light_assignments"]
+        }
+
+    original = find(TestClient(create_app(cfg)))
+    assert set(original) == set(bins)
+    assert len(set(original.values())) == count
+    assert original["B001"] == (255, 0, 0)
+    hits.reverse()
+    assert find(TestClient(create_app(cfg))) == original

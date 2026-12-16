@@ -138,6 +138,9 @@
     }
     .bin.lit .led-dot { background: #f5b50a; box-shadow: 0 0 6px 1px rgba(245, 181, 10, 0.95); }
     .bin.lit-color .led-dot { background: var(--lit-color, #f5b50a); box-shadow: 0 0 6px 1px var(--lit-color, #f5b50a); }
+    @media (prefers-color-scheme: light) {
+      .bin.lit-color .led-dot { outline:1px solid var(--muted); }
+    }
     .bin.has-unwired { border-color: var(--danger); }
     .container-card { min-height: 56px; flex-direction: column; gap: 2px; padding: 8px 6px; line-height: 1.3; }
     .container-card.occupied { border-color: var(--accent); background: var(--small); }
@@ -1226,6 +1229,11 @@
       ["180,0,255", "Purple"],
       ["0,210,255", "Cyan"],
       ["255,40,180", "Pink"],
+      ["255,255,255", "White"],
+      ["150,255,0", "Lime"],
+      ["255,95,80", "Coral"],
+      ["125,145,255", "Periwinkle"],
+      ["255,245,0", "Yellow"],
     ]);
 
     const byId = (id) => document.getElementById(id);
@@ -3572,14 +3580,17 @@
         appendChat(`<div class="result">No match.</div>`);
         return;
       }
-      const assignmentColors = Object.fromEntries(
-        lightAssignments.map((entry) => [entry.location_id, entry.color])
-      );
+      const assignmentColors = new Map();
+      for (const entry of lightAssignments) {
+        if (entry.location_id) assignmentColors.set(entry.location_id, entry.color);
+        if (entry.lit_location) assignmentColors.set(entry.lit_location, entry.color);
+      }
       const fallbackColors = findColorAssignments(results);
       const colorPlan = results.map((result, index) => {
-        const rgb = assignmentColors[result.location_id];
+        const rgb = assignmentColors.get(result.location_id)
+          || assignmentColors.get(result.lit_location || result.nearest_lit_location_id);
         if (!rgb) return fallbackColors[index];
-        return SORT_COLORS.find((entry) => entry.rgb.join(",") === rgb.join(",")) || {name: "lit", rgb};
+        return {name: ACTIVE_FIND_COLOR_NAMES.get(rgb.join(",")) || "Custom", rgb};
       });
       const node = appendChat(results.map((r, index) => {
         const path = escapeHtml(MagpieLocationDisplay.pathText(r.path || [], [], " › "));

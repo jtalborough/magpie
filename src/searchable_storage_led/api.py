@@ -330,24 +330,23 @@ MAX_BACKUP_PHOTO_BYTES = 18 * 1024 * 1024
 # Cap how many bins a single "find" lights at once, so a broad query does not
 # blanket the whole cabinet.
 LIGHT_BIN_LIMIT = 12
-ACTIVE_FIND_COLORS = [
-    (255, 0, 0),
-    (0, 70, 255),
-    (255, 150, 0),
-    (0, 180, 70),
-    (180, 0, 255),
-    (0, 210, 255),
-    (255, 40, 180),
-]
-CONFIRMATION_COLOR_NAMES = (
-    "Red",
-    "Blue",
-    "Amber",
-    "Green",
-    "Purple",
-    "Cyan",
-    "Pink",
-)
+# Keep the first seven colors stable for existing cabinets and active sessions.
+FIND_PALETTE = {
+    "Red": (255, 0, 0),
+    "Blue": (0, 70, 255),
+    "Amber": (255, 150, 0),
+    "Green": (0, 180, 70),
+    "Purple": (180, 0, 255),
+    "Cyan": (0, 210, 255),
+    "Pink": (255, 40, 180),
+    "White": (255, 255, 255),
+    "Lime": (150, 255, 0),
+    "Coral": (255, 95, 80),
+    "Periwinkle": (125, 145, 255),
+    "Yellow": (255, 245, 0),
+}
+ACTIVE_FIND_COLORS = list(FIND_PALETTE.values())
+CONFIRMATION_COLOR_NAMES = tuple(FIND_PALETTE)
 
 
 def _llm_ready_endpoint(cfg: LedConfig) -> LlmEndpoint | None:
@@ -2110,17 +2109,23 @@ def create_app(
             )
 
         matches: list[dict[str, object]] = []
-        seen_guidance: set[tuple[str, str]] = set()
+        seen_matches = set()
         for result in results:
             location_id = str(result.get("location_id") or result.get("bin_id") or "")
-            lit = locations.nearest_lit(location_id) if location_id else None
-            current_key = ("light", lit.id) if lit is not None else ("location", location_id)
-            if not location_id or current_key in seen_guidance:
+            if not location_id:
                 continue
-            seen_guidance.add(current_key)
+            lit = locations.nearest_lit(location_id)
             path = result.get("path") if isinstance(result.get("path"), list) else []
             item_id = int(result.get("item_id") or 0)
             name = str(result.get("name") or query)
+            key = (
+                (location_id, item_id, name)
+                if kind == "find"
+                else (lit.id if lit else location_id,)
+            )
+            if key in seen_matches:
+                continue
+            seen_matches.add(key)
             matches.append(
                 {
                     "item_id": item_id,
@@ -2136,41 +2141,70 @@ def create_app(
                 }
             )
         if not matches:
-            return {"lit": False, "locations": [], "active_finds": _active_find_snapshot()}
+            return {
+                "lit": False,
+                "locations": [],
+                "active_finds": _active_find_snapshot(),
+            }
 
         with active_find_lock:
             state = _active_find_state()
             entries = state["entries"]
             entry_id = int(state["next_id"])
-            state["next_id"] = entry_id + 1
-            current_guidance = {guidance_key(match) for match in matches}
-            replacement_colors = [
-                tuple(int(component) for component in prior.get("color", []))
-                for prior in entries  # type: ignore[union-attr]
-                if replace_query
-                and str(prior.get("kind") or "") == kind
-                and str(prior.get("query") or "").casefold()
-                == replace_query.casefold()
-            ]
-            overlapping_colors = [
-                tuple(int(component) for component in prior.get("color", []))
-                for prior in entries  # type: ignore[union-attr]
-                if any(
-                    guidance_key(match) in current_guidance
-                    for match in prior.get("matches", [])
+            previous_colors = {
+                guidance_key(match): tuple(prior.get("color") or (255, 255, 255))
+                for prior in entries
+                for match in prior.get("matches", [])
+            }
+            groups = {}
+            for match in matches:
+                groups.setdefault(guidance_key(match), []).append(match)
+
+            if kind == "find":
+                # Keep known colors first, including when a subsequent search returns
+                # bins in a different order. Repair older one-color multi-bin finds.
+                colors = {}
+                ordered_keys = sorted(groups, key=lambda key: key[0] != "light")
+                for key in ordered_keys:
+                    previous = previous_colors.get(key)
+                    if previous and previous not in colors.values():
+                        colors[key] = previous
+                start = (entry_id - 1) % len(ACTIVE_FIND_COLORS)
+                palette = ACTIVE_FIND_COLORS[start:] + ACTIVE_FIND_COLORS[:start]
+                allocated = Counter(colors.values())
+                existing = Counter(previous_colors.values())
+                for key in ordered_keys:
+                    if key not in colors:
+                        color = min(
+                            palette, key=lambda rgb: (allocated[rgb], existing[rgb])
+                        )
+                        colors[key] = color
+                        allocated[color] += 1
+                colored_groups = [(colors[key], group) for key, group in groups.items()]
+            else:
+                # A proposal keeps one color for its whole plan, including revisions.
+                replacement = next(
+                    (
+                        tuple(prior["color"])
+                        for prior in entries
+                        if replace_query
+                        and prior.get("kind") == kind
+                        and str(prior.get("query") or "").casefold()
+                        == replace_query.casefold()
+                    ),
+                    None,
                 )
-            ]
-            color = (
-                replacement_colors[0]
-                if replacement_colors
-                else (
-                    overlapping_colors[0]
-                    if overlapping_colors
-                    else ACTIVE_FIND_COLORS[
-                        (entry_id - 1) % len(ACTIVE_FIND_COLORS)
-                    ]
+                overlap = next(
+                    (color for key, color in previous_colors.items() if key in groups),
+                    None,
                 )
-            )
+                color = (
+                    replacement
+                    or overlap
+                    or ACTIVE_FIND_COLORS[(entry_id - 1) % len(ACTIVE_FIND_COLORS)]
+                )
+                colors = dict.fromkeys(groups, color)
+                colored_groups = [(color, matches)]
             retained: list[dict[str, object]] = []
             for prior in entries:  # type: ignore[union-attr]
                 if (
@@ -2187,28 +2221,34 @@ def create_app(
                     match
                     for match in prior.get("matches", [])
                     if (
-                        guidance_key(match) not in current_guidance
-                        or prior_color == color
+                        guidance_key(match) not in colors
+                        or prior_color == colors[guidance_key(match)]
                     )
                 ]
                 if prior_matches:
                     retained.append({**prior, "matches": prior_matches})
-            entry = {
-                "id": entry_id,
-                "kind": kind,
-                "query": query.strip(),
-                "color": color,
-                "matches": matches,
-                "created_at": time.time(),
-            }
-            state["entries"] = [*retained, entry]
+            created_at = time.time()
+            for color, group in colored_groups:
+                retained.append(
+                    {
+                        "id": entry_id,
+                        "kind": kind,
+                        "query": query.strip(),
+                        "color": color,
+                        "matches": group,
+                        "created_at": created_at,
+                    }
+                )
+                entry_id += 1
+            state["entries"] = retained
+            state["next_id"] = entry_id
             _persist_active_find_state()
             lit_ok = _restore_active_lights()
             assignments = [
                 {
                     "location_id": match["location_id"],
                     "lit_location": match["lit_location"],
-                    "color": color,
+                    "color": colors[guidance_key(match)],
                 }
                 for match in matches
                 if match.get("lit_location")
@@ -20327,7 +20367,11 @@ self.addEventListener("fetch", (event) => {
     return app
 
 
-def light_bins(controller: LedController, bins: list) -> tuple[bool, str]:
+def light_bins(
+    controller: LedController,
+    bins: list,
+    colors: dict[str, tuple[int, int, int]] | None = None,
+) -> tuple[bool, str]:
     """Light every given bin's LEDs in one frame, clearing others. Returns (ok, error).
 
     Out-of-range (unwired) indexes are skipped so one unwired bin does not stop
@@ -20335,7 +20379,7 @@ def light_bins(controller: LedController, bins: list) -> tuple[bool, str]:
     """
     pixel_count = controller.config.pixel_count
     updates = [
-        PixelUpdate(index=index, color=(255, 255, 255))
+        PixelUpdate(index=index, color=colors[bin.id] if colors else (255, 255, 255))
         for bin in bins
         for index in bin.led_indexes
         if 0 <= index < pixel_count
@@ -20388,7 +20432,11 @@ def apply_automation(
         chosen = [bin for bin in chosen if bin is not None]
         if not chosen:
             return {"auto_saved": False, "lit": False, "light_ok": False}
-        light_ok, light_error = light_bins(controller, chosen)
+        colors = {
+            bin.id: ACTIVE_FIND_COLORS[index] if len(chosen) > 1 else (255, 255, 255)
+            for index, bin in enumerate(chosen)
+        }
+        light_ok, light_error = light_bins(controller, chosen, colors)
         return {
             "auto_saved": False,
             "lit": True,
@@ -20396,6 +20444,10 @@ def apply_automation(
             "bin_ids": [bin.id for bin in chosen],
             "match_count": match_count,
             "truncated": match_count > len(chosen),
+            "light_assignments": [
+                {"location_id": bin.id, "lit_location": bin.id, "color": colors[bin.id]}
+                for bin in chosen
+            ],
             "light_ok": light_ok,
             "light_error": light_error,
             "light_seconds": DEFAULT_LIGHT_SECONDS,

@@ -111,6 +111,9 @@
     .section-head strong { font-size:13px; }
     .clear-button { border:0; background:transparent; color:var(--accent); padding:8px; font-size:12px; font-weight:700; }
     .swatch { width:14px; aspect-ratio:1; margin-top:3px; border-radius:50%; background:var(--swatch); box-shadow:0 0 12px color-mix(in srgb,var(--swatch) 60%,transparent); }
+    @media (prefers-color-scheme: light) {
+      .result-row .swatch { outline:1px solid var(--muted); }
+    }
     .feed { display:grid; gap:12px; }
     .welcome { display:grid; gap:18px; width:min(620px,100%); padding:24px 2px; }
     .welcome-copy { display:grid; gap:6px; }
@@ -1257,14 +1260,18 @@
 
     function resultRows(results, assignments = []) {
       const colorByLocation = {};
-      assignments.forEach((entry) => { if (entry.location_id) colorByLocation[entry.location_id] = entry.color; });
+      assignments.forEach((entry) => {
+        if (entry.location_id) colorByLocation[entry.location_id] = entry.color;
+        if (entry.lit_location) colorByLocation[entry.lit_location] = entry.color;
+      });
       return (results || []).map((result, index) => {
-        const color = colorByLocation[result.location_id] || COLORS[index % COLORS.length].rgb;
+        const color = colorByLocation[result.location_id] || colorByLocation[result.lit_location || result.nearest_lit_location_id]
+          || COLORS[index % COLORS.length].rgb;
         const name = escapeHtml(result.name || "Item");
         const identity = result.item_id == null ? `<strong>${name}</strong>`
           : `<a href="/storage?view=inventory&item=${encodeURIComponent(result.item_id)}"><strong>${name}</strong></a>`;
         const quantity = result.quantity == null ? "" : `${result.quantity} ${result.unit || "each"}`;
-        return `<li class="result-row"><span class="swatch" style="--swatch:rgb(${color.join(",")})"></span><span>${identity}<span class="message-meta">${escapeHtml(pathLabel(result))}</span><span class="message-meta">${escapeHtml(quantity)}</span></span></li>`;
+        return `<li class="result-row"><span class="swatch" style="--swatch:rgb(${color.join(",")})"></span><span>${identity}<span class="message-meta">${escapeHtml(pathLabel(result))}${quantity ? ` · ${escapeHtml(quantity)}` : ""}</span></span></li>`;
       }).join("");
     }
 
