@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#222528" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#19273d" media="(prefers-color-scheme: dark)">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -364,14 +364,18 @@
       .connection span:last-child { display:none; }
     }
     @media (prefers-reduced-motion:reduce) { * { animation:none !important; scroll-behavior:auto !important; } }
-    .welcome-launchers { border:1px solid var(--line); border-radius:14px; background:var(--surface); overflow:hidden; }
-    .welcome-launcher { padding:12px 14px; }
+    .welcome-launchers { border:1px solid var(--line); border-radius:14px; background:var(--surface); box-shadow:var(--panel-shadow); overflow:hidden; }
+    .welcome-launcher { grid-template-columns:20px minmax(0,1fr) auto; padding:12px 14px; }
+    .welcome-launcher::before { content:""; width:20px; height:20px; background:var(--accent); mask:var(--launch-icon) center / contain no-repeat; }
+    .welcome-launcher[data-action=find] { --launch-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='m16 16 5 5'/%3E%3C/svg%3E"); }
+    .welcome-launcher[data-action=put-away] { --launch-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 11v9h16v-9M12 3v11m-4-4 4 4 4-4'/%3E%3C/svg%3E"); }
+    .welcome-launcher[data-action=sort-photo] { --launch-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='16' rx='3'/%3E%3Ccircle cx='15.5' cy='9' r='1'/%3E%3Cpath d='m4 17 5-5 5 5 3-3 4 4'/%3E%3C/svg%3E"); }
     .welcome-launcher:last-child { border-bottom:0; }
     .welcome-launcher-copy { flex-direction:column; align-items:flex-start; gap:3px; }
     .welcome-launcher::after { content:"›"; font-size:22px; font-weight:450; color:var(--muted); }
     .welcome h2 { font-size:30px; letter-spacing:-.04em; }
-    .composer { border-radius:18px; padding:10px 12px; box-shadow:0 2px 12px rgb(0 0 0 / 5%); }
-    .composer:focus-within { border-color:var(--accent); }
+    .composer { border-radius:16px; padding:10px 12px; box-shadow:var(--panel-shadow); }
+    .composer:focus-within { border-color:var(--accent); box-shadow:0 0 0 3px var(--soft), var(--panel-shadow); }
     .composer-shell { border-top:0; }
     .composer-actions { grid-column:1/-1; }
     .composer-tools { position:relative; }
@@ -384,7 +388,7 @@
     .composer-menu .quick-actions { display:grid; grid-template-columns:1fr; gap:0; }
     .composer-menu .quick-actions button, .composer-menu .quick-actions a, .composer-menu .tool-button { display:flex; align-items:center; padding:8px 12px; background:transparent; color:var(--text); border:0; font-size:13px; font-weight:550; }
     .composer-menu .quick-actions button.active { color:var(--accent-strong); background:var(--soft); }
-    .composer .send-button { border-radius:22px; }
+    .composer .send-button { border-radius:10px; box-shadow:var(--control-shadow); }
     @media (min-width:681px) { .composer { grid-template-areas:"location location" "photos photos" "input input" "tools tools" "status status"; } }
     @media (max-width:680px) { .product-app .product-bottom-nav a { align-content:center; } }
   </style>

@@ -3000,8 +3000,8 @@ def create_app(
             "scope": "/",
             "display": "standalone",
             "display_override": ["standalone", "minimal-ui"],
-            "background_color": "#f5f6f8",
-            "theme_color": "#0f766e",
+            "background_color": "#f1f5fa",
+            "theme_color": "#165acb",
             "categories": ["productivity", "utilities"],
             "launch_handler": {"client_mode": "navigate-existing"},
             "icons": [
@@ -3192,13 +3192,16 @@ self.addEventListener("fetch", (event) => {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0f766e">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#19273d" media="(prefers-color-scheme: dark)">
+  <link rel="stylesheet" href="/theme.css?v={shell_asset_version}">
   <title>Open storage - Magpie</title>
   <style>
-    body {{ margin:0; min-height:100vh; display:grid; place-items:center; background:#f5f6f8; color:#171a1f; font-family:system-ui,-apple-system,sans-serif; }}
+    body {{ margin:0; min-height:100vh; display:grid; place-items:center; background:var(--bg); color:var(--text); font-family:system-ui,-apple-system,sans-serif; }}
     main {{ text-align:center; padding:24px; }}
     strong {{ display:block; margin-bottom:8px; font-size:24px; }}
-    span {{ color:#626a75; }}
+    span {{ color:var(--muted); }}
   </style>
   <script>sessionStorage.setItem("magpie.auth.scan.workspace.v1", {safe_workspace});</script>
   <script src="/auth.js?v={shell_asset_version}"></script>

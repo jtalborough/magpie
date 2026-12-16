@@ -12913,10 +12913,10 @@ def test_web_app_manifest_and_icon_are_served(tmp_path) -> None:
     assert "window.MagpieProductShell" in product_shell.text
     assert theme.headers["content-type"].startswith("text/css")
     assert theme.headers["cache-control"] == "no-cache"
-    assert "--accent: #0f766e;" in theme.text
+    assert "--accent: #165acb;" in theme.text
     assert manifest.json()["short_name"] == "Magpie"
     assert manifest.json()["display"] == "standalone"
-    assert manifest.json()["theme_color"] == "#0f766e"
+    assert manifest.json()["theme_color"] == "#165acb"
     assert manifest.json()["id"] == "/"
     assert manifest.json()["start_url"] == "/mobile?source=pwa"
     assert manifest.json()["icons"][0]["src"] == "/app-icon-192.png"

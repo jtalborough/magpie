@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#222528" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#19273d" media="(prefers-color-scheme: dark)">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Magpie">
@@ -861,6 +861,18 @@
     #toggleInventoryFilters { display:none; }
     .inventory-heading h2, .places-overview h2 { font-size:30px; letter-spacing:-.04em; }
     .inventory-table, .inventory-metrics, .places-metrics { border-radius:12px; }
+    .inventory-table { box-shadow:var(--panel-shadow); }
+    .inventory-table-head { background:var(--surface-subtle); letter-spacing:.055em; }
+    .inventory-row:has(.inventory-select input:checked) { background:var(--soft); }
+    .inventory-quantity, .inventory-metric strong { font-variant-numeric:tabular-nums; }
+    .inventory-name { font-size:15px; letter-spacing:-.015em; }
+    .inventory-search input { border-radius:10px; box-shadow:var(--control-shadow); }
+    #inventoryPrimaryAction, #detailAddItem, #addStorageSpace { box-shadow:var(--control-shadow); }
+    .item-list .item-row { border:0; border-bottom:1px solid var(--line); border-radius:0; padding:10px 0; }
+    .item-list .item-row:last-child { border-bottom:0; }
+    .item-list .item-name { font-size:15px; letter-spacing:-.015em; }
+    .item-list .item-actions button.secondary { background:var(--surface-subtle); }
+    .item-list .item-actions button.secondary:hover { background:var(--soft); }
     .inventory-identity:has(.inventory-photo.empty) { grid-template-columns:24px minmax(0,1fr); }
     .inventory-photo.empty, .inventory-description:empty { display:none; }
     .inventory-metric span, .places-metrics { font-size:12px; font-weight:500; text-transform:none; }
@@ -886,7 +898,7 @@
     .place-confidence-copy::after { content:"⌄"; margin-left:auto; color:var(--muted); }
     .place-confidence[open] .place-confidence-copy::after { transform:rotate(180deg); }
     .place-confidence-copy strong { color:var(--text); }
-    .place-confidence-copy span { margin:0; }
+    .place-confidence-copy span { margin:0; color:var(--muted); }
     .place-confidence-list { padding:2px 12px 10px; justify-content:flex-start; }
     .place-utility-actions { display:flex; align-items:center; gap:8px; margin-bottom:12px; }
     .place-utility-actions > button, .place-utility-actions .management-menu > summary { width:auto; padding-inline:13px; border:0; background:transparent; color:var(--muted); }

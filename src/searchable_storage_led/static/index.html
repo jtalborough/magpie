@@ -12,7 +12,7 @@
   </script>
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#222528" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#19273d" media="(prefers-color-scheme: dark)">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Magpie">
@@ -678,7 +678,7 @@
   <style id="desktopWorkspaceStyles">
     @media (min-width:901px) {
       body.desktop-workspace { background:var(--bg); overflow:hidden; padding:0; letter-spacing:0; }
-      .desktop-workspace .product-header { background:var(--surface); padding:12px 24px; border-bottom:1px solid var(--line); }
+      .desktop-workspace .product-header { padding:12px 24px; border-bottom:1px solid var(--line); }
       .desktop-workspace .product-title h1 { font-size:20px; }
       .desktop-workspace .product-context,
       .desktop-workspace .product-header .check,
@@ -777,7 +777,14 @@
     .cabinet-workspace #containerTabs .tab { background:transparent; color:var(--muted); border:1px solid transparent; border-radius:9px; }
     .cabinet-workspace #containerTabs .active { background:var(--soft); color:var(--accent-strong); }
     .cabinet-workspace #managePlacesTab { margin-left:auto; color:var(--accent-strong); }
-    .cabinet-workspace #grid .bin.selected { background:var(--soft); }
+    .cabinet-workspace #grid .bin:not(.lit, .lit-color) { box-shadow:var(--control-shadow); }
+    .cabinet-workspace #grid > .bin:is(.small, .medium, .large) { font-variant-numeric:tabular-nums; letter-spacing:.025em; }
+    .cabinet-workspace #grid .bin.selected:not(.lit, .lit-color) { border-color:var(--accent); background:var(--soft); color:var(--accent-strong); }
+    .cabinet-workspace #grid .bin.selected { border:2px solid var(--accent); outline:none; }
+    .cabinet-workspace #grid .bin.selected:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+    .cabinet-workspace #containerTabs .active { box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 16%,transparent); }
+    .cabinet-workspace [data-add-item] { box-shadow:var(--control-shadow); }
+    .cabinet-workspace #binDetail > .result strong { color:var(--text); font-size:15px; letter-spacing:-.02em; }
     .cabinet-workspace #grid > .bin:hover { border-color:var(--accent); }
     .cabinet-workspace #clearBinInventoryBtn:disabled, .cabinet-workspace #flashBinBtn:disabled { display:none; }
     .desktop-location-more > summary { display:flex; align-items:center; gap:6px; width:fit-content; min-height:38px; cursor:pointer; font-size:13px; color:var(--muted); }
@@ -792,11 +799,14 @@
       .desktop-workspace #cabinetTools .product-surface-title h2 { font-size:26px; letter-spacing:-.035em; }
       .desktop-workspace #containerTabs { align-items:center; border-bottom:1px solid var(--line); margin-bottom:12px; padding-bottom:9px; }
       .desktop-workspace #grid { gap:5px; }
+      .desktop-workspace #binDetail > .result { border-radius:12px; padding:14px; box-shadow:var(--panel-shadow); }
+      .desktop-workspace #selectionTitle { font-size:19px; letter-spacing:-.025em; }
       .desktop-workspace .bin, .desktop-workspace .node-grid { border-radius:7px; }
       .desktop-workspace .stack { padding-inline:clamp(18px,2vw,32px); }
       .desktop-workspace .assistant-empty-copy strong { font-size:26px; letter-spacing:-.04em; }
       .desktop-workspace .assistant-empty { align-content:end; padding-bottom:8px; }
-      .desktop-workspace .desktop-composer { border-radius:16px; padding:12px; background:var(--surface-subtle); }
+      .desktop-workspace .desktop-composer { border-radius:16px; padding:12px; background:var(--surface); box-shadow:var(--panel-shadow); }
+      .desktop-workspace .desktop-composer:focus-within { box-shadow:0 0 0 3px var(--soft), var(--panel-shadow); }
       .desktop-workspace .desktop-composer textarea { background:transparent; }
       .desktop-workspace .desktop-icon { border-radius:50%; }
       .desktop-workspace .desktop-icon.secondary { background:transparent; color:var(--muted); }
@@ -806,7 +816,8 @@
       .cabinet-workspace #containerTabs { flex-wrap:nowrap; overflow-x:auto; }
       .cabinet-workspace #containerTabs > * { flex-shrink:0; }
       .cabinet-workspace #grid.loose-layout { grid-template-columns:repeat(auto-fit,minmax(105px,1fr)) !important; }
-      .cabinet-workspace #cabinetTools, .cabinet-workspace #selectionPanel { border-radius:12px; }
+      .cabinet-workspace #cabinetTools, .cabinet-workspace #selectionPanel { border-radius:14px; background:var(--surface); box-shadow:var(--panel-shadow); }
+      .cabinet-workspace #binDetail > .result { border:0; border-top:1px solid var(--line); border-radius:0; padding:11px 0; }
       .cabinet-workspace .panel { border-radius:12px; }
       .cabinet-workspace .product-header-actions { min-width:0; }
       .cabinet-workspace #status { max-width:min(56vw,320px); height:auto; white-space:normal; text-align:right; overflow-wrap:anywhere; background:transparent; }

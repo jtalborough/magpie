@@ -1530,13 +1530,13 @@ def test_storage_manager_defaults_to_item_first_inventory_view() -> None:
     theme = THEME_CSS.read_text(encoding="utf-8")
 
     assert '<meta name="color-scheme" content="light dark">' in storage
-    assert "--bg: #f5f5f7;" in theme
-    assert "--surface-muted: #eceef0;" in theme
-    assert "--surface-hover: #f0f1f3;" in theme
+    assert "--bg: #f1f5fa;" in theme
+    assert "--surface-muted: #e9eff7;" in theme
+    assert "--surface-hover: #edf3fc;" in theme
     assert "--warning-soft: #fff8e7;" in theme
     assert "--blue-soft: #eef5fb;" in theme
-    assert "--accent: #0f766e;" in theme
-    assert "--small: #e1f2ee;" in theme
+    assert "--accent: #165acb;" in theme
+    assert "--small: var(--soft);" in theme
     assert 'class="product-header"' in storage
     assert 'class="brand product-brand"' in storage
     assert 'class="product-nav"' in storage
@@ -4059,7 +4059,7 @@ def test_storage_progressively_renders_large_hierarchies_and_reveals_selection()
 def test_shared_product_mark_uses_one_brand_treatment() -> None:
     theme = THEME_CSS.read_text(encoding="utf-8")
 
-    assert "--brand: #18231f;" in theme
+    assert "--brand: #142844;" in theme
     assert "--brand-ink: #ffffff;" in theme
     assert "--signal: #d4a72c;" in theme
     assert 'background: var(--brand) url("/app-icon.svg") center / cover no-repeat;' in theme
