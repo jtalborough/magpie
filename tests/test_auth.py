@@ -9,6 +9,7 @@ from fastapi.testclient import TestClient
 
 from searchable_storage_led.api import (
     APP_SHELL_PATHS,
+    INSTALL_ASSET_PATHS,
     NETWORK_FIRST_SHELL_PATHS,
     _edge_device_connection,
     create_app,
@@ -433,7 +434,7 @@ def test_central_auth_middleware_protects_api_but_serves_app_shell(
     shell_version = client.get("/build").json()["commit"][:16]
     expected_shell = [
         f"{path}?v={shell_version}"
-        if path in NETWORK_FIRST_SHELL_PATHS
+        if path in (*NETWORK_FIRST_SHELL_PATHS, *INSTALL_ASSET_PATHS)
         else path
         for path in APP_SHELL_PATHS
     ]
@@ -441,6 +442,9 @@ def test_central_auth_middleware_protects_api_but_serves_app_shell(
         f"const APP_SHELL = {json.dumps(expected_shell)};"
         in service_worker.text
     )
+
+    for asset_url in expected_shell:
+        assert client.get(asset_url).status_code == 200, asset_url
 
     legacy_browse = client.get("/browse", follow_redirects=False)
     assert legacy_browse.status_code == 307

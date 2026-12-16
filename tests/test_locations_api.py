@@ -1720,7 +1720,11 @@ def test_scan_location_page_is_human_readable(tmp_path) -> None:
     assert "Stored" in resp.text
     assert "Location created" in resp.text
     assert 'class="product-bottom-nav" data-product-nav' in resp.text
-    assert "prefers-color-scheme: dark" not in resp.text
+    assert '<meta name="color-scheme" content="light dark">' in resp.text
+    assert 'content="#1c2620" media="(prefers-color-scheme: dark)"' in resp.text
+    assert 'content="#fffffc" media="(prefers-color-scheme: light)"' in resp.text
+    assert 'rel="icon" href="/app-icon.svg?v=' in resp.text
+    assert "@media (prefers-color-scheme: dark)" not in resp.text
 
 
 def test_scan_item_page_is_human_readable(tmp_path) -> None:
@@ -1767,7 +1771,11 @@ def test_scan_item_page_is_human_readable(tmp_path) -> None:
     assert "Stored" in resp.text
     assert "roaster-parts-bin" in resp.text
     assert 'class="product-bottom-nav" data-product-nav' in resp.text
-    assert "prefers-color-scheme: dark" not in resp.text
+    assert '<meta name="color-scheme" content="light dark">' in resp.text
+    assert 'content="#1c2620" media="(prefers-color-scheme: dark)"' in resp.text
+    assert 'content="#fffffc" media="(prefers-color-scheme: light)"' in resp.text
+    assert 'rel="icon" href="/app-icon.svg?v=' in resp.text
+    assert "@media (prefers-color-scheme: dark)" not in resp.text
 
 
 def test_archived_item_label_and_scan_remain_manageable(tmp_path) -> None:
