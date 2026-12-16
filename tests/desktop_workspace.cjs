@@ -58,6 +58,16 @@ const source = names.map(name => {
       for (const [width,height] of [[2672,1522],[1440,900],[1280,800],[1024,768],[1024,600]]) {
         await page.setViewportSize({width,height});
         await page.locator('.desktop-composer').waitFor({state:'visible'});
+        if (width === 1024) {
+          const fitsWithNotice = await page.evaluate(() => {
+            const notice = document.querySelector('#cabinetConnection');
+            notice.textContent = 'Cabinet lights unavailable';
+            const bottom = document.querySelector('.desktop-composer').getBoundingClientRect().bottom;
+            notice.textContent = '';
+            return bottom <= innerHeight;
+          });
+          assert(fitsWithNotice, 'Composer must fit the current header when a cabinet notice appears');
+        }
         const boxes = await page.evaluate(() => {
           const box = selector => {
             const r = document.querySelector(selector).getBoundingClientRect();

@@ -676,13 +676,13 @@
   </style>
   <style id="desktopWorkspaceStyles">
     @media (min-width:901px) {
-      body.desktop-workspace { background:var(--bg); overflow:hidden; padding:0; letter-spacing:0; }
-      .desktop-workspace .product-header { padding:12px 24px; border-bottom:1px solid var(--line); }
+      body.desktop-workspace { display:flex; flex-direction:column; height:100dvh; background:var(--bg); overflow:hidden; padding:0; letter-spacing:0; }
+      .desktop-workspace .product-header { flex:none; padding:12px 24px; border-bottom:1px solid var(--line); }
       .desktop-workspace .product-title h1 { font-size:20px; }
       .desktop-workspace .product-context,
       .desktop-workspace .product-header .check,
       .desktop-workspace #advancedToggle { display:none !important; }
-      body.desktop-workspace main { height:calc(100dvh - var(--cabinet-header-height,80px)); min-height:0; width:100%; max-width:none; padding:0; gap:0; grid-template-columns:minmax(360px,420px) minmax(0,1fr); grid-template-rows:minmax(0,1fr); }
+      body.desktop-workspace main { flex:1; height:auto; min-height:0; width:100%; max-width:none; padding:0; gap:0; grid-template-columns:minmax(360px,420px) minmax(0,1fr); grid-template-rows:minmax(0,1fr); }
       .desktop-context { display:grid; grid-column:2; grid-row:1; grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(180px,1.15fr) minmax(180px,1fr); min-height:0; min-width:0; overflow:hidden; padding:0 24px; }
       .desktop-workspace #cabinetTools,
       .desktop-workspace #selectionPanel { grid-area:auto; border:0; border-radius:0; box-shadow:none; background:transparent; min-height:0; max-height:none; height:auto; }
@@ -1586,10 +1586,6 @@
         if (event.key === "Escape") { more.open = false; summary.focus(); event.preventDefault(); }
       });
       media.addEventListener("change", syncWorkspace);
-      const header = document.querySelector(".product-header");
-      new ResizeObserver(() => document.body.style.setProperty(
-        "--cabinet-header-height", `${header.getBoundingClientRect().height}px`
-      )).observe(header);
       byId("command").setAttribute("aria-label", "Message Magpie");
       syncWorkspace();
     }
