@@ -11,6 +11,7 @@ async function checkPlaces(browser, width) {
   const shelf = {...drawer, id:"shelf", label:"Shelf", type:"shelf"};
   const bottom = {...drawer, id:"bottom", label:"Bottom drawer"};
   let drawerIds = [drawer.id, bottom.id];
+  let concurrentReorder = false;
   let updates = 0;
   const contents = [];
   await page.route("http://magpie.test/**", async route => {
@@ -42,6 +43,10 @@ async function checkPlaces(browser, width) {
     if (url.pathname === "/locations/workshop/drawer-order") {
       assert.deepEqual(route.request().postDataJSON().previous_ids, drawerIds);
       drawerIds = route.request().postDataJSON().drawer_ids;
+      if (concurrentReorder) {
+        concurrentReorder = false;
+        return route.fulfill({status:409, json:{detail:"The drawers changed."}});
+      }
       return route.fulfill({json:{drawer_ids:drawerIds}});
     }
     if (url.pathname === "/locations/workshop/tree") return route.fulfill({json: {...root, drawer_ids:drawerIds, children: [...drawerIds.map(id=>id===drawer.id?drawer:bottom), shelf]}});
@@ -93,6 +98,15 @@ async function checkPlaces(browser, width) {
   await arrange.getByRole("button",{name:"Save order"}).click();
   await page.waitForFunction(()=>document.querySelector("#grid [data-bin-id]")?.dataset.binId === "bottom");
   assert.equal(await page.locator("#grid [aria-pressed=true]").first().getAttribute("data-bin-id"), "drawer");
+  await mapOptions.click();
+  await page.getByRole("button",{name:"Arrange drawers",exact:true}).click();
+  concurrentReorder = true;
+  await arrange.getByRole("button",{name:"Move Drawer up",exact:true}).click();
+  await arrange.getByRole("button",{name:"Save order"}).click();
+  await arrange.getByRole("alert").getByText("The drawers changed. The current order is shown.").waitFor();
+  assert(await arrange.getByRole("button",{name:"Move Drawer up",exact:true}).isDisabled());
+  assert(await arrange.getByRole("button",{name:"Save order"}).isDisabled());
+  await arrange.getByRole("button",{name:"Cancel"}).click();
   const heading = page.locator("#selectionPanel").getByRole("heading", {name:"Drawer", exact:true});
   const h = await heading.boundingBox(), a = await add.boundingBox();
   assert(a.y < h.y + h.height && h.y < a.y + a.height, "Add item stays alongside the selected drawer name");

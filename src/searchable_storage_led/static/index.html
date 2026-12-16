@@ -748,8 +748,10 @@
     .map-settings > summary::-webkit-details-marker { display:none; }
     .map-settings[open] > summary, .map-settings > summary:hover { background:var(--surface-muted); color:var(--text); }
     .map-settings-body { position:absolute; z-index:8; right:0; top:100%; width:220px; display:grid; gap:10px; padding:14px; border:1px solid var(--line); border-radius:12px; color:var(--text); background:var(--surface); box-shadow:var(--shadow); }
-    #drawerOrderRows { padding:0; margin:0; list-style:none; }
-    #drawerOrderRows li { display:flex; align-items:center; border-bottom:1px solid var(--line); gap:4px; }
+    #drawerOrderDialog[open] { display:flex; flex-direction:column; }
+    #drawerOrderDialog h2, #drawerOrderDialog .actions { flex:none; }
+    #drawerOrderRows { overflow-y:auto; min-height:0; overscroll-behavior:contain; padding:0; margin:0; list-style:none; }
+    #drawerOrderRows li { display:flex; align-items:center; border-bottom:1px solid var(--line); gap:4px; padding-block:4px; }
     #drawerOrderRows li span { flex:1; min-width:0; overflow-wrap:anywhere; }
     #drawerOrderRows button { min-width:44px; min-height:44px; border:0; box-shadow:none; }
     .map-settings .check { display:flex; gap:8px; align-items:center; font-size:13px; }
@@ -1702,9 +1704,12 @@
       return message || "Magpie could not complete that request. Nothing was changed.";
     }
 
-    function setStatus(text, detail = text) {
+    let statusTimer;
+    function setStatus(text, detail = text, duration = 0) {
+      clearTimeout(statusTimer);
       byId("status").textContent = text;
       byId("status").title = detail;
+      if (duration) statusTimer = setTimeout(() => setStatus(""), duration);
     }
 
     function setSpeechStatus(text) {
@@ -2461,15 +2466,16 @@
     }
 
     function openDrawerOrder() {
-      const source = drawerOrderSource;
+      let source = drawerOrderSource;
       if (!source || !leaveItemEdit()) return;
       const dialog = byId("drawerOrderDialog");
       const rows = byId("drawerOrderRows");
       const save = byId("drawerOrderSave");
       const cancel = byId("drawerOrderCancel");
       const error = byId("drawerOrderError");
-      const ids = [...source.drawer_ids];
-      const labels = new Map(source.children.map(child => [child.id, child.label || child.id]));
+      let ids = [...source.drawer_ids];
+      let labels = new Map(source.children.map(child => [child.id, child.label || child.id]));
+      let stale = false;
       let saving = false;
       const render = () => {
         rows.replaceChildren();
@@ -2486,7 +2492,7 @@
             button.dataset.step = step;
             button.textContent = step < 0 ? "↑" : "↓";
             button.setAttribute("aria-label", `Move ${name.textContent} ${step < 0 ? "up" : "down"}`);
-            button.disabled = saving || target < 0 || target >= ids.length;
+            button.disabled = saving || stale || target < 0 || target >= ids.length;
             button.onclick = () => {
               [ids[index], ids[target]] = [ids[target], ids[index]];
               render();
@@ -2497,7 +2503,7 @@
           }
           rows.append(row);
         });
-        save.disabled = saving || ids.every((id, index) => id === source.drawer_ids[index]);
+        save.disabled = saving || stale || ids.every((id, index) => id === source.drawer_ids[index]);
         cancel.disabled = saving;
       };
       error.textContent = "";
@@ -2516,12 +2522,28 @@
           });
           if (currentContainer === source.id) await renderContainer(source.id);
           dialog.close();
-          setStatus("Drawer order saved");
+          setStatus("Drawer order saved", "Drawer order saved", 3500);
         } catch (failure) {
           error.textContent = failure.message || "Could not save drawer order";
+          if (failure.status === 409) {
+            stale = true;
+            try {
+              await renderContainer(source.id);
+              if (drawerOrderSource?.id === source.id) {
+                source = drawerOrderSource;
+                ids = [...source.drawer_ids];
+                labels = new Map(source.children.map(child => [child.id, child.label || child.id]));
+                stale = false;
+                error.textContent = "The drawers changed. The current order is shown.";
+              } else {
+                error.textContent = "These drawers can no longer be arranged.";
+              }
+            } catch {
+              error.textContent = "Could not refresh the drawer order. Close and try again.";
+            }
+          }
           saving = false;
           render();
-          if (failure.status === 409 && currentContainer === source.id) await renderContainer(source.id);
         }
       };
       render();
