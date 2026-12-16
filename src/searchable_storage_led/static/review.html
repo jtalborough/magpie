@@ -53,7 +53,7 @@
     .review-empty, .review-error { padding:22px; color:var(--muted); font-size:13px; line-height:1.45; }
     .review-error { color:var(--danger); }
     @media (max-width:680px) {
-      .review-main { padding-bottom:calc(76px + env(safe-area-inset-bottom)); }
+      .review-main { padding-bottom:var(--mobile-nav-space); }
       .review-metrics { grid-template-columns:1fr; }
       .review-metric { display:grid; grid-template-columns:auto 1fr; align-items:baseline; gap:10px; border-right:0; border-bottom:1px solid var(--line); }
       .review-metric:last-child { border-bottom:0; }

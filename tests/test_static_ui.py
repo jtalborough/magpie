@@ -1611,7 +1611,7 @@ def test_storage_manager_defaults_to_item_first_inventory_view() -> None:
     assert "async function openInventoryPlacement(locationId)" in storage
     assert "const archivedView = !location.active;" in storage
     assert 'group.active && hasActivePlacement && inventoryScope !== "review" ? `<button type="button" data-inventory-find=' in storage
-    assert '${inventoryScope === "review" ? "Resolve" : "Details"}' in storage
+    assert 'data-inventory-details="${escapeHtml(group.item_id)}">Resolve</button>' in storage
     assert 'data-detail-edit="${escapeHtml(primaryActive.item_id)}"' in storage
     assert 'id="rulesMain" class="rules-main" hidden' in storage
     assert 'id="rulesSearch"' in storage
@@ -2295,8 +2295,8 @@ def test_storage_manager_prioritizes_daily_actions_on_phone_screens() -> None:
         in storage
     )
     assert (
-        ".primary-actions { position:sticky; top:107px; z-index:3; "
-        "grid-template-columns:1fr 1fr;"
+        ".detail .place-action-bar:has(.primary-actions > :not(.secondary)) "
+        "{ position:sticky; top:107px; z-index:3;"
         in storage
     )
     assert 'id="detailAddInside"' in storage
@@ -2304,7 +2304,7 @@ def test_storage_manager_prioritizes_daily_actions_on_phone_screens() -> None:
     assert 'id="detailAddMany" class="secondary" type="button">Add several places</button>' in storage
     assert 'class="management-menu-panel"' in storage
     assert 'document.querySelectorAll(".management-menu[open]")' in storage
-    assert '.primary-actions { position:sticky;' in storage
+    assert '.detail .location-overview:has(#detailAddItem),' in storage
     assert '.item-more-actions { position:absolute;' in storage
 
 
@@ -2377,7 +2377,7 @@ def test_default_assistant_is_agent_first_without_kiosk_or_diagnostic_polling() 
     assert "body.advanced-mode main {" in html
     assert 'class="panel cabinet-panel product-surface advanced-only" id="cabinetTools"' in html
     assert 'grid.classList.add("storage-start-grid")' in html
-    assert 'grid.classList.remove("storage-start-grid", "loose-layout")' in html
+    assert 'grid.classList.remove("storage-start-grid", "loose-layout", "drawer-list")' in html
     assert 'id="advancedToggle" type="button" aria-controls="cabinetTools" aria-expanded="false">Cabinet tools</button>' in html
     assert 'class="panel selection-panel" id="selectionPanel" hidden' in html
     assert 'class="secondary advanced-only-inline">Clear Inventory</button>' in html
@@ -3769,7 +3769,7 @@ def test_review_surface_unifies_actionable_decision_queues_without_polling() -> 
     assert "/assistant/command" not in html
     assert "Review unavailable" in html
     assert 'id="retryReview"' in html
-    assert ".review-main { padding-bottom:calc(76px + env(safe-area-inset-bottom)); }" in html
+    assert ".review-main { padding-bottom:var(--mobile-nav-space); }" in html
     assert 'id="reviewReceipt" class="review-receipt" role="status" aria-live="polite" hidden' in html
     assert "function showReceipt(" in html
     assert 'data-undo-interaction="${escapeHtml(interactionId)}"' in html
@@ -4947,7 +4947,7 @@ def test_inventory_review_presents_three_explicit_placement_resolutions() -> Non
     assert "group.placements.length === 1" in storage
     assert 'placement-row${item.needs_review ? " needs-review" : ""}' in storage
     assert 'Reported issue: ${escapeHtml(item.review_reason' in storage
-    assert '${inventoryScope === "review" ? "Resolve" : "Details"}' in storage
+    assert 'data-inventory-details="${escapeHtml(group.item_id)}">Resolve</button>' in storage
     assert 'id="removeItemTitle"' in storage
     assert 'id="removeItemNote"' in storage
     assert 'resolving_review:resolvingReview' in storage

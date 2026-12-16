@@ -353,28 +353,6 @@
     .assistant-empty-copy { display:grid; gap:6px; }
     .assistant-empty-copy span { color:var(--accent-strong); font-size:11px; font-weight:800; text-transform:uppercase; }
     .assistant-empty-copy strong { font-size:24px; line-height:1.2; }
-    .assistant-empty-actions { width:100%; display:grid; border-top:1px solid var(--line); }
-    .assistant-empty-action {
-      min-height:58px;
-      display:grid;
-      grid-template-columns:minmax(0,1fr) auto;
-      place-items:center stretch;
-      gap:12px;
-      align-items:center;
-      padding:10px 2px;
-      border:0;
-      border-bottom:1px solid var(--line);
-      border-radius:0;
-      background:transparent;
-      color:var(--text);
-      text-align:left;
-    }
-    .assistant-empty-action:hover,
-    .assistant-empty-action:focus-visible { background:var(--surface-hover); color:var(--accent-strong); }
-    .assistant-empty-action-copy { min-width:0; display:flex; align-items:baseline; justify-content:space-between; gap:18px; }
-    .assistant-empty-action-copy strong { color:var(--text); font-size:14px; }
-    .assistant-empty-action-copy span { color:var(--muted); font-size:12px; }
-    .assistant-empty-action::after { content:"\2192"; color:var(--accent); font-size:20px; }
     .chat-msg { margin-top: 8px; }
     .chat-msg.user { text-align: right; }
     .chat-msg.user .bubble { display: inline-block; background: var(--accent); color: var(--accent-ink);
@@ -611,11 +589,10 @@
       .assistant-panel #clearChatBtn { grid-column:2; grid-row:1; }
       .assistant-empty { min-height:220px; padding:24px 4px; }
       .assistant-empty-copy strong { font-size:20px; }
-      .assistant-empty-action { min-height:52px; }
       .assistant-actions { grid-template-columns: 1fr 1fr; }
     }
     @media (max-width: 680px) {
-      body { padding-bottom: calc(58px + env(safe-area-inset-bottom)); }
+      body { padding-bottom: var(--mobile-nav-space); }
     }
     body.cabinet-workspace main { width:100%; max-width:none; height:calc(100dvh - var(--cabinet-header-height, 80px)); min-height:520px; padding:12px 20px; gap:12px 20px; grid-template-columns:minmax(0,1.2fr) minmax(360px,1fr); grid-template-rows:minmax(180px,.9fr) minmax(240px,1.1fr); align-items:stretch; }
     .cabinet-workspace #cabinetTools { order:0; grid-column:1; grid-row:1; position:static; height:100%; max-height:none; min-height:0; min-width:0; border-radius:0; }
@@ -774,54 +751,116 @@
     .map-settings .check { display:flex; gap:8px; align-items:center; font-size:13px; }
     .map-settings .check input { width:16px; min-height:16px; }
     .map-settings #layoutMeta { max-width:none; text-align:left; }
-    .cabinet-workspace #containerTabs .tab { background:transparent; color:var(--muted); border:1px solid transparent; border-radius:9px; }
-    .cabinet-workspace #containerTabs .active { background:var(--soft); color:var(--accent-strong); }
+    .cabinet-workspace #containerTabs { align-self:flex-start; display:flex; max-width:100%; gap:2px; padding:3px; margin:0 0 16px; border:0; border-radius:11px; background:var(--surface-inset); overflow-x:auto; flex-wrap:nowrap; }
+    .cabinet-workspace #containerTabs .tab { flex:0 0 auto; background:transparent; color:var(--muted); border:0; border-radius:8px; padding:7px 13px; }
+    .cabinet-workspace #containerTabs .active { background:var(--surface); color:var(--text); box-shadow:0 1px 4px rgb(10 25 45 / 13%); }
     .cabinet-workspace #managePlacesTab { margin-left:auto; color:var(--accent-strong); }
     .cabinet-workspace #grid .bin:not(.lit, .lit-color) { box-shadow:var(--control-shadow); }
     .cabinet-workspace #grid > .bin:is(.small, .medium, .large) { font-variant-numeric:tabular-nums; letter-spacing:.025em; }
     .cabinet-workspace #grid .bin.selected:not(.lit, .lit-color) { border-color:var(--accent); background:var(--soft); color:var(--accent-strong); }
     .cabinet-workspace #grid .bin.selected { border:2px solid var(--accent); outline:none; }
     .cabinet-workspace #grid .bin.selected:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
-    .cabinet-workspace #containerTabs .active { box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 16%,transparent); }
+
     .cabinet-workspace [data-add-item] { box-shadow:var(--control-shadow); }
     .cabinet-workspace #binDetail > .result strong { color:var(--text); font-size:15px; letter-spacing:-.02em; }
     .cabinet-workspace #grid > .bin:hover { border-color:var(--accent); }
     .cabinet-workspace #clearBinInventoryBtn:disabled, .cabinet-workspace #flashBinBtn:disabled { display:none; }
+    .cabinet-workspace #grid.drawer-list { padding:0; align-content:start; min-width:0; max-width:100%; border-radius:14px; background:var(--surface); }
+    .drawer-row { display:grid; grid-template-columns:22px minmax(0,1fr) auto 14px; align-items:center; justify-items:start; gap:12px; min-height:56px; padding:8px 15px; border:0; border-radius:0; background:var(--surface); color:var(--text); text-align:left; }
+    .drawer-row + .drawer-row { border-top:1px solid var(--line); }
+    .drawer-row:first-child { border-radius:14px 14px 0 0; }
+    .drawer-row:last-child { border-radius:0 0 14px 14px; }
+    .drawer-row:only-child { border-radius:14px; }
+    .drawer-row svg { width:22px; height:22px; fill:none; stroke:var(--muted); stroke-width:1.6; stroke-linejoin:round; stroke-linecap:round; }
+    .drawer-row strong { font-size:15px; font-weight:640; overflow-wrap:anywhere; }
+    .drawer-row span { color:var(--muted); font-size:12px; font-weight:450; white-space:nowrap; }
+    .drawer-row[aria-pressed=true] { background:var(--soft); color:var(--accent-strong); }
+    .drawer-row[aria-pressed=true] svg { stroke:currentColor; }
+    .drawer-row[aria-pressed=true] i { width:12px; height:7px; border-left:2px solid currentColor; border-bottom:2px solid currentColor; transform:rotate(-45deg); }
+    .drawer-row:focus-visible { outline-offset:-3px; }
+    .cabinet-workspace #selectionPanel:has(#flashBinBtn:disabled) > .panel-head { display:none; }
+    .cabinet-workspace #selectionPanel:has(#flashBinBtn:disabled) > .body { padding-block:16px; }
+    .cabinet-workspace #selectionPanel:has(.drawer-detail-head) > .panel-head { min-height:0; padding:0; border:0; background:transparent; }
+    .cabinet-workspace #selectionPanel:has(.drawer-detail-head) #selectionTitle { display:none; }
+    .drawer-detail-head { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    .drawer-detail-head h3 { margin:0; color:var(--text); font-size:clamp(23px,2.3vw,30px); letter-spacing:-.04em; line-height:1.15; overflow-wrap:anywhere; }
+    .drawer-detail-head [data-add-item] { flex:none; display:inline-flex; align-items:center; gap:5px; border:0; padding:7px 11px; }
+    .drawer-detail-head [data-add-item]::before { content:"+" / ""; font-size:17px; line-height:1; }
+    .cabinet-workspace #binDetail > .result { border:0; border-top:1px solid var(--line); border-radius:0; padding:13px 0; background:transparent; box-shadow:none; }
+    .cabinet-workspace #binDetail .result > .actions { align-items:center; gap:9px; }
+    .cabinet-workspace #binDetail .result:has(> .actions):not(:has(details[open], img, .move-pick, .edit-form)) { grid-template-columns:minmax(0,1fr) auto; }
+    .cabinet-workspace #binDetail .result:has(> .actions):not(:has(details[open], img, .move-pick, .edit-form)) > :not(.actions) { grid-column:1; }
+    .cabinet-workspace #binDetail .result:has(> .actions):not(:has(details[open], img, .move-pick, .edit-form)) > .actions { grid-column:2; grid-row:1/span 2; align-self:center; }
+    .cabinet-workspace #binDetail .result > .actions > button { min-width:44px; padding:0 2px; border:0; background:transparent; color:var(--accent-strong); }
+    .assistant-shortcuts { display:grid; width:100%; }
+    .assistant-shortcuts button { display:flex; justify-content:space-between; min-height:45px; padding:9px 0; border:0; border-bottom:1px solid var(--line); border-radius:0; background:transparent; color:var(--accent-strong); font-weight:550; }
+    .assistant-shortcuts button::after { content:"›" / ""; color:var(--muted); }
     .desktop-location-more > summary { display:flex; align-items:center; gap:6px; width:fit-content; min-height:38px; cursor:pointer; font-size:13px; color:var(--muted); }
     .desktop-location-more > summary::after { content:"⌄"; }
     .desktop-location-more[open] > summary::after { transform:rotate(180deg); }
     .desktop-workspace .desktop-more-menu #assistantMeta { display:block; padding:8px 10px; border-top:1px solid var(--line); overflow-wrap:anywhere; font-size:11px; }
     @media (min-width:901px) {
-      .desktop-context:not(.manager-open):has(#flashBinBtn:disabled) { grid-template-rows:minmax(0,1fr) 100px; }
-      .desktop-context:not(.manager-open):has(#grid.loose-layout):has(#flashBinBtn:not(:disabled)) { grid-template-rows:fit-content(48%) minmax(0,1fr); }
+      .desktop-context:not(.manager-open):not(:has(.drawer-list)):has(#flashBinBtn:disabled) { grid-template-rows:minmax(0,1fr) 100px; }
+      .desktop-context:not(.manager-open):has(#grid.loose-layout:not(.drawer-list)):has(#flashBinBtn:not(:disabled)) { grid-template-rows:fit-content(48%) minmax(0,1fr); }
       .desktop-workspace .desktop-context { padding-inline:clamp(18px,2.2vw,36px); }
       .desktop-workspace .desktop-context.manager-open { padding:0; }
-      .desktop-workspace #cabinetTools .product-surface-title h2 { font-size:26px; letter-spacing:-.035em; }
-      .desktop-workspace #containerTabs { align-items:center; border-bottom:1px solid var(--line); margin-bottom:12px; padding-bottom:9px; }
+      @media (min-width:1200px) {
+        .desktop-context:not(.manager-open):has(#grid.drawer-list) { grid-template-columns:minmax(230px,.85fr) minmax(0,1.2fr); grid-template-rows:auto auto minmax(0,1fr); column-gap:26px; align-content:start; }
+        body.desktop-workspace .desktop-context:not(.manager-open) #cabinetTools:has(.drawer-list) { display:contents !important; }
+        .desktop-context:has(.drawer-list) #cabinetTools > .panel-head { grid-column:1/-1; grid-row:1; }
+        .desktop-context:has(.drawer-list) #containerTabs { grid-column:1/-1; grid-row:2; justify-self:start; }
+        .desktop-context:has(.drawer-list) #grid.drawer-list { grid-column:1; grid-row:3; align-self:start; max-height:100%; }
+        .desktop-workspace .desktop-context:has(.drawer-list) #selectionPanel { grid-column:2; grid-row:3; min-width:0; padding:4px 0 0 22px; border:0; border-left:1px solid var(--line); }
+      }
+      .desktop-workspace #cabinetTools .product-surface-title h2 { font-size:34px; letter-spacing:-.045em; }
+
       .desktop-workspace #grid { gap:5px; }
-      .desktop-workspace #binDetail > .result { border-radius:12px; padding:14px; box-shadow:var(--panel-shadow); }
+
       .desktop-workspace #selectionTitle { font-size:19px; letter-spacing:-.025em; }
       .desktop-workspace .bin, .desktop-workspace .node-grid { border-radius:7px; }
       .desktop-workspace .stack { padding-inline:clamp(18px,2vw,32px); }
-      .desktop-workspace .assistant-empty-copy strong { font-size:26px; letter-spacing:-.04em; }
-      .desktop-workspace .assistant-empty { align-content:end; padding-bottom:8px; }
-      .desktop-workspace .desktop-composer { border-radius:16px; padding:12px; background:var(--surface); box-shadow:var(--panel-shadow); }
+      .desktop-workspace .assistant-empty-copy strong { font-size:clamp(28px,2.5vw,38px); line-height:1.08; letter-spacing:-.045em; }
+      .desktop-workspace #results:has(> .assistant-empty:only-child) { display:flex; align-items:center; }
+      .desktop-workspace .assistant-empty { min-height:0; gap:16px; padding:12px 0 8vh; }
+      .desktop-workspace .desktop-composer { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:0 4px; border-radius:22px; padding:6px 8px; background:var(--surface); box-shadow:var(--panel-shadow); }
       .desktop-workspace .desktop-composer:focus-within { box-shadow:0 0 0 3px var(--soft), var(--panel-shadow); }
-      .desktop-workspace .desktop-composer textarea { background:transparent; }
+      .desktop-workspace .desktop-composer .command-box { grid-column:1; grid-row:2; }
+      .desktop-workspace .desktop-composer #command { min-height:40px; height:40px; padding:10px 2px 8px 6px; resize:none; background:transparent; }
+      .desktop-workspace .desktop-composer:focus-within #command:not(:placeholder-shown) { min-height:64px; }
+      .desktop-workspace .desktop-composer .assistant-actions { grid-column:2; grid-row:2; padding:0; gap:2px; }
+      .desktop-workspace .desktop-composer #assistantPhotos { grid-column:1/-1; grid-row:1; }
+      .desktop-workspace .desktop-composer #speechStatus { grid-column:1/-1; grid-row:3; }
       .desktop-workspace .desktop-icon { border-radius:50%; }
       .desktop-workspace .desktop-icon.secondary { background:transparent; color:var(--muted); }
     }
     @media (max-width:900px) {
       .cabinet-workspace #cabinetTools:has(+ #selectionPanel #flashBinBtn:disabled) { max-height:59dvh; }
       .cabinet-workspace #containerTabs { flex-wrap:nowrap; overflow-x:auto; }
-      .cabinet-workspace #containerTabs > * { flex-shrink:0; }
-      .cabinet-workspace #grid.loose-layout { grid-template-columns:repeat(auto-fit,minmax(105px,1fr)) !important; }
-      .cabinet-workspace #cabinetTools, .cabinet-workspace #selectionPanel { border-radius:14px; background:var(--surface); box-shadow:var(--panel-shadow); }
+      .cabinet-workspace #containerTabs > .tab { flex:1 0 auto; }
+      .cabinet-workspace #grid.loose-layout:not(.drawer-list) { grid-template-columns:repeat(auto-fit,minmax(105px,1fr)) !important; }
+      body.cabinet-workspace { padding-bottom:0; }
+      body.cabinet-workspace main { padding:8px 18px var(--mobile-nav-space); gap:24px; }
+      .cabinet-workspace #cabinetTools, .cabinet-workspace #selectionPanel { border:0; border-radius:0; background:transparent; box-shadow:none; }
+      .cabinet-workspace #cabinetTools:has(.drawer-list) { max-height:none; overflow:visible; }
+      .cabinet-workspace #grid.drawer-list { max-height:min(36dvh,340px); overflow:auto; scroll-padding-block:5px; }
+      .cabinet-workspace #selectionPanel:has(.drawer-detail-head) { scroll-margin-top:calc(var(--cabinet-header-height,64px) + 8px); }
+      .cabinet-workspace #cabinetTools .product-surface-header { display:flex; flex-wrap:wrap; gap:4px 12px; padding:12px 0; border:0; background:transparent; }
+      .cabinet-workspace #containerTitle { font-size:clamp(27px,7.6vw,37px); line-height:1.12; letter-spacing:-.045em; overflow-wrap:anywhere; }
+      .cabinet-workspace #selectionPanel { max-height:none; overflow:visible; }
+      .cabinet-workspace #selectionPanel > .body { padding:0; }
+      .cabinet-workspace .cabinet-assistant > summary { padding:8px 0; }
       .cabinet-workspace #binDetail > .result { border:0; border-top:1px solid var(--line); border-radius:0; padding:11px 0; }
       .cabinet-workspace .panel { border-radius:12px; }
       .cabinet-workspace .product-header-actions { min-width:0; }
       .cabinet-workspace #status { max-width:min(56vw,320px); height:auto; white-space:normal; text-align:right; overflow-wrap:anywhere; background:transparent; }
-      .cabinet-workspace #cabinetTools .panel-head { flex-wrap:nowrap; align-items:center; }
+      .cabinet-workspace #cabinetTools .panel-head { align-items:center; }
+      .cabinet-workspace #cabinetTools .product-surface-title { min-width:0; flex:1 1 max-content; }
+      .cabinet-workspace #cabinetTools .map-toolbar { flex:none; margin-left:auto; }
+      @media (max-width:360px) {
+        .cabinet-workspace #cabinetTools .product-surface-title { flex-basis:100%; }
+        .cabinet-workspace #cabinetTools .map-toolbar { margin-left:0; }
+        .cabinet-workspace #containerTitle { font-size:29px; overflow-wrap:break-word; }
+      }
     }
   </style>
 </head>
@@ -877,7 +916,8 @@
         <div class="body">
           <div class="results" id="results" role="log" aria-label="Magpie conversation" aria-live="polite" aria-relevant="additions">
             <section class="assistant-empty" data-assistant-empty aria-label="Start a Magpie request">
-              <div class="assistant-empty-copy"><span>Ready</span><strong>What do you need?</strong></div>
+              <div class="assistant-empty-copy"><strong>What do you need?</strong></div>
+              <div class="assistant-shortcuts"><button type="button" data-start-command="find">Find an item</button><button type="button" data-start-command="put-away">Put away an item</button></div>
             </section>
           </div>
           <section id="assistantActiveFindsPanel" class="product-active-finds assistant-active-finds" aria-labelledby="assistantActiveFindsTitle" aria-live="polite" hidden>
@@ -886,7 +926,7 @@
             <div id="assistantActiveFindsList" class="product-active-finds-list"></div>
           </section>
           <div class="field command-box">
-            <textarea id="command" placeholder="Find solder wick or put away M3 screws"></textarea>
+            <textarea id="command" placeholder="Ask Magpie"></textarea>
             <div class="quick-actions" aria-label="Quick commands">
               <button class="quick-chip" data-quick-action="learn-rule">Teach Magpie</button>
               <a class="quick-link" href="/storage?view=rules">Rules</a>
@@ -909,7 +949,7 @@
       <div class="panel selection-panel" id="selectionPanel" hidden>
         <div class="panel-head"><h2>Selected</h2></div>
         <div class="body">
-          <div id="binDetail" class="muted">Click a bin or drawer to see what's in it.</div>
+          <div id="binDetail" class="muted">Select a place to see its contents.</div>
           <div class="actions" style="margin-top: 10px;">
             <button id="flashBinBtn">Flash Bin</button>
             <button id="clearBinInventoryBtn" class="secondary advanced-only-inline">Clear Inventory</button>
@@ -1556,7 +1596,7 @@
       if (!visible && document.body.classList.contains("cabinet-workspace")) {
         document.body.classList.remove("cabinet-editing");
         byId("selectionTitle").textContent = "Selected bin";
-        byId("binDetail").textContent = "Select a bin to see its contents.";
+        byId("binDetail").textContent = "Select a place to see its contents.";
         byId("flashBinBtn").disabled = true;
         byId("clearBinInventoryBtn").disabled = true;
       }
@@ -2304,7 +2344,7 @@
       byId("containerTitle").textContent = "Storage";
       byId("layoutMeta").textContent = "No storage places yet";
       const grid = byId("grid");
-      grid.classList.remove("loose-layout");
+      grid.classList.remove("loose-layout", "drawer-list");
       grid.classList.add("storage-start-grid");
       grid.style.display = "grid";
       grid.style.gridTemplateColumns = "1fr";
@@ -2343,7 +2383,7 @@
       currentView = "storage";
       currentContainer = id;
       const grid = byId("grid");
-      grid.classList.remove("storage-start-grid", "loose-layout");
+      grid.classList.remove("storage-start-grid", "loose-layout", "drawer-list");
       grid.style.display = "grid";
       if (id === "main-cabinet") {
         updateLightControls(true);  // the wall cabinet is lit
@@ -2373,6 +2413,8 @@
       });
 
       const gridEl = byId("grid");
+      const list = !tree.grid?.cols && !tree.children.some(child => child.grid?.cols);
+      gridEl.classList.toggle("drawer-list", list);
       gridEl.classList.toggle("loose-layout", !tree.grid?.cols);
       gridEl.innerHTML = "";
       if (tree.grid && tree.grid.cols) {
@@ -2385,10 +2427,10 @@
         byId("layoutMeta").innerHTML = `${tree.children.length} inside · ${loose.length} loose `
           + `<button class="secondary" id="editContainerBtn" style="margin-left:6px;padding:4px 9px">Manage</button>`;
         gridEl.style.display = "grid";
-        gridEl.style.gridTemplateColumns = "repeat(auto-fill, minmax(124px, 1fr))";
+        gridEl.style.gridTemplateColumns = list ? "minmax(0,1fr)" : "repeat(auto-fill, minmax(124px, 1fr))";
         gridEl.style.gridAutoRows = "";
-        gridEl.style.gap = "6px";
-        tree.children.forEach((child) => gridEl.appendChild(cellFor(child)));
+        gridEl.style.gap = list ? "0" : "6px";
+        tree.children.forEach((child) => gridEl.appendChild(list ? placeListRow(child) : cellFor(child)));
         appendLooseItems(loose, gridEl);
         if (!tree.children.length && !loose.length)
           gridEl.innerHTML = `<div class="empty-location"><strong>${escapeHtml(tree.label || id)} is empty</strong><span>Add cabinets, shelves, totes, boxes, or other storage inside it.</span><div class="actions"><button id="emptyAddInside">Add inside</button></div></div>`;
@@ -2470,6 +2512,24 @@
 
     // One node as a DOM element: a leaf bin, or a sub-grid that expands inline
     // under a clickable header label.
+    function placeListCount(node) {
+      const inside = Number(node.child_count ?? node.children?.length) || 0;
+      const count = Number(node.item_count) || 0;
+      return inside ? `${inside} inside` : `${count} item${count === 1 ? "" : "s"}`;
+    }
+
+    function placeListRow(node) {
+      const row = document.createElement("button");
+      row.type = "button";
+      row.className = "drawer-row";
+      row.dataset.binId = node.id;
+      row.setAttribute("aria-pressed", String(selectedBin === node.id));
+      const glyph = node.type === "drawer" ? "M3 7h18v11H3zM9 10h6" : "m3 7 9-4 9 4-9 4-9-4Zm0 0v10l9 4 9-4V7M12 11v10";
+      row.innerHTML = `<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${glyph}"/></svg><strong>${escapeHtml(node.label || node.id)}</strong><span>${placeListCount(node)}</span><i aria-hidden="true"></i>`;
+      row.onclick = () => selectChildLocation(node.id);
+      return row;
+    }
+
     function cellFor(node) {
       const hasGrid = node.grid && node.grid.cols;
       const el = document.createElement(hasGrid ? "div" : "button");
@@ -2508,10 +2568,16 @@
       clearItemForm();
       lightLocation(id, {reportUnavailable:false});
       byId("itemBin").value = id;
-      document.querySelectorAll("[data-bin-id]").forEach((el) => el.classList.toggle("selected", el.dataset.binId === id));
+      document.querySelectorAll("[data-bin-id]").forEach((el) => {
+        const selected = el.dataset.binId === id;
+        el.classList.toggle("selected", selected);
+        if (el.classList.contains("drawer-row")) el.setAttribute("aria-pressed", String(selected));
+      });
       const data = await loadSelectedContents("/locations/" + encodeURIComponent(id), id, generation);
       if (!data || selectedBin !== id || activeItemEdit || generation !== selectionRequestGeneration) return;
       const loc = data.location;
+      const selectedRow = byId("grid").querySelector('.drawer-row[aria-pressed="true"]');
+      if (selectedRow?.dataset.binId === id) selectedRow.querySelector("span").textContent = placeListCount(loc);
       const isContainer = !!(loc.grid || data.children.length);
       if (selectedBin !== id) return;
       const contents = (data.contents && data.contents.length) ? data.contents : (data.items || []);
@@ -2519,16 +2585,15 @@
       const hardwareCount = Array.isArray(loc.hardware_bindings) ? loc.hardware_bindings.length : 0;
       const parentPath = MagpieLocationDisplay.pathText((data.path || []).slice(0, -1), [], " › ");
       const context = [
-        parentPath ? `In ${parentPath}` : loc.type,
+        parentPath && data.path.at(-2)?.id !== currentContainer ? `In ${parentPath}` : "",
         loc.grid ? `${loc.grid.cols}×${loc.grid.rows} grid` : "",
         loc.is_lit ? "Lit" : "",
         hardwareCount ? `${hardwareCount} hardware binding${hardwareCount === 1 ? "" : "s"}` : "",
       ].filter(Boolean).join(" · ");
       byId("binDetail").innerHTML = `
-        <strong class="location-name">${escapeHtml(loc.label || id)}</strong>
-        <div class="muted">${escapeHtml(context)}</div>
+        <div class="drawer-detail-head"><h3>${escapeHtml(loc.label || id)}</h3>${loc.accepts_items && loc.active !== false ? '<button data-add-item type="button">Add item</button>' : ""}</div>
+        ${context ? `<div class="muted">${escapeHtml(context)}</div>` : ""}
         <div class="actions">
-          ${loc.accepts_items && loc.active !== false ? '<button data-add-item type="button">Add item</button>' : ""}
           ${isContainer ? `<button data-open="${escapeHtml(id)}">Open ▸</button><button class="secondary" data-add-inside="${escapeHtml(id)}">Add inside in Storage</button>` : ""}
           <button class="secondary" data-print-label="${escapeHtml(id)}">Print Label</button>
           <a class="button-link secondary" href="/locations/${encodeURIComponent(id)}/labels.html" target="_blank" rel="noreferrer">Label Sheet</a>
@@ -2537,8 +2602,8 @@
           <button class="secondary" data-edit-location="${escapeHtml(id)}">Manage in Storage</button>
         </div>
         ${locationPhotosHtml(loc)}
-        <div class="muted" style="margin-top:8px">Contents</div>
-        ${contents.length ? contents.map((item) => `<div class="result"><strong>${escapeHtml(item.name)}</strong><span>${escapeHtml(item.quantity)} ${escapeHtml(item.unit)}${item.bin_id !== id ? ` <span class="muted">in ${escapeHtml(item.bin_id)}</span>` : ""}</span>${itemLocationMetaHtml(item)}${contentsPhotosHtml(item)}${item.item_id ? `<div class="actions"><button class="secondary" data-img-item="${escapeHtml(item.item_id)}" data-img-name="${escapeHtml(item.name)}">🔍 Find image</button><a class="button-link secondary" href="${scanUrl("i", item.item_id)}" target="_blank" rel="noreferrer">Item QR</a><a class="button-link secondary" href="/items/${encodeURIComponent(item.item_id)}/label.pdf" target="_blank" rel="noreferrer">Item PDF</a>${setHomeButton(item, item.bin_id || id)}<button class="secondary" data-move-item="${escapeHtml(item.item_id)}" data-move-from="${escapeHtml(item.bin_id)}">↪ Move</button><button class="danger" data-remove-item="${escapeHtml(item.item_id)}" data-remove-from="${escapeHtml(item.bin_id)}">Remove</button></div>` : ""}</div>`).join("") : '<div class="muted">Nothing stored here.</div>'}`;
+
+        ${contents.length ? contents.map((item) => `<div class="result"><strong>${escapeHtml(item.name)}</strong><span>${escapeHtml(item.quantity)} ${escapeHtml(item.unit)}${item.bin_id !== id ? ` <span class="muted">in ${escapeHtml(item.bin_id)}</span>` : ""}</span>${itemLocationMetaHtml(item)}${contentsPhotosHtml(item)}${item.item_id ? `<div class="actions"><button class="secondary" data-img-item="${escapeHtml(item.item_id)}" data-img-name="${escapeHtml(item.name)}">🔍 Find image</button><a class="button-link secondary" href="${scanUrl("i", item.item_id)}" target="_blank" rel="noreferrer">Item QR</a><a class="button-link secondary" href="/items/${encodeURIComponent(item.item_id)}/label.pdf" target="_blank" rel="noreferrer">Item PDF</a>${setHomeButton(item, item.bin_id || id)}<button class="secondary" data-move-item="${escapeHtml(item.item_id)}" data-move-from="${escapeHtml(item.bin_id)}">Move</button><button class="danger" data-remove-item="${escapeHtml(item.item_id)}" data-remove-from="${escapeHtml(item.bin_id)}">Remove</button></div>` : ""}</div>`).join("") : '<div class="muted">Nothing stored here.</div>'}`;
       const openBtn = byId("binDetail").querySelector("[data-open]");
       if (document.body.classList.contains("cabinet-workspace")) byId("selectionTitle").textContent = loc.label || id;
       byId("binDetail").querySelectorAll("[data-move-item]").forEach((move) => {
@@ -2550,6 +2615,13 @@
         move.before(edit);
       });
       compactCabinetItemActions();
+      if (selectedRow && window.matchMedia("(max-width:900px)").matches) {
+        const heading = byId("binDetail").querySelector(".drawer-detail-head");
+        const nav = document.querySelector(".product-bottom-nav");
+        const lowerEdge = nav?.getClientRects().length ? nav.getBoundingClientRect().top : window.innerHeight;
+        const overflow = heading.getBoundingClientRect().bottom + 12 - lowerEdge;
+        if (overflow > 0) window.scrollBy(0, overflow);
+      }
       if (openBtn) openBtn.onclick = () => selectContainer(id);
       const addItem = byId("binDetail").querySelector("[data-add-item]");
       if (addItem) addItem.onclick = async () => {
@@ -2668,7 +2740,7 @@
         <div>${data.bin.size}, LEDs ${data.bin.led_indexes.join(", ")}</div>
         <div class="muted">${inv.length ? "" : "No inventory recorded."}</div>
         <div class="actions"><button class="secondary" data-manage-location="${escapeHtml(binId)}">Manage in Storage</button></div>
-        ${inv.map(item => `<div class="result"><strong>${escapeHtml(item.name)}</strong><span>${escapeHtml(item.quantity)} ${escapeHtml(item.unit)}</span><span class="muted">${escapeHtml(item.category || "")}</span>${reviewMetaHtml(item)}${itemLocationMetaHtml(item)}${contentsPhotosHtml(item)}<div class="actions"><button class="secondary" data-edit-item="${escapeHtml(item.item_id)}">Edit</button><a class="button-link secondary" href="${scanUrl("i", item.item_id)}" target="_blank" rel="noreferrer">Item QR</a><a class="button-link secondary" href="/items/${encodeURIComponent(item.item_id)}/label.pdf" target="_blank" rel="noreferrer">Item PDF</a>${itemHistoryButton(item.item_id)}${setHomeButton(item, item.bin_id || binId)}<button class="secondary" data-move-item="${escapeHtml(item.item_id)}" data-move-from="${escapeHtml(item.bin_id)}">↪ Move</button><button class="danger" data-remove-item="${escapeHtml(item.item_id)}" data-remove-from="${escapeHtml(item.bin_id)}">Remove</button>${item.needs_review ? `<button data-reviewed-item="${escapeHtml(item.item_id)}" data-reviewed-bin="${escapeHtml(item.bin_id)}">Looks Right</button>` : ""}</div></div>`).join("")}
+        ${inv.map(item => `<div class="result"><strong>${escapeHtml(item.name)}</strong><span>${escapeHtml(item.quantity)} ${escapeHtml(item.unit)}</span><span class="muted">${escapeHtml(item.category || "")}</span>${reviewMetaHtml(item)}${itemLocationMetaHtml(item)}${contentsPhotosHtml(item)}<div class="actions"><button class="secondary" data-edit-item="${escapeHtml(item.item_id)}">Edit</button><a class="button-link secondary" href="${scanUrl("i", item.item_id)}" target="_blank" rel="noreferrer">Item QR</a><a class="button-link secondary" href="/items/${encodeURIComponent(item.item_id)}/label.pdf" target="_blank" rel="noreferrer">Item PDF</a>${itemHistoryButton(item.item_id)}${setHomeButton(item, item.bin_id || binId)}<button class="secondary" data-move-item="${escapeHtml(item.item_id)}" data-move-from="${escapeHtml(item.bin_id)}">Move</button><button class="danger" data-remove-item="${escapeHtml(item.item_id)}" data-remove-from="${escapeHtml(item.bin_id)}">Remove</button>${item.needs_review ? `<button data-reviewed-item="${escapeHtml(item.item_id)}" data-reviewed-bin="${escapeHtml(item.bin_id)}">Looks Right</button>` : ""}</div></div>`).join("")}
       `;
       bindResultActions(byId("binDetail"));
       compactCabinetItemActions();
@@ -3254,7 +3326,7 @@
           ${itemLocationMetaHtml(r)}
           <div class="actions">
             <button class="secondary" data-select="${escapeHtml(locationId)}">Select</button>
-            ${itemId ? `<a class="button-link secondary" href="${scanUrl("i", itemId)}" target="_blank" rel="noreferrer">Item QR</a><a class="button-link secondary" href="/items/${encodeURIComponent(itemId)}/label.pdf" target="_blank" rel="noreferrer">Item PDF</a>${itemHistoryButton(itemId)}${setHomeButton(r, locationId)}<button class="secondary" data-move-item="${escapeHtml(itemId)}" data-move-from="${escapeHtml(locationId)}">↪ Move</button><button class="danger" data-remove-item="${escapeHtml(itemId)}" data-remove-from="${escapeHtml(locationId)}">Remove</button>` : ""}
+            ${itemId ? `<a class="button-link secondary" href="${scanUrl("i", itemId)}" target="_blank" rel="noreferrer">Item QR</a><a class="button-link secondary" href="/items/${encodeURIComponent(itemId)}/label.pdf" target="_blank" rel="noreferrer">Item PDF</a>${itemHistoryButton(itemId)}${setHomeButton(r, locationId)}<button class="secondary" data-move-item="${escapeHtml(itemId)}" data-move-from="${escapeHtml(locationId)}">Move</button><button class="danger" data-remove-item="${escapeHtml(itemId)}" data-remove-from="${escapeHtml(locationId)}">Remove</button>` : ""}
           </div>
         </div>`;
       }).join(""));
@@ -4100,7 +4172,7 @@
         pendingCommand = `${pendingCommand}\n${correction}`.trim();
         pendingSourceInteractionId = res.interaction_id || null;
         byId("command").value = "";
-        byId("command").placeholder = "Find solder wick or put away M3 screws";
+        byId("command").placeholder = "Ask Magpie";
         renderPendingPlan(
           res.plan,
           res.message || "Updated the destination.",
@@ -4772,15 +4844,15 @@
       pendingPlanNode = null;
       pendingPlanPhotoIds = [];
       pendingSourceInteractionId = null;
-      byId("command").placeholder = "Find solder wick or put away M3 screws";
+      byId("command").placeholder = "Ask Magpie";
     }
 
     // --- assistant chat log ---------------------------------------------------
-    function assistantEmptyHtml() {
-      return `<section class="assistant-empty" data-assistant-empty aria-label="Start a Magpie request">
-        <div class="assistant-empty-copy"><span>Ready</span><strong>What do you need?</strong></div>
-      </section>`;
-    }
+    const assistantWelcome = document.querySelector("[data-assistant-empty]").cloneNode(true);
+    byId("results").addEventListener("click", event => {
+      const starter = event.target.closest("[data-start-command]");
+      if (starter) applyQuickCommand(starter.dataset.startCommand);
+    });
 
     function renderAssistantEmpty() {
       const results = byId("results");
@@ -4788,7 +4860,7 @@
         renderStorageStart();
         return;
       }
-      results.innerHTML = assistantEmptyHtml();
+      results.replaceChildren(assistantWelcome.cloneNode(true));
     }
 
     function appendChat(html, who) {

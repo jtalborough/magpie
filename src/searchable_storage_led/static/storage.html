@@ -736,7 +736,7 @@
       .inventory-profile-cell:nth-child(2) { border-right:0; }
       .inventory-profile-cell:nth-child(-n+2) { border-bottom:1px solid var(--line); }
     }
-    @media (max-width:680px) { body { padding-bottom:calc(58px + env(safe-area-inset-bottom)); } header { align-items:center; padding-left:12px; padding-right:12px; } .brand nav { display:none; } header .status-area { flex:1; } header .status { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .section-tabs { top:65px; } .places-tabs { padding:0 12px; } #storageMain { display:block; } #storageMain:not(.mobile-detail-open) .detail { display:none; } #storageMain.mobile-detail-open .places-overview, #storageMain.mobile-detail-open .roots, #storageMain.mobile-detail-open .tree-pane { display:none; } .places-overview { grid-template-columns:1fr; align-items:stretch; padding:18px 12px; } .places-overview h2 { font-size:22px; } .places-overview-actions { display:grid; grid-template-columns:1fr 1fr; } .place-creation-context { display:block; grid-column:1/-1; margin-bottom:-2px; } .places-overview-actions > *, .places-overview-actions button, .places-overview-actions summary { width:100%; } .places-overview-actions .management-menu { grid-column:1/-1; } .places-overview-actions .management-menu-panel { width:100%; } .places-metrics { grid-template-columns:repeat(4,minmax(0,1fr)); font-size:8px; line-height:1.2; } .places-metrics span { min-height:58px; padding:9px 6px; border-right:1px solid var(--line); border-bottom:0; } .places-metrics strong { font-size:18px; } .place-readiness { grid-template-columns:minmax(0,1fr) auto; gap:8px; padding:9px 10px; } .place-readiness-copy span { display:none; } .place-readiness-list { justify-content:flex-end; } .place-readiness-list button { width:auto; min-height:44px; } .place-readiness:has(.place-readiness-list button:nth-child(2)) { grid-template-columns:1fr; } .place-readiness:has(.place-readiness-list button:nth-child(2)) .place-readiness-list { justify-content:flex-start; } .place-confidence, .place-conflicts { grid-template-columns:1fr; } .place-confidence-list, .place-conflict-list { justify-content:flex-start; } .roots, .detail { border:0; border-bottom:1px solid var(--line); } .detail { min-height:calc(100vh - 127px); padding:12px 12px 22px; } .mobile-detail-head { justify-content:flex-start; } .mobile-back { display:inline-grid; grid-template-columns:auto auto; gap:6px; color:var(--accent); background:var(--surface); border-color:var(--line); } .tree-pane { padding:16px 12px; } .tree-pane > .pane-head { align-items:stretch; flex-direction:column; } .hierarchy-actions { display:grid; grid-template-columns:auto auto minmax(0,1fr); width:100%; } .hierarchy-actions #addChild { max-width:none; min-width:0; width:100%; } .root-list { display:grid; grid-template-columns:1fr; gap:6px; } .root-row { width:100%; min-width:0; align-items:start; } .root-row .root-main strong, .root-row .root-meta { overflow:visible; text-overflow:clip; white-space:normal; line-height:1.3; overflow-wrap:anywhere; } .place-catalog-scopes { grid-template-columns:repeat(2,minmax(0,1fr)); } .place-catalog-row { grid-template-columns:1fr; } .place-catalog-actions { display:grid; grid-template-columns:1fr 1fr; } .place-catalog-actions button { width:100%; } .primary-actions { position:sticky; top:107px; z-index:3; grid-template-columns:1fr 1fr; padding:8px 0; background:var(--surface); } .primary-actions .management-menu-panel { position:fixed; z-index:40; left:12px; right:12px; top:auto; bottom:calc(70px + env(safe-area-inset-bottom)); width:auto; } .location-settings:not([open]) { margin-bottom:8px; } .dimension-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .hardware-head { align-items:stretch; flex-direction:column; } .hardware-head button { width:100%; } .hardware-form .row { grid-template-columns:1fr; } .hardware-row { grid-template-columns:1fr; } .hardware-actions { justify-content:flex-start; } .contents-head { align-items:stretch; flex-direction:column; margin-top:14px; padding-top:14px; } .contents-head-actions { align-items:stretch; flex-direction:column; width:100%; } .contents-head-actions button, .contents-filter { width:100%; } .bottom-nav { position:fixed; z-index:30; left:0; right:0; bottom:0; height:calc(58px + env(safe-area-inset-bottom)); display:grid; grid-template-columns:repeat(4,1fr); padding-bottom:env(safe-area-inset-bottom); border-top:1px solid var(--line); background:var(--surface); } .bottom-nav a { display:grid; place-items:center; color:var(--muted); text-decoration:none; font-size:12px; font-weight:700; } .bottom-nav a.active { color:var(--accent); } }
+    @media (max-width:680px) { body { padding-bottom:var(--mobile-nav-space); } header { align-items:center; padding-left:12px; padding-right:12px; } .brand nav { display:none; } header .status-area { flex:1; } header .status { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .section-tabs { top:65px; } .places-tabs { padding:0 12px; } #storageMain { display:block; } #storageMain:not(.mobile-detail-open) .detail { display:none; } #storageMain.mobile-detail-open .places-overview, #storageMain.mobile-detail-open .roots, #storageMain.mobile-detail-open .tree-pane { display:none; } .places-overview { grid-template-columns:1fr; align-items:stretch; padding:18px 12px; } .places-overview h2 { font-size:22px; } .places-overview-actions { display:grid; grid-template-columns:1fr 1fr; } .place-creation-context { display:block; grid-column:1/-1; margin-bottom:-2px; } .places-overview-actions > *, .places-overview-actions button, .places-overview-actions summary { width:100%; } .places-overview-actions .management-menu { grid-column:1/-1; } .places-overview-actions .management-menu-panel { width:100%; } .places-metrics { grid-template-columns:repeat(4,minmax(0,1fr)); font-size:8px; line-height:1.2; } .places-metrics span { min-height:58px; padding:9px 6px; border-right:1px solid var(--line); border-bottom:0; } .places-metrics strong { font-size:18px; } .place-readiness { grid-template-columns:minmax(0,1fr) auto; gap:8px; padding:9px 10px; } .place-readiness-copy span { display:none; } .place-readiness-list { justify-content:flex-end; } .place-readiness-list button { width:auto; min-height:44px; } .place-readiness:has(.place-readiness-list button:nth-child(2)) { grid-template-columns:1fr; } .place-readiness:has(.place-readiness-list button:nth-child(2)) .place-readiness-list { justify-content:flex-start; } .place-confidence, .place-conflicts { grid-template-columns:1fr; } .place-confidence-list, .place-conflict-list { justify-content:flex-start; } .roots, .detail { border:0; border-bottom:1px solid var(--line); } .detail { min-height:calc(100vh - 127px); padding:12px 12px 22px; } .mobile-detail-head { justify-content:flex-start; } .mobile-back { display:inline-grid; grid-template-columns:auto auto; gap:6px; color:var(--accent); background:var(--surface); border-color:var(--line); } .tree-pane { padding:16px 12px; } .tree-pane > .pane-head { align-items:stretch; flex-direction:column; } .hierarchy-actions { display:grid; grid-template-columns:auto auto minmax(0,1fr); width:100%; } .hierarchy-actions #addChild { max-width:none; min-width:0; width:100%; } .root-list { display:grid; grid-template-columns:1fr; gap:6px; } .root-row { width:100%; min-width:0; align-items:start; } .root-row .root-main strong, .root-row .root-meta { overflow:visible; text-overflow:clip; white-space:normal; line-height:1.3; overflow-wrap:anywhere; } .place-catalog-scopes { grid-template-columns:repeat(2,minmax(0,1fr)); } .place-catalog-row { grid-template-columns:1fr; } .place-catalog-actions { display:grid; grid-template-columns:1fr 1fr; } .place-catalog-actions button { width:100%; }  .primary-actions .management-menu-panel { position:fixed; z-index:40; left:12px; right:12px; top:auto; bottom:calc(70px + env(safe-area-inset-bottom)); width:auto; } .location-settings:not([open]) { margin-bottom:8px; } .dimension-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .hardware-head { align-items:stretch; flex-direction:column; } .hardware-head button { width:100%; } .hardware-form .row { grid-template-columns:1fr; } .hardware-row { grid-template-columns:1fr; } .hardware-actions { justify-content:flex-start; } .contents-head { align-items:stretch; flex-direction:column; margin-top:14px; padding-top:14px; } .contents-head-actions { align-items:stretch; flex-direction:column; width:100%; } .contents-head-actions button, .contents-filter { width:100%; } .bottom-nav { position:fixed; z-index:30; left:0; right:0; bottom:0; height:calc(58px + env(safe-area-inset-bottom)); display:grid; grid-template-columns:repeat(4,1fr); padding-bottom:env(safe-area-inset-bottom); border-top:1px solid var(--line); background:var(--surface); } .bottom-nav a { display:grid; place-items:center; color:var(--muted); text-decoration:none; font-size:12px; font-weight:700; } .bottom-nav a.active { color:var(--accent); } }
     @media (max-width:680px) { #storageMain.has-storage .places-overview { gap:9px; padding:11px 12px 12px; } #storageMain.has-storage .places-overview > div:first-child p, #storageMain.has-storage .places-metrics { display:none; } #storageMain.has-storage .places-overview h2 { font-size:18px; } #storageMain.has-storage .places-overview-actions { grid-template-columns:minmax(0,1fr) minmax(0,1fr) 52px; gap:6px; } #storageMain.has-storage .places-overview-actions .management-menu { grid-column:auto; } #storageMain.has-storage .places-overview-actions .management-menu > summary { min-height:44px; padding:0; font-size:0; } #storageMain.has-storage .places-overview-actions .management-menu > summary::after { content:"..."; font-size:17px; letter-spacing:0; } #storageMain.has-storage .places-overview-actions .management-menu-panel { position:fixed; z-index:40; left:12px; right:12px; top:auto; bottom:calc(70px + env(safe-area-inset-bottom)); width:auto; } }
     @media (max-width:480px) { .section-tabs { margin-bottom:14px; } .inventory-heading { gap:10px; margin-bottom:14px; } .inventory-heading p { margin-top:5px; font-size:13px; } .inventory-metrics { grid-template-columns:repeat(4,minmax(0,1fr)); margin-bottom:12px; } .inventory-metric { min-height:58px; padding:9px 7px; border-right:1px solid var(--line) !important; border-bottom:0 !important; } .inventory-metric:last-child { border-right:0 !important; } .inventory-metric strong { font-size:18px; } .inventory-metric span { margin-top:2px; font-size:8px; line-height:1.2; } .inventory-toolbar { grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; } .inventory-search { grid-column:1/-1; } .rules-toolbar { grid-template-columns:1fr; } .rules-toolbar .inventory-search { grid-column:1; } .inventory-filters { margin:0 -12px 12px; padding:0 12px 4px; flex-wrap:nowrap; align-items:center; overflow-x:auto; overscroll-behavior-inline:contain; scrollbar-width:none; } .inventory-filters::-webkit-scrollbar { display:none; } .inventory-filter, .inventory-select-visible { flex:0 0 auto; } .inventory-select-visible { order:-1; margin-left:0; } .inventory-selection { top:102px; align-items:stretch; flex-direction:column; } .inventory-selection-actions { display:grid; grid-template-columns:1fr 1fr; } .inventory-row, .rule-row, .correction-evidence-row { display:block; } .inventory-identity { grid-template-columns:24px 52px minmax(0,1fr); } .inventory-category { margin:10px 0 10px 34px; } .inventory-actions, .rule-actions { justify-content:flex-start; margin:10px 0 0 34px; } .inventory-locations, .rule-destination { margin:10px 0 0 34px; } .correction-evidence-result { margin-top:10px; } .correction-evidence-actions { justify-content:flex-start; margin-top:12px; } .place-conflict-location { grid-template-columns:1fr; } .place-conflict-location-actions { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); justify-content:stretch; } .inventory-detail-dialog, .merge-item-dialog, .data-dialog, .create-location-dialog, .creation-receipt, .remove-item-dialog, .location-lifecycle-dialog, .place-conflict-dialog, .rule-dialog, .storage-setup-dialog, .structure-dialog, .location-label-batch-dialog, #moveItemDialog { width:100vw; max-width:none; min-height:100dvh; margin:0; border-radius:0; } .inventory-detail-hero { grid-template-columns:72px minmax(0,1fr); } .inventory-detail-photo { width:72px; height:72px; } .inventory-profile, .lifecycle-scope { grid-template-columns:1fr; } .inventory-profile-cell, .lifecycle-scope-cell { border-right:0; border-bottom:1px solid var(--line); } .inventory-profile-cell:last-child, .lifecycle-scope-cell:last-child { border-bottom:0; } .placement-row { grid-template-columns:1fr; } .placement-actions { justify-content:flex-start; } .data-export-actions, .create-location-core, .creation-receipt-actions, .setup-template-switch, .setup-suggestions, .setup-destination-fields, .structure-template-switch, .structure-fields, .location-label-batch-toolbar, .location-label-batch-footer { grid-template-columns:1fr; } .setup-destination-fields { margin-left:0; } .setup-destination-fields .destination-parent { grid-column:1; } .create-type-choices { grid-template-columns:repeat(2,minmax(0,1fr)); } .create-type-choice:last-child { grid-column:1/-1; } .creation-receipt-actions .primary-action { grid-column:1; } }
     @media (max-width:480px) {
@@ -861,8 +861,23 @@
     #toggleInventoryFilters { display:none; }
     .inventory-heading h2, .places-overview h2 { font-size:30px; letter-spacing:-.04em; }
     .inventory-table, .inventory-metrics, .places-metrics { border-radius:12px; }
-    .inventory-table { box-shadow:var(--panel-shadow); }
-    .inventory-table-head { background:var(--surface-subtle); letter-spacing:.055em; }
+    .inventory-shell { max-width:1180px; }
+    .inventory-shell .inventory-heading h2 { font-size:clamp(36px,5vw,52px); line-height:1.05; letter-spacing:-.055em; }
+    .inventory-summary { margin-top:22px; color:var(--muted); font-size:13px; }
+    .inventory-summary summary { display:flex; align-items:center; gap:8px; cursor:pointer; }
+    .inventory-summary summary::after { content:"⌄" / ""; }
+    .inventory-summary .inventory-metrics { margin:10px 0; }
+    .inventory-toolbar .inventory-search input { min-height:48px; padding-left:38px; border:0; border-radius:12px; background:var(--surface-inset); box-shadow:none; }
+    .inventory-shell .inventory-table { border:0; border-radius:0; background:transparent; box-shadow:none; }
+    .inventory-table-head { background:transparent; }
+    #toggleInventorySelection { margin-left:auto; padding-inline:8px; border:0; background:transparent; color:var(--accent-strong); }
+    #inventoryMain:not(.selecting-items) :is(.inventory-select,.inventory-select-visible) { display:none; }
+    #inventoryMain:not(.selecting-items) .inventory-identity { grid-template-columns:52px minmax(0,1fr); }
+    #inventoryMain:not(.selecting-items) .inventory-identity:has(.inventory-photo.empty) { grid-template-columns:minmax(0,1fr); }
+    .inventory-shell .inventory-row { border-bottom:1px solid var(--line); padding-inline:4px; }
+    .inventory-shell .inventory-actions button { color:var(--accent-strong); border:0; background:transparent; }
+    .inventory-shell .inventory-name { min-width:0; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; white-space:normal; line-height:1.25; overflow-wrap:anywhere; }
+    .inventory-table-head { background:transparent; letter-spacing:.055em; }
     .inventory-row:has(.inventory-select input:checked) { background:var(--soft); }
     .inventory-quantity, .inventory-metric strong { font-variant-numeric:tabular-nums; }
     .inventory-name { font-size:15px; letter-spacing:-.015em; }
@@ -905,13 +920,28 @@
     .place-utility-actions .management-menu-panel { left:0; right:auto; }
     .item-row:not(:has(.item-photo)) { grid-template-columns:minmax(0,1fr); }
     .contents-head { margin-top:14px; }
-    .location-overview h3 { font-size:22px; letter-spacing:-.025em; }
+    .location-overview h3 { font-size:clamp(25px,3vw,34px); line-height:1.1; letter-spacing:-.04em; }
+    .selected-place-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    #detailAddItem { flex:none; }
+    #detailAddItem::before { content:"+" / ""; }
+    .selected-place-heading #detailAddItem { display:inline-flex; align-items:center; gap:5px; }
+    .place-action-bar { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+    .place-action-bar .primary-actions, .place-action-bar .place-utility-actions { display:flex; gap:6px; margin:0; }
+    .place-action-bar .primary-actions .secondary { padding-inline:4px; background:transparent; border:0; color:var(--accent-strong); }
+    .detail .item-actions > button, .detail .item-more > summary { background:transparent; color:var(--accent-strong); border:0; }
+    .mobile-detail-head .mobile-back { padding-left:0; background:transparent; border:0; color:var(--accent-strong); }
+    @media (max-width:680px) {
+      #storageMain.mobile-detail-open .detail { padding-inline:18px; background:var(--bg); border:0; }
+      .detail .path { margin-bottom:5px; }
+    }
     @media (max-width:680px) {
       .detail .contents-head { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; padding-top:10px; }
       .detail .contents-head-actions { display:contents; }
       .detail #contentsFilter, .detail #reviewLocationContents { grid-column:1/-1; }
       .detail #verifyLocationContents { grid-column:2; grid-row:1; background:transparent; color:var(--accent-strong); border:0; }
-      .detail .primary-actions { margin-bottom:5px; }
+      .detail .place-action-bar .primary-actions { padding:0; background:transparent; }
+      .detail .location-overview:has(#detailAddItem),
+      .detail .place-action-bar:has(.primary-actions > :not(.secondary)) { position:sticky; top:107px; z-index:3; background:var(--bg); }
       .detail .place-utility-actions { margin:0 0 6px; }
     }
     @media (max-width:960px) {
@@ -922,10 +952,10 @@
       #inventoryFilterFields select { width:100%; min-width:0; display:block; }
       .inventory-filter { display:none; }
       .inventory-filters { display:flex; justify-content:flex-end; flex-wrap:wrap; margin-bottom:6px; }
-      .inventory-filters:has(> label[hidden]) { display:none; }
+
     }
     @media (max-width:760px) {
-      .inventory-shell .inventory-heading { flex-direction:row; align-items:center; gap:10px; }
+      .inventory-shell .inventory-heading { flex-direction:row; align-items:center; gap:12px; margin-bottom:18px; }
       .inventory-heading-actions > * { flex:auto; }
       .inventory-metrics { display:flex; flex-wrap:wrap; gap:4px 12px; padding:0; border:0; background:transparent; }
       .inventory-metrics .inventory-metric { padding:0; min-height:0; display:inline-flex; align-items:baseline; gap:4px; border:0 !important; }
@@ -936,7 +966,14 @@
       .inventory-row .inventory-identity { grid-column:1; gap:7px; }
       .inventory-row .inventory-category { grid-column:1; margin:0 0 0 31px; display:flex; align-items:center; gap:8px; }
       .inventory-quantity { margin:0; }
-      .inventory-row .inventory-locations { grid-column:1; min-width:0; margin:3px 0 5px 31px; }
+      .inventory-row .inventory-locations { grid-column:1; min-width:0; margin:1px 0 4px 31px; padding:0; border:0; }
+      #inventoryMain:not(.selecting-items) .inventory-row :is(.inventory-category,.inventory-locations) { margin-left:0; }
+      .inventory-row .inventory-identity > div { min-width:0; }
+      .inventory-shell .inventory-name { font-size:16px; }
+      .inventory-shell .inventory-actions { justify-self:end; }
+      .inventory-row .inventory-category span, .inventory-row .inventory-quantity { font-size:12px; color:var(--muted); font-weight:500; }
+      .inventory-shell .inventory-filters { margin:0; }
+      .inventory-shell .inventory-row .inventory-actions > button { border:0; background:transparent; }
       .inventory-row .inventory-actions { grid-column:2; grid-row:1/4; flex-direction:column; gap:0; margin:0; align-self:center; }
       .inventory-actions button { border:0; background:transparent; color:var(--accent-strong); }
       .inventory-table { border-radius:12px; }
@@ -953,15 +990,8 @@
       <div class="inventory-heading product-page-heading">
         <div><h2>Items</h2></div>
         <div class="inventory-heading-actions">
-          <button id="openDataDialog" class="secondary" type="button">Data</button>
           <a id="inventoryPrimaryAction" class="button" href="/storage?view=places" aria-disabled="true">Loading storage</a>
         </div>
-      </div>
-      <div id="inventoryMetrics" class="inventory-metrics" aria-busy="true">
-        <div class="inventory-metric"><strong>-</strong><span>Items</span></div>
-        <div class="inventory-metric"><strong>-</strong><span>Placements</span></div>
-        <div class="inventory-metric"><strong>-</strong><span>Places used</span></div>
-        <div class="inventory-metric"><strong>-</strong><span>Need review</span></div>
       </div>
       <section id="activeFindsPanel" class="product-active-finds" aria-labelledby="activeFindsTitle" aria-live="polite" hidden>
         <div class="product-active-finds-heading"><h3 id="activeFindsTitle">Active locations</h3><span id="activeFindsCount">0 active</span></div>
@@ -986,6 +1016,7 @@
         <button class="inventory-filter" type="button" data-inventory-scope="no-photo">No photo</button>
         <button class="inventory-filter" type="button" data-inventory-scope="uncategorized">Uncategorized</button>
         <button class="inventory-filter" type="button" data-inventory-scope="archived">Archived</button>
+        <button id="toggleInventorySelection" class="secondary" type="button" aria-pressed="false">Select</button>
         <label id="selectVisibleInventoryLabel" class="inventory-select-visible" hidden><input id="selectVisibleInventory" type="checkbox"><span>Select visible</span></label>
       </div>
       <div id="inventorySelection" class="inventory-selection" hidden>
@@ -998,6 +1029,15 @@
       </div>
       <button id="loadMoreInventory" class="inventory-more secondary" type="button" hidden>Load more items</button>
       <div id="inventoryResults" class="inventory-results" role="status"></div>
+      <details class="inventory-summary"><summary>Inventory summary</summary>
+        <div id="inventoryMetrics" class="inventory-metrics" aria-busy="true">
+        <div class="inventory-metric"><strong>-</strong><span>Items</span></div>
+        <div class="inventory-metric"><strong>-</strong><span>Placements</span></div>
+        <div class="inventory-metric"><strong>-</strong><span>Places used</span></div>
+        <div class="inventory-metric"><strong>-</strong><span>Need review</span></div>
+      </div>
+        <button id="openDataDialog" class="secondary" type="button">Import and export data</button>
+      </details>
     </section>
   </main>
   <main id="rulesMain" class="rules-main" hidden>
@@ -2425,7 +2465,7 @@
             </div>
             <div class="inventory-category"><span>${escapeHtml(group.category || "Uncategorized")}</span><div class="inventory-quantity">${escapeHtml(inventoryQuantity(group))}</div></div>
             <div class="inventory-locations">${visibleLocations.map((entry) => `<div class="inventory-location" title="${escapeHtml(entry.label)}">${escapeHtml(entry.label)}${entry.issue ? '<span class="inventory-location-status">Move item</span>' : (entry.active ? "" : `<span class="inventory-location-status">${entry.archived ? "Archived" : "Unavailable"}</span>`)}</div>`).join("")}${moreLocations > 0 ? `<div class="inventory-location">+${moreLocations} more place${moreLocations === 1 ? "" : "s"}</div>` : ""}</div>
-            <div class="inventory-actions">${group.active && hasActivePlacement && inventoryScope !== "review" ? `<button type="button" data-inventory-find="${escapeHtml(group.name)}">Find</button>` : ""}<button${inventoryScope === "review" ? "" : ' class="secondary"'} type="button" data-inventory-details="${escapeHtml(group.item_id)}">${inventoryScope === "review" ? "Resolve" : "Details"}</button></div>
+            <div class="inventory-actions">${group.active && hasActivePlacement && inventoryScope !== "review" ? `<button type="button" data-inventory-find="${escapeHtml(group.name)}">Find</button>` : ""}${inventoryScope === "review" ? `<button type="button" data-inventory-details="${escapeHtml(group.item_id)}">Resolve</button>` : ""}</div>
           </article>`;
         }).join("");
       }
@@ -4406,7 +4446,7 @@
       currentDetailData = {...data, contents:[]};
       const pathNodes = data.path || [];
       const path = MagpieLocationDisplay.pathText(pathNodes);
-      const breadcrumbs = pathNodes.map((node, index) => `${index ? '<span class="path-separator">/</span>' : ""}<button type="button" data-path-location="${escapeHtml(node.id)}">${escapeHtml(node.display_label || displayLocationLabel(node))}</button>`).join("");
+      const breadcrumbs = pathNodes.slice(0, -1).map((node, index) => `${index ? '<span class="path-separator">/</span>' : ""}<button type="button" data-path-location="${escapeHtml(node.id)}">${escapeHtml(node.display_label || displayLocationLabel(node))}</button>`).join("");
       const children = childrenOf(location.id);
       const inside = children.length ? `<section class="inside-section"><div class="inside-head"><h3>Inside <span class="count">${children.length}</span></h3></div>${children.length > 8 ? '<div class="inside-toolbar"><input id="insideFilter" class="inside-filter" type="search" placeholder="Filter places" aria-label="Filter places inside"><div id="insideScopes" class="inside-scopes" role="group" aria-label="Filter inside places by use"><button class="active" type="button" data-inside-scope="all" aria-pressed="true">All</button><button type="button" data-inside-scope="empty" aria-pressed="false">Empty</button><button type="button" data-inside-scope="used" aria-pressed="false">Used</button><button type="button" data-inside-scope="destinations" aria-pressed="false">Stores items</button></div></div>' : ""}<div id="insideList" class="inside-list" data-limit="${INSIDE_PAGE_SIZE}">${children.map((child) => {
         const itemCount = Number(child.item_count || 0);
@@ -4422,11 +4462,10 @@
         <div id="contentsProgress" class="contents-progress" role="status">Loading contents</div>
         <div id="locationContents" class="item-list"></div>
         <button id="loadMoreContents" class="contents-more" type="button" hidden>Load more</button>`;
-      byId("detail").innerHTML = `<nav class="path" aria-label="Place path">${breadcrumbs}</nav>
+      byId("detail").innerHTML = `${breadcrumbs ? `<nav class="path" aria-label="Place path">${breadcrumbs}</nav>` : ""}
         ${locationPhotos.length ? `<div class="location-photos" aria-label="Place photos">${locationPhotos.map((photo) => `<a href="${escapeHtml(photo)}" target="_blank" rel="noreferrer"><img class="location-photo" src="${escapeHtml(photo)}" alt="${escapeHtml(location.label)}"></a>`).join("")}</div>` : ""}
-        <div class="location-overview"><h3>${escapeHtml(displayLocationLabel(location))}</h3><div class="summary">${location.child_count ? `<span>${location.child_count} inside</span>` : ""}<span>${location.item_count || 0} item${Number(location.item_count) === 1 ? "" : "s"}</span>${!location.accepts_items ? "<span>Contains places only</span>" : ""}${location.is_lit ? "<span>Light connected</span>" : ""}${formatDimensions(location.internal_dimensions) ? `<span>${escapeHtml(formatDimensions(location.internal_dimensions))} inside</span>` : ""}</div></div>
-        <div class="primary-actions">
-          ${location.accepts_items && !resumePutAway ? '<button id="detailAddItem" type="button">Add item</button>' : ""}
+        <div class="location-overview"><div class="selected-place-heading"><h3>${escapeHtml(displayLocationLabel(location))}</h3>${location.accepts_items && !resumePutAway ? '<button id="detailAddItem" type="button">Add item</button>' : ""}</div><div class="summary">${location.child_count ? `<span>${location.child_count} inside</span>` : ""}<span>${location.item_count || 0} item${Number(location.item_count) === 1 ? "" : "s"}</span>${!location.accepts_items ? "<span>Contains places only</span>" : ""}${location.is_lit ? "<span>Light connected</span>" : ""}${formatDimensions(location.internal_dimensions) ? `<span>${escapeHtml(formatDimensions(location.internal_dimensions))} inside</span>` : ""}</div></div>
+        <div class="place-action-bar"><div class="primary-actions">
           ${location.accepts_items ? `<a class="button${resumePutAway ? "" : " secondary"}" href="${escapeHtml(resumePutAway ? resumePutAwayUrl(location.id) : mobileAgentUrl("Put away ", location.id, "put-away"))}">${resumePutAway ? "Continue put-away here" : "Ask Magpie"}</a>` : ""}
           ${location.accepts_items ? "" : '<button id="detailAddInside" type="button">Add inside</button>'}
         </div>
@@ -4445,6 +4484,7 @@
               <button id="detailArchivePlace" class="danger" type="button">Archive place</button>
             </div>
           </details>
+        </div>
         </div>
         ${inside}
         ${contents}
@@ -6683,6 +6723,12 @@
     byId("inventorySort").onchange = () => loadInventory();
     byId("inventoryScopeSelect").onchange = (event) => setInventoryScope(event.currentTarget.value);
     byId("loadMoreInventory").onclick = () => loadInventory({append:true});
+    byId("toggleInventorySelection").onclick = event => {
+      const enabled = byId("inventoryMain").classList.toggle("selecting-items");
+      event.currentTarget.setAttribute("aria-pressed", String(enabled));
+      event.currentTarget.textContent = enabled ? "Done" : "Select";
+      if (!enabled) clearInventorySelection();
+    };
     byId("selectVisibleInventory").onchange = (event) => setVisibleInventorySelected(event.currentTarget.checked);
     byId("moveInventorySelection").onclick = openBulkMove;
     byId("labelInventorySelection").onclick = () => downloadInventoryLabels().catch((error) => setStatus(error.message));

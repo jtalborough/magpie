@@ -169,7 +169,7 @@
       .account-nav a:hover, .account-nav a:focus-visible { border-left-color:transparent; border-bottom-color:var(--accent); }
     }
     @media (max-width:680px) {
-      body { padding-bottom:calc(58px + env(safe-area-inset-bottom)); }
+      body { padding-bottom:var(--mobile-nav-space); }
       header { align-items:center; padding-left:12px; padding-right:12px; }
       .brand nav { display:none; }
       header .status { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }

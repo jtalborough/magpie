@@ -38,6 +38,7 @@
   --control-shadow: inset 0 1px rgb(255 255 255 / 45%), 0 1px 2px rgb(23 51 86 / 8%);
   --panel-shadow: 0 3px 12px rgb(23 51 86 / 6%), 0 1px 2px rgb(23 51 86 / 4%);
   --dock-space: 286px;
+  --mobile-nav-space: 16px;
   --workspace-max: 1420px;
   --workspace-gap: 16px;
   --page-gutter: clamp(16px, 4vw, 56px);
@@ -1086,6 +1087,7 @@ html {
 }
 
 @media (max-width: 680px) {
+  :root { --mobile-nav-space: calc(72px + max(10px, env(safe-area-inset-bottom))); }
   .product-header {
     min-height: 65px;
     padding: calc(10px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 10px calc(12px + env(safe-area-inset-left));
@@ -1107,16 +1109,20 @@ html {
   .product-app .product-bottom-nav {
     position: fixed;
     z-index: 31;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: calc(58px + env(safe-area-inset-bottom));
+    left: max(12px, env(safe-area-inset-left));
+    right: max(12px, env(safe-area-inset-right));
+    bottom: max(10px, env(safe-area-inset-bottom));
+    max-width: 440px;
+    height: 61px;
+    margin-inline: auto;
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
-    padding: 0 max(8px, calc((100vw - 720px) / 2 + 8px)) env(safe-area-inset-bottom);
-    border-top: 1px solid var(--line);
+    padding: 4px;
+    border: 1px solid var(--line);
+    border-radius: 21px;
     background: var(--surface);
-    background: color-mix(in srgb, var(--surface) 90%, transparent);
+    background: color-mix(in srgb, var(--surface) 87%, transparent);
+    box-shadow: var(--shadow);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
   }
@@ -1126,7 +1132,8 @@ html {
     display: grid;
     place-items: center;
     align-content: center;
-    gap: 3px;
+    gap: 2px;
+    border-radius: 16px;
     color: var(--muted);
     font-size: 10px;
     font-weight: 700;
@@ -1146,7 +1153,7 @@ html {
 
   .product-app .product-bottom-nav a.active {
     color: var(--accent-strong);
-    background: transparent;
+    background: var(--soft);
   }
 
   .product-app .product-bottom-nav a.active .product-nav-icon {
