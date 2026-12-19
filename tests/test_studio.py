@@ -2,14 +2,16 @@
 
 from __future__ import annotations
 
+import json
+import sqlite3
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from types import SimpleNamespace
-import json
-import sqlite3
+from urllib.parse import parse_qs, urlsplit
+from zipfile import ZipFile
 
-from fastapi.testclient import TestClient
 import pytest
+from fastapi.testclient import TestClient
 
 from searchable_storage_led.api import create_app
 from searchable_storage_led.auth import (
@@ -32,8 +34,9 @@ from searchable_storage_led.repositories import (
     StorageRepositories,
     WorkspaceRepositoryRouter,
 )
+from searchable_storage_led.supabase_client import HttpResponse, SupabaseRestClient
+from searchable_storage_led.supabase_repositories import SupabaseLocationRepository
 from searchable_storage_led.workspace_admin import WorkspaceMemberServiceRouter
-
 
 SPACE = "00000000-0000-4000-8000-000000000001"
 OTHER = "00000000-0000-4000-8000-000000000002"
@@ -54,9 +57,7 @@ class Members:
         selected = workspace_id or SPACE
         if selected not in self.roles[token]:
             raise WorkspaceAccessError("workspace access denied")
-        return AuthIdentity(
-            token, f"{token}@example.com", selected, self.roles[token][selected]
-        )
+        return AuthIdentity(token, f"{token}@example.com", selected, self.roles[token][selected])
 
     def workspaces(self, user_id):
         return [
@@ -69,11 +70,9 @@ def headers(user="owner", space=SPACE):
     return {"Authorization": "Bearer " + user, "X-Magpie-Workspace": space}
 
 
-def studio_client(tmp_path: Path, *, offline=False):
+def studio_client(tmp_path: Path, *, offline=False, cloud=None):
     layout = tmp_path / "layout.json"
-    layout.write_text(
-        json.dumps({"name": "software", "columns": 1, "rows_bottom_to_top": []})
-    )
+    layout.write_text(json.dumps({"name": "software", "columns": 1, "rows_bottom_to_top": []}))
     local = dict(
         pixel_count=0,
         backend="none",
@@ -87,16 +86,16 @@ def studio_client(tmp_path: Path, *, offline=False):
         local_store = StorageRepositories.sqlite(tmp_path / f"{space}.db")
         return StorageRepositories(
             local_store.inventory,
-            local_store.locations,
+            local_store.locations
+            if cloud is None
+            else SupabaseLocationRepository(cloud, workspace_id=space),
             backend="supabase",
             workspace_id=space,
         )
 
     router = WorkspaceRepositoryRouter(repositories, backend="supabase")
     edge = WorkspaceEdgeRepositoryRouter(
-        lambda space: SqliteEdgeRepository(
-            tmp_path / f"{space}-edge.db", workspace_id=space
-        ),
+        lambda space: SqliteEdgeRepository(tmp_path / f"{space}-edge.db", workspace_id=space),
         router.current_workspace_id,
     )
     shared = dict(supabase_url="https://project.example.com", workspace_id="")
@@ -134,7 +133,7 @@ def bin_file():
                 "u": 4,
                 "mode": "both",
                 "magnets": "corners",
-                "name": "CALM FOX RUNS",
+                "name": "CALM FOX PLAYS",
                 "key": KEY,
                 "home": None,
                 "away": False,
@@ -221,9 +220,7 @@ def test_save_preview_confirm_retry_and_inventory(tmp_path):
                 headers=h,
             )
         )
-        plan = good(
-            client.post("/studio/plans", headers=h, json=draft(levels=2, bays=2))
-        )
+        plan = good(client.post("/studio/plans", headers=h, json=draft(levels=2, bays=2)))
         p = "/studio/plans/" + plan["id"]
         assert plan["revision"] == 1 and plan["root_id"] is None
         assert plan["links"] == draft()["links"]
@@ -234,19 +231,13 @@ def test_save_preview_confirm_retry_and_inventory(tmp_path):
         assert good(client.get("/studio/bins", headers=h)) == saved
         assert good(client.get(p, headers=h)) == plan
         assert plan["plan"] == draft(levels=2, bays=2)["plan"]
-        assert (
-            good(client.get("/studio/plans", headers=h))["plans"][0]["id"] == plan["id"]
-        )
-        preview = good(
-            client.post(p + "/preview", json={"parent_id": "bench"}, headers=h)
-        )
+        assert good(client.get("/studio/plans", headers=h))["plans"][0]["id"] == plan["id"]
+        preview = good(client.post(p + "/preview", json={"parent_id": "bench"}, headers=h))
         assert preview["workspace_id"] == SPACE
         assert preview["counts"] == dict(rows=2, bays=4, drawers=8, bins=16, linked=1)
         assert len(good(client.get("/locations", headers=h))["locations"]) == 2
         assert (
-            client.post(
-                p + "/confirm", json={"token": preview["token"]}, headers=h
-            ).status_code
+            client.post(p + "/confirm", json={"token": preview["token"]}, headers=h).status_code
             == 409
         )
         payload = {"parent_id": "bench", "token": preview["token"]}
@@ -258,14 +249,12 @@ def test_save_preview_confirm_retry_and_inventory(tmp_path):
             **created,
             "created": False,
         }
-        tree = {
-            q["id"]: q for q in good(client.get("/locations", headers=h))["locations"]
-        }
+        tree = {q["id"]: q for q in good(client.get("/locations", headers=h))["locations"]}
         assert len(tree) == 33 and tree[root]["parent_id"] == "bench"
         assert tree[root]["type"] == "cabinet" and tree[root]["label"] == "Fasteners"
         back = tree[KEY]
         assert (back["label"], back["col"], back["row"], back["w"], back["h"]) == (
-            "CALM FOX RUNS",
+            "CALM FOX PLAYS",
             0,
             1,
             2,
@@ -275,19 +264,13 @@ def test_save_preview_confirm_retry_and_inventory(tmp_path):
         bay = tree[drawer["parent_id"]]
         row = tree[bay["parent_id"]]
         assert row["parent_id"] == root and row["row"] == 0 and bay["col"] == 0
-        assert (
-            drawer["grid"] == {"cols": 3, "rows": 3}
-            and drawer["col"] == 0
-            and drawer["w"] == 3
-        )
+        assert drawer["grid"] == {"cols": 3, "rows": 3} and drawer["col"] == 0 and drawer["w"] == 3
         assert not drawer["accepts_items"] and back["accepts_items"]
         assert all(not loc["light_indexes"] for loc in tree.values())
         inventory = good(client.get("/inventory", headers=h))["items"]
         assert [(q["bin_id"], q["quantity"]) for q in inventory] == [("old", 12)]
         assert (
-            good(client.get("/locations/" + KEY, headers=headers("member")))[
-                "location"
-            ]["id"]
+            good(client.get("/locations/" + KEY, headers=headers("member")))["location"]["id"]
             == KEY
         )
         good(
@@ -301,14 +284,24 @@ def test_save_preview_confirm_retry_and_inventory(tmp_path):
         backup = tmp_path / "places.zip"
         create_backup_bundle(source, backup)
         assert verify_backup_bundle(backup)["locations"] == len(tree)
-        assert (
-            client.put(p, json={**draft(), "revision": 1}, headers=h).status_code == 409
-        )
+        with ZipFile(backup) as package:
+            raw = package.read("manifest.json")
+            assert all(
+                private not in raw for private in (b"Maker", b"preview_key", b"installed_token")
+            )
+            shared = json.loads(raw)["snapshot"]["locations"]
+            same = next(row for row in shared if row["id"] == KEY)
+            assert (same["parent_id"], same["col"], same["row"], same["w"], same["h"]) == (
+                drawer["id"],
+                0,
+                1,
+                2,
+                2,
+            )
+
+        assert client.put(p, json={**draft(), "revision": 1}, headers=h).status_code == 409
     with studio_client(tmp_path) as client:
-        assert (
-            good(client.post(p + "/confirm", json=payload, headers=h))["root_id"]
-            == root
-        )
+        assert good(client.post(p + "/confirm", json=payload, headers=h))["root_id"] == root
         assert len(good(client.get("/locations", headers=h))["locations"]) == 33
 
 
@@ -320,13 +313,8 @@ def test_private_profiles_workspace_scope_and_read_only_member(tmp_path):
             headers("member"),
             headers(space=OTHER),
         )
-        assert (
-            client.get("/studio/me", headers=headers("agent:test")).status_code == 403
-        )
-        assert (
-            client.get("/studio/me", headers=headers("member", OTHER)).status_code
-            == 403
-        )
+        assert client.get("/studio/me", headers=headers("agent:test")).status_code == 403
+        assert client.get("/studio/me", headers=headers("member", OTHER)).status_code == 403
         good(client.put("/studio/me", headers=h, json={"username": "Blue"}))
         good(client.put("/studio/bins", headers=h, json=bin_file()))
         plan = good(client.post("/studio/plans", headers=h, json=draft()))
@@ -334,10 +322,7 @@ def test_private_profiles_workspace_scope_and_read_only_member(tmp_path):
         for headers_ in [other, viewer, member]:
             assert not good(client.get("/studio/plans", headers=headers_))["plans"]
             assert client.get(path, headers=headers_).status_code == 404
-            assert (
-                client.post(path + "/preview", headers=headers_, json={}).status_code
-                == 404
-            )
+            assert client.post(path + "/preview", headers=headers_, json={}).status_code == 404
             assert (
                 client.put(
                     path, headers=headers_, json={**draft(linked=False), "revision": 1}
@@ -345,21 +330,13 @@ def test_private_profiles_workspace_scope_and_read_only_member(tmp_path):
                 == 404
             )
         assert good(client.get("/studio/me", headers=other))["username"] == "Blue"
-        assert (
-            good(client.get("/studio/bins", headers=other))["items"]
-            == bin_file()["items"]
-        )
+        assert good(client.get("/studio/bins", headers=other))["items"] == bin_file()["items"]
         assert good(client.get("/studio/me", headers=member))["username"] == ""
         assert not good(client.get("/studio/bins", headers=member))["items"]
-        assert (
-            client.post("/studio/plans", headers=member, json=draft()).status_code
-            == 422
-        )
+        assert client.post("/studio/plans", headers=member, json=draft()).status_code == 422
         assert not good(client.get("/studio/me", headers=viewer))["can_edit"]
         good(client.put("/studio/me", headers=viewer, json={"username": "Blue"}))
-        view_plan = good(
-            client.post("/studio/plans", headers=viewer, json=draft(linked=False))
-        )
+        view_plan = good(client.post("/studio/plans", headers=viewer, json=draft(linked=False)))
         view_path = "/studio/plans/" + view_plan["id"]
         preview = good(client.post(view_path + "/preview", headers=viewer, json={}))
         assert (
@@ -376,6 +353,7 @@ def test_private_profiles_workspace_scope_and_read_only_member(tmp_path):
 def test_local_mode_has_no_invented_identity_or_public_data(tmp_path, monkeypatch):
     import searchable_storage_led.api as api
 
+    monkeypatch.setattr(api, "__file__", str(tmp_path / "api.py"))
     monkeypatch.setattr(api.resources, "files", lambda package: tmp_path)
     static = tmp_path / "static"
     static.mkdir()
@@ -397,9 +375,7 @@ def test_local_mode_has_no_invented_identity_or_public_data(tmp_path, monkeypatc
         (static / "studio-print.html").write_text("<p>Optional designer</p>")
         assert good(client.get("/studio/me"))["designer"] is True
         response = client.get("/studio/print")
-        assert (
-            response.status_code == 200 and response.text == "<p>Optional designer</p>"
-        )
+        assert response.status_code == 200 and response.text == "<p>Optional designer</p>"
         csp = response.headers["content-security-policy"]
         assert "sandbox allow-scripts allow-downloads allow-modals" in csp
         assert "connect-src 'none'" in csp and "frame-ancestors 'self'" in csp
@@ -417,10 +393,7 @@ def test_layout_rejections_and_immutable_physical_identity(tmp_path):
 
         def invalid(method, url, body):
             assert (
-                client.request(
-                    method, "/studio/" + url, json=body, headers=h
-                ).status_code
-                == 422
+                client.request(method, "/studio/" + url, json=body, headers=h).status_code == 422
             ), body
 
         for value in ["   ", "x" * 81, "\n<script>"]:
@@ -438,7 +411,7 @@ def test_layout_rejections_and_immutable_physical_identity(tmp_path):
         good(client.put("/studio/bins", headers=h, json=d))
         assert client.put("/studio/bins", headers=h, json=d).status_code == 409
         d["revision"] = 1
-        d["items"][0]["name"] = "SMALL SKY RISES"
+        d["items"][0]["name"] = "BOLD FOX NAPS"
         assert client.put("/studio/bins", headers=h, json=d).status_code == 409
         for bad in [
             {"bays": 13},
@@ -494,7 +467,9 @@ def test_stale_previews_duplicate_names_and_reused_keys(tmp_path):
 
         token = preview()
         edited = {**draft(), "revision": 1, "name": "Bolts"}
-        assert good(client.put(path, headers=h, json=edited))["revision"] == 2
+        del edited["links"]
+        result = good(client.put(path, headers=h, json=edited))
+        assert result["revision"] == 2 and result["links"] == draft()["links"]
         assert client.put(path, headers=h, json=edited).status_code == 409
         assert confirm(token).status_code == 409
         token = preview()
@@ -503,9 +478,7 @@ def test_stale_previews_duplicate_names_and_reused_keys(tmp_path):
         assert confirm(token).status_code == 409
         assert confirm("0" * 64).status_code == 409
         assert (
-            client.post(
-                path + "/preview", headers=h, json={"parent_id": "unknown"}
-            ).status_code
+            client.post(path + "/preview", headers=h, json={"parent_id": "unknown"}).status_code
             == 404
         )
         token = preview()
@@ -513,18 +486,14 @@ def test_stale_previews_duplicate_names_and_reused_keys(tmp_path):
             conflicting = good(client.post("/studio/plans", headers=h, json=body))
             alternate = "/studio/plans/" + conflicting["id"]
             assert (
-                client.post(
-                    alternate + "/confirm", headers=h, json={"token": token}
-                ).status_code
+                client.post(alternate + "/confirm", headers=h, json={"token": token}).status_code
                 == 409
             )
         with ThreadPoolExecutor(max_workers=2) as pool:
             results = list(pool.map(lambda _: good(confirm(token)), range(2)))
         assert sorted(p["created"] for p in results) == [False, True]
         assert results[0]["root_id"] == results[1]["root_id"]
-        assert (
-            client.post(alternate + "/preview", headers=h, json={}).status_code == 409
-        )
+        assert client.post(alternate + "/preview", headers=h, json={}).status_code == 409
         assert len(good(client.get("/locations", headers=h))["locations"]) == 9
 
 
@@ -545,3 +514,140 @@ def test_database_fault_rolls_back_places_and_plan(tmp_path):
         with sqlite3.connect(tmp_path / f"{SPACE}.db") as db:
             db.execute("DROP TRIGGER fail_bin")
         assert good(client.post(path + "/confirm", headers=h, json=body))["created"]
+
+
+@pytest.mark.parametrize("include", ["frame", "drawers", "all"])
+def test_layout_is_independent_of_print_selection(tmp_path, include):
+    """The print checklist does not remove designed bins from a saved cabinet."""
+    with studio_client(tmp_path) as client:
+        h = headers("member")
+        design = draft(linked=False)
+        design["plan"].update(frame="back", include=include, guidance="flex", rod="empty")
+        block = design["plan"]["rows"][0][0]
+        block["widths"] = [1, 5]
+        block["bins"] = [dict(d=0, x=0, y=0, n=1, m=3), dict(d=1, x=0, y=0, n=5, m=3)]
+        plan = good(client.post("/studio/plans", headers=h, json=design))
+        base = "/studio/plans/" + plan["id"]
+        assert good(client.get(base, headers=h))["plan"] == design["plan"]
+        preview = good(client.post(base + "/preview", headers=h, json={}))
+        assert preview["counts"] == dict(rows=1, bays=1, drawers=2, bins=2, linked=0)
+        receipt = good(client.post(base + "/confirm", headers=h, json={"token": preview["token"]}))
+        assert receipt["created"] and receipt["root_id"].startswith("studio-")
+        shared = good(client.get("/locations", headers=headers("viewer")))["locations"]
+        assert len(shared) == 7
+        assert any(p["type"] == "drawer" and p["col"] == 1 and p["w"] == 5 for p in shared)
+        assert not good(client.get("/locations", headers=headers(space=OTHER)))["locations"]
+
+
+def test_exact_r1_legacy_bin_formats_can_be_reimported(tmp_path):
+    from searchable_storage_led.studio import BIN_NAMES
+
+    assert len(BIN_NAMES) == 1024
+    rows = bin_file()
+    rows["items"].append(
+        dict(
+            key="MPB:BCDEFGHIJKLMNOPQ",
+            name="BOLD FOX NAPS",
+            n=1,
+            m=2,
+            u=5,
+            mode="words",
+            magnets="all",
+            home=dict(drawer="D04", x=0, y=1, r=0),
+            plan=None,
+            away=True,
+            sample=False,
+        )
+    )
+    with studio_client(tmp_path) as client:
+        h = headers()
+        saved = good(client.put("/studio/bins", headers=h, json=rows))
+        assert good(client.get("/studio/bins", headers=h)) == saved
+        saved["items"][1]["home"]["y"] = 0
+        assert client.put("/studio/bins", headers=h, json=saved).status_code == 422
+        assert not good(client.get("/locations", headers=h))["locations"]
+
+
+@pytest.mark.parametrize(("size", "count", "expected_timeout"), [(1, 9, 10), (12, 1021, 30)])
+def test_hosted_confirm_lost_response_reopens_receipt(tmp_path, size, count, expected_timeout):
+    """Run through the production REST adapter without connecting to any services."""
+    state = {}
+    rpc_calls = []
+    reads = []
+
+    def transport(request, timeout):
+        url = urlsplit(request.full_url)
+        table = url.path.split("/")[-1]
+        method = request.get_method()
+        query = parse_qs(url.query)
+        body = json.loads(request.data) if request.data else None
+        data = []
+        if table == "studio_profiles":
+            assert query["user_id"] == ["eq.owner"] and "workspace_id" not in query
+            data = [{"username": "Test", "revision": 1, "items": bin_file()["items"]}]
+        elif table == "studio_plans" and method == "POST":
+            assert body["workspace_id"] == SPACE and body["user_id"] == "owner"
+            state.update(body, root_id=None, revision=1, updated_at="2026-01-01T00:00:00Z")
+            data = [state]
+        elif table == "studio_plans" and method == "GET":
+            assert query["workspace_id"] == ["eq." + SPACE]
+            assert query["user_id"] == ["eq.owner"] and query["id"] == ["eq." + state["id"]]
+            data = [state]
+        elif table == "locations":
+            assert query["workspace_id"] == ["eq." + SPACE]
+            reads.append(table)
+        elif table == "magpie_install_studio_plan":
+            rpc_calls.append(timeout)
+            assert body["target_user_id"] == "owner" and body["target_workspace_id"] == SPACE
+            assert body["expected_revision"] == body["expected_bins_revision"] == 1
+            places = body["location_rows"]
+            assert len(places) == count
+            linked = next(row for row in places if row["local_code"] == KEY)
+            assert (linked["cell_col"], linked["cell_row"], linked["cell_w"], linked["cell_h"]) == (
+                0,
+                1,
+                2,
+                2,
+            )
+            state.update(
+                root_id=places[0]["local_code"],
+                installed_token=body["confirmation_token"],
+                parent_id=None,
+            )
+            return HttpResponse(502, b'{"message":"lost response"}')
+        else:
+            pytest.fail(f"Unexpected hosted request {table} {method}")
+        assert timeout == 10
+        return HttpResponse(200, json.dumps(data).encode())
+
+    cloud = SupabaseRestClient(
+        url="https://project.example.com", api_key="test", transport=transport
+    )
+    h = headers()
+    with studio_client(tmp_path, cloud=cloud) as client:
+        saved = good(client.post("/studio/plans", headers=h, json=draft(levels=size, bays=size)))
+        assert not {"preview_key", "installed_token", "user_id"} & saved.keys()
+        path = "/studio/plans/" + saved["id"]
+        preview = good(client.post(path + "/preview", headers=h, json={}))
+        body = {"token": preview["token"]}
+        assert client.post(path + "/confirm", json=body, headers=h).status_code == 503
+        receipt = good(client.post(path + "/confirm", json=body, headers=h))
+        assert receipt["root_id"] == state["root_id"] and not receipt["created"]
+        assert rpc_calls == [expected_timeout]
+        assert reads == ["locations"]
+
+
+def test_deep_guidance_round_trip_requires_open_frame(tmp_path):
+    design = draft(linked=False)
+    design["plan"]["guidance"] = "deep"
+    h = headers()
+    with studio_client(tmp_path) as client:
+        result = good(client.post("/studio/plans", headers=h, json=design))
+    with studio_client(tmp_path) as client:
+        path = "/studio/plans/" + result["id"]
+        assert good(client.get(path, headers=h))["plan"] == design["plan"]
+        assert good(client.post(path + "/preview", headers=h, json={}))["counts"]["drawers"] == 2
+        design["plan"]["frame"] = "back"
+        assert client.post("/studio/plans", headers=h, json=design).status_code == 422
+        assert client.put(path, headers=h, json={**design, "revision": 1}).status_code == 422
+        assert good(client.get(path, headers=h))["revision"] == 1
