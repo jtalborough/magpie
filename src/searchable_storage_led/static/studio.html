@@ -461,7 +461,9 @@
       const taken = drawerSets(existing), incoming = drawerSets(imported);
       let next = Math.max(0, ...taken.keys(), ...incoming.keys()) + 1;
       const renumbered = new Map();
-      for (const [number, keys] of incoming) {
+      // Repeated IDs retain their current placements, even across reassigned sets.
+      for (const number of drawerSets(added).keys()) {
+        const keys = incoming.get(number);
         const current = taken.get(number);
         if (!current) continue;
         const common = [...keys].filter(key => current.has(key));

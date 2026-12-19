@@ -100,6 +100,12 @@ def test_studio_file_contracts():
             assert.equal(merged.renumbered, 1);
             assert.equal(merged.added[0].plan.drawer, "S2-33-A");
             assert.deepEqual(mergeBins(merged.items, second).items, merged.items);
+            // The second kit was renumbered to set 2. One bin now lives in set 1.
+            const relocated = structuredClone(merged.items);
+            relocated[3].home = {...second[0].plan};
+            assert.deepEqual(mergeBins(relocated, second).items, relocated);
+            const extra = {...kit[0], name:"MERRY FOX EATS", key:"MPB:" + "G".repeat(16), plan:null};
+            assert.deepEqual(mergeBins(relocated, [...second, extra]).items, [...relocated, extra]);
             assert.deepEqual(matchingSet(row, kit, []).keys, kit.map(b => b.key));
             assert(!matchingSet(row, merged.items, []));
             assert(!matchingSet(row, kit, [{key:kit[0].key}]));
