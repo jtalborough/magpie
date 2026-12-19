@@ -49,6 +49,7 @@
     .inventory-shell { width:min(var(--workspace-max),100%); margin:0 auto; }
     .section-tabs { position:sticky; z-index:12; top:62px; margin-bottom:22px; background:color-mix(in srgb,var(--bg) 96%,transparent); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); }
     .places-tabs { grid-column:1/-1; margin:0; padding:0 var(--page-gutter); }
+    .places-tabs .studio-link { display:grid; align-items:center; margin-left:auto; color:var(--accent-strong); font-size:13px; font-weight:650; text-decoration:none; }
     .places-overview { grid-column:1/-1; display:grid; grid-template-columns:minmax(0,1fr) auto; gap:16px 24px; align-items:end; padding:22px var(--page-gutter) 18px; border-bottom:1px solid var(--line); background:var(--bg); }
     .places-overview h2 { font-size:24px; }
     .places-overview p { max-width:680px; margin:6px 0 0; color:var(--muted); font-size:13px; line-height:1.45; }
@@ -1080,6 +1081,7 @@
     <section class="section-tabs product-view-tabs places-tabs" aria-label="Storage settings">
       <button class="section-tab product-view-tab active" type="button" data-show-primary-view="places">Places</button>
       <button class="section-tab product-view-tab" type="button" data-show-primary-view="rules">Rules</button>
+      <a class="product-view-tab studio-link" href="/studio" target="_top">Studio</a>
     </section>
     <section class="places-overview">
       <div><h2>Places</h2></div>
@@ -4427,6 +4429,20 @@
       return target;
     }
 
+    async function showStudioPlan(location) {
+      if (location.type !== "cabinet" || !location.id.startsWith("studio-")) return;
+      const actions = byId("detail").querySelector(".primary-actions");
+      const {plans} = await api("/studio/plans");
+      const plan = plans.find((candidate) => candidate.root_id === location.id);
+      if (!plan || !actions?.isConnected || selectedId !== location.id) return;
+      const link = document.createElement("a");
+      link.href = `/studio?plan=${encodeURIComponent(plan.id)}`;
+      link.target = "_top";
+      link.className = "button secondary";
+      link.textContent = "View Studio plan";
+      actions.append(link);
+    }
+
     async function renderDetail() {
       const location = locationById(selectedId);
       const detailLocationId = selectedId;
@@ -4516,6 +4532,7 @@
           ${blocked ? '<div class="notice">Places with contents cannot be removed. Move their items and nested places first.</div>' : ""}
         </div></details>
         </div>`;
+      showStudioPlan(location).catch(() => {}); // A private plan is optional for shared Places.
       byId("addHardwareBinding").onclick = () => openHardwareBindingForm();
       if (byId("commissionHardware")) byId("commissionHardware").onclick = openHardwareCommissioning;
       byId("hardwareKind").onchange = setHardwareKindHints;

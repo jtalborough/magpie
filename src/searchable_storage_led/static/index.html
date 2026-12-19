@@ -760,6 +760,8 @@
       @media (max-height:640px) { .desktop-context { grid-template-rows:minmax(120px,1fr) minmax(120px,1fr); } .desktop-workspace .desktop-composer #command { height:48px; min-height:48px; } .desktop-composer { margin-bottom:10px; } }
     }
     .map-toolbar { display:flex; align-items:center; gap:6px; }
+    .map-toolbar .studio-link { color:var(--accent-strong); background:var(--soft); border-color:transparent; }
+    .kiosk-mode .studio-link { display:none; }
     .map-toolbar #managePlacesTab { border:0; background:transparent; white-space:nowrap; }
     .cabinet-workspace #binDetail > .location-name { display:none; }
     .cabinet-workspace #binDetail > .actions { align-items:center; margin-block:10px; }
@@ -931,6 +933,7 @@
       <div class="panel-head product-surface-header">
         <div class="product-surface-title"><h2 id="containerTitle">Cabinet</h2></div>
         <div class="map-toolbar">
+        <a class="button studio-link" href="/studio" title="Design cabinets and manage printed bins">Studio</a>
         <button class="secondary" id="managePlacesTab" type="button">Manage places</button>
         <details class="map-settings">
           <summary aria-label="Map options" title="Map options">•••</summary>
