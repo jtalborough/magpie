@@ -32,7 +32,8 @@
     #username { display:block; max-width:65%; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; color:var(--accent-strong); }
     .preview #prototype { margin:0 0 10px; padding:9px 12px; background:var(--warning-soft); color:var(--warning); border-radius:6px; }
     #openDesigner { margin-left:auto; }
-    #message, #offline { margin:12px 0; padding:12px 14px; border-radius:8px; background:var(--soft); color:var(--accent-strong); overflow-wrap:anywhere; }
+    #sessionCheck::backdrop { background:var(--bg, Canvas); }
+    #message, #offline, #workspaceChanged { margin:12px 0; padding:12px 14px; border-radius:8px; background:var(--soft); color:var(--accent-strong); overflow-wrap:anywhere; }
     #message.error, [role="alert"]:not(:empty) { background:var(--danger-soft); color:var(--danger); }
     #message:empty, [role="alert"]:empty { display:none; }
     .toolbar { margin-bottom:14px; gap:12px; }
@@ -152,6 +153,9 @@
       <button class="secondary" id="username" title="Change your Studio username" hidden>Set username</button>
     </div>
     <p id="offline" hidden>Local only. Download your files before closing this tab. Account storage and shared Places are unavailable here.</p>
+    <p id="workspaceChanged" role="status" hidden>
+      <span id="workspaceNote"></span> <a href="/studio">Open the selected workspace</a>
+    </p>
     <div id="loading" class="product-load-state" role="status">Opening Studio…</div>
     <div id="message" role="status" aria-live="polite"></div>
     <div id="workspace" hidden>
@@ -243,6 +247,13 @@
     </div>
   </main>
   <nav class="product-bottom-nav" data-product-nav aria-label="Mobile product views"></nav>
+  <dialog id="sessionCheck" aria-labelledby="sessionStatus">
+    <p id="sessionStatus" role="status"></p>
+    <div class="actions" id="sessionActions" hidden>
+      <button id="discardSession" class="secondary">Discard and reload</button>
+      <button id="retrySession">Check again</button>
+    </div>
+  </dialog>
   <dialog id="profile" aria-labelledby="profileTitle">
     <form id="profileForm">
       <h3 id="profileTitle">Studio username</h3>
@@ -524,6 +535,7 @@
       };
 
       async function api(path, method = "GET", data) {
+        if (method !== "GET" && $("sessionCheck").open) throw Error("Check your sign-in before saving.");
         const headers = {};
         if (data) headers["Content-Type"] = "application/json";
         if (me?.workspace_id) headers["X-Magpie-Workspace"] = me.workspace_id;
@@ -708,8 +720,9 @@
       function renderStatus() {
         const installed = Boolean(draft.root_id);
         const saved = Boolean(draft.id) && !dirty;
-        const canReview = saved && !installed && me.can_edit;
-        show("manage", installed);
+        const active = $("workspaceChanged").hidden;
+        const canReview = active && saved && !installed && me.can_edit;
+        show("manage", active && installed);
         show("savePlan", me.signed_in && !installed && !saved);
         show("review", canReview);
         show("duplicate", Boolean(draft.id));
@@ -717,7 +730,8 @@
         $("settings").disabled = installed;
         $("manage").href = `/storage?view=places&location=${encodeURIComponent(draft.root_id)}`;
         text("planStatus", installed ? "In Places" : saved ? "Saved privately" : dirty ? "Unsaved changes" : "New cabinet");
-        text("planHint", installed ? "Duplicate to change the design. Manage contents in Places."
+        text("planHint", !active ? `This cabinet stays in ${workspaceName()}. Switch back in the other tab to use Places.`
+          : installed ? "Duplicate to change the design. Manage contents in Places."
           : !me.signed_in ? "Open Cabinet.json in the designer to print."
           : !saved ? "Save a private plan. Places stays unchanged."
           : !me.can_edit ? "An editor can add cabinets to Places."
@@ -1045,6 +1059,7 @@
 
       $("review").onclick = () => run(async () => {
         const {locations} = await api("/locations");
+        if (!$("workspaceChanged").hidden) return;
         const parents = locations.filter(place => place.active);
         const byId = new Map(locations.map(place => [place.id, place]));
         function path(place) {
@@ -1180,12 +1195,49 @@
       window.addEventListener("beforeunload", event => {
         if (dirty || unsavedBins) { event.preventDefault(); event.returnValue = true; }
       });
+      // auth.js shares a sign-in and a workspace preference between tabs. Keep
+      // this tab's explicit workspace header while verifying any new session.
+      let checkNumber = 0;
+      function discardSession() {
+        ++checkNumber;
+        dirty = false;
+        delete window.studioDesignerEntry;
+        document.body.replaceChildren();
+        location.replace("/studio");
+      }
+
+      const check = $("sessionCheck");
+      check.oncancel = event => event.preventDefault();
+      $("discardSession").onclick = discardSession;
+      $("retrySession").onclick = checkSession;
+      async function checkSession() {
+        const number = ++checkNumber;
+        if (!check.open) check.showModal();
+        text("sessionStatus", "Checking your sign-in…");
+        show("sessionActions", false);
+        try {
+          const {identity} = await api("/auth/session");
+          if (number !== checkNumber) return;
+          if (!identity?.user_id || identity.user_id !== window.magpieClientBootstrap.identity.user_id ||
+              identity.workspace_id !== me.workspace_id) return discardSession();
+          check.close();
+        } catch {
+          if (number !== checkNumber) return;
+          text("sessionStatus", "Could not verify your account. Check again to keep your draft.");
+          show("sessionActions", true);
+        }
+      }
+
       window.addEventListener("storage", event => {
-        if (me?.signed_in && (event.key === null || ["magpie.auth.session.v1","magpie.auth.workspace.v1"].includes(event.key))) {
-          // A different account must never save this tab’s draft.
-          dirty = false;
-          document.body.replaceChildren();
-          location.reload();
+        if (!me?.signed_in || !check.isConnected || event.storageArea !== localStorage) return;
+        if (event.key === null) return discardSession();
+        if (event.key === "magpie.auth.session.v1") return event.newValue ? checkSession() : discardSession();
+        if (event.key === "magpie.auth.workspace.v1" && !sessionStorage.getItem("magpie.auth.scan.workspace.v1")) {
+          const switched = event.newValue !== me.workspace_id;
+          text("workspaceNote", `Another tab switched workspaces. This cabinet stays in ${workspaceName()}.`);
+          show("workspaceChanged", switched);
+          if (switched && $("placesReview").open) $("placesReview").close();
+          if (draft) renderStatus();
         }
       });
       window.addEventListener("pageshow", event => {

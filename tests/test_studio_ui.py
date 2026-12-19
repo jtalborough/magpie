@@ -164,7 +164,7 @@ def studio(tmp_path, request):
                 assert path == "/studio/me"
             else:
                 assert req.headers["x-magpie-workspace"] in {SPACE, OTHER}
-                assert req.headers["authorization"] == headers(role)["Authorization"]
+                assert req.headers["authorization"] == state.headers["Authorization"]
             if req.method != "GET":
                 state.writes.append((path, req.post_data_json))
         response = client.request(
@@ -193,7 +193,7 @@ def studio(tmp_path, request):
         if not Path(engine.executable_path).exists():
             pytest.skip(f"Install Playwright {engine.name} for browser checks")
         with engine.launch() as browser:
-            page = browser.new_page(service_workers="block")
+            page = browser.new_context(service_workers="block").new_page()
             page.set_default_timeout(5000)
             page.on("pageerror", lambda error: state.errors.append(str(error)))
             page.route("**/*", serve)
@@ -204,7 +204,7 @@ def studio(tmp_path, request):
             """)
             if not offline:
                 page.add_init_script(f"""
-                    if (window === top) {{
+                    if (window === top && !localStorage.getItem("magpie.auth.session.v1")) {{
                         localStorage.setItem("magpie.auth.session.v1",
                             JSON.stringify({{access_token:{json.dumps(role)}}}));
                     }}
@@ -533,3 +533,53 @@ def test_universal_guides_require_open_back_and_round_trip(studio):
     page.reload()
     expect(page.get_by_text("R2 wide drawers", exact=False)).to_be_visible()
     assert download(studio, "Download Cabinet.json") == prototype
+
+
+def test_other_tabs_cannot_discard_or_take_ownership_of_a_draft(studio):
+    from test_studio import OTHER, SPACE, headers
+
+    page, button, expect = studio.page, studio.button, studio.expect
+    studio.client.put(
+        "/studio/me", headers=headers("member"), json={"username": "Scout"}
+    ).raise_for_status()
+    page.goto(ORIGIN + "/studio")
+    name = page.get_by_label("Cabinet name")
+    name.fill("Bench")
+    other = page.context.new_page()
+    other.route("**/*", lambda route: route.fulfill(content_type="text/html", body=""))
+    other.goto(ORIGIN + "/another-tab")
+
+    other.evaluate("id => localStorage.setItem('magpie.auth.workspace.v1', id)", OTHER)
+    expect(page.get_by_text("Another tab switched", exact=False)).to_be_visible()
+    expect(page.get_by_title("Storage workspace")).to_have_value(SPACE)
+    expect(name).to_have_value("Bench")
+    page.route(
+        ORIGIN + "/auth/session", lambda route: route.fulfill(status=503), times=1
+    )
+    with page.expect_response(ORIGIN + "/auth/session"):
+        other.evaluate("""localStorage.setItem("magpie.auth.session.v1",
+            JSON.stringify({access_token:"owner", expires_in:3600}))""")
+    expect(button("Check again")).to_be_visible()
+    page.keyboard.press("Escape")
+    button("Check again").click()
+    expect(name).to_have_value("Bench")
+    button("Save plan").click()
+    expect(page.get_by_text("Saved privately", exact=False)).to_be_visible()
+    expect(button("Review for Places")).not_to_be_visible()
+    assert studio.get("/studio/plans")["plans"][0]["name"] == "Bench"
+    assert not studio.client.get("/studio/plans", headers=headers(space=OTHER)).json()[
+        "plans"
+    ]
+
+    other.evaluate("id => localStorage.setItem('magpie.auth.workspace.v1', id)", SPACE)
+    expect(page.get_by_text("Another tab switched", exact=False)).not_to_be_visible()
+    expect(button("Review for Places")).to_be_enabled()
+    name.fill("Owner's edits")
+    studio.headers = headers("member")
+    other.evaluate("""localStorage.setItem("magpie.auth.session.v1",
+        JSON.stringify({access_token:"member"}))""")
+    expect(button("Scout")).to_be_visible()
+    expect(name).to_have_value("")
+    assert not studio.get("/studio/plans")["plans"]
+    assert len(studio.writes) == 1
+    other.close()
