@@ -133,6 +133,7 @@ from .repositories import (
     WorkspaceRepositoryRouter,
 )
 from .responses_client import OpenAIResponsesClient
+from .studio_api import private_studio_write, studio_router
 from .store import (
     InventoryAuditConflictError,
     PlacementExistsError,
@@ -234,6 +235,8 @@ NETWORK_FIRST_SHELL_PATHS = (
 PUBLIC_GET_PATHS = frozenset(
     (
         *APP_SHELL_PATHS,
+        "/studio",
+        "/studio/print",
         "/browse",
         "/favicon.ico",
         "/service-worker.js",
@@ -2807,6 +2810,7 @@ def create_app(
             request.method not in {"GET", "HEAD", "OPTIONS"}
             and request.url.path
             not in {"/account", "/workspaces", "/workspace/membership"}
+            and not private_studio_write(request.method, request.url.path)
             and identity.role not in {"owner", "admin", "member"}
         ):
             return JSONResponse(
@@ -2827,9 +2831,12 @@ def create_app(
     @app.middleware("http")
     async def kiosk_state_notifications(request: Request, call_next):
         response = await call_next(request)
+        if request.url.path.startswith("/studio/"):
+            response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
         successful_write = (
             response.status_code < 400
             and request.method not in {"GET", "HEAD", "OPTIONS"}
+            and not private_studio_write(request.method, request.url.path)
         )
         if successful_write:
             identity = getattr(request.state, "magpie_identity", None)
@@ -3216,6 +3223,46 @@ self.addEventListener("fetch", (event) => {
         return HTMLResponse(
             content=_app_shell("review.html"),
             headers={"Cache-Control": "no-cache, no-store, must-revalidate"},
+        )
+
+    def _studio_designer() -> Path:
+        return Path(__file__).parent / "static" / "studio-print.html"
+
+    app.include_router(
+        studio_router(
+            repository_bundle,
+            local=cfg.auth.mode == "none",
+            profile_path=Path(cfg.database_path),
+            designer=_studio_designer,
+        )
+    )
+
+    @app.get("/studio", response_class=HTMLResponse)
+    def studio_manager() -> HTMLResponse:
+        return HTMLResponse(
+            content=_app_shell("studio.html"),
+            headers={"Cache-Control": "no-cache, no-store, must-revalidate"},
+        )
+
+    @app.get("/studio/print", response_class=FileResponse)
+    def studio_designer() -> FileResponse:
+        # The released offline designer runs in an opaque, network-isolated iframe.
+        designer = _studio_designer()
+        if not designer.is_file():
+            raise HTTPException(404, "The optional print designer is unavailable.")
+        return FileResponse(
+            designer,
+            media_type="text/html",
+            headers={
+                "Content-Security-Policy": (
+                    "sandbox allow-scripts allow-downloads allow-modals; "
+                    "frame-ancestors 'self'; default-src 'none'; connect-src 'none'; "
+                    "script-src 'unsafe-inline' blob:; worker-src blob:; "
+                    "style-src 'unsafe-inline'; img-src data: blob:; font-src data:; "
+                    "base-uri 'none'; form-action 'none'"
+                ),
+                "Referrer-Policy": "no-referrer",
+            },
         )
 
     @app.get("/account", response_class=HTMLResponse)

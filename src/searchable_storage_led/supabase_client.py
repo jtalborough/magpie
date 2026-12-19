@@ -266,8 +266,12 @@ class SupabaseRestClient:
         self,
         function: str,
         arguments: Mapping[str, object] | None = None,
+        *,
+        timeout_seconds: float | None = None,
     ) -> object:
-        return self._request("POST", f"rpc/{function}", payload=arguments or {})
+        return self._request(
+            "POST", f"rpc/{function}", payload=arguments or {}, timeout_seconds=timeout_seconds
+        )
 
     def upload_object(
         self,
@@ -364,6 +368,7 @@ class SupabaseRestClient:
         query: Mapping[str, str] | None = None,
         payload: object | None = None,
         prefer: str = "",
+        timeout_seconds: float | None = None,
     ) -> object:
         clean_path = path.strip("/")
         if not clean_path:
@@ -381,6 +386,7 @@ class SupabaseRestClient:
         response = self._send(
             Request(url, data=data, headers=headers, method=method),
             operation=f"rest/{clean_path}",
+            timeout_seconds=timeout_seconds,
         )
         parsed = self._decode(response.body)
         if not 200 <= response.status < 300:
@@ -430,10 +436,13 @@ class SupabaseRestClient:
             "operations": operations,
         }
 
-    def _send(self, request: Request, *, operation: str) -> HttpResponse:
+    def _send(
+        self, request: Request, *, operation: str, timeout_seconds: float | None = None
+    ) -> HttpResponse:
         method = request.get_method().upper()
         try:
-            response = self.transport(request, self.timeout_seconds)
+            timeout = self.timeout_seconds if timeout_seconds is None else timeout_seconds
+            response = self.transport(request, timeout)
         except Exception:
             self._record_usage(
                 method=method,

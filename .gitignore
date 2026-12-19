@@ -11,3 +11,4 @@ secrets.env
 __pycache__/
 *.py[cod]
 present.html
+/src/searchable_storage_led/static/studio-print.html

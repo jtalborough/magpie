@@ -50,6 +50,29 @@ ACTIVE_SIBLING_NAME_CONFLICT = (
 )
 
 
+def ordered_rows(
+    client: SupabaseRestClient,
+    table: str,
+    *,
+    columns: str,
+    filters: dict[str, str],
+    order: str,
+) -> list[dict[str, object]]:
+    """Read a whole ordered graph or catalogue despite the PostgREST row limit."""
+    if not isinstance(client, SupabaseRestClient):
+        return client.select(table, columns=columns, filters=filters, order=order)
+    rows: list[dict[str, object]] = []
+    while True:
+        page, total = client.select_page(
+            table, columns=columns, filters=filters, order=order, limit=1000, offset=len(rows)
+        )
+        rows.extend(page)
+        if len(rows) >= total:
+            return rows
+        if not page:
+            raise SupabaseError("Incomplete paged response")
+
+
 class SupabaseLocationRepository:
     def __init__(self, client: SupabaseRestClient, *, workspace_id: str) -> None:
         clean_workspace = workspace_id.strip()
@@ -153,7 +176,26 @@ class SupabaseLocationRepository:
         conflicts = [location_id for location_id in ids if location_id in existing]
         if conflicts:
             raise ValueError(f"location already exists: {conflicts[0]}")
-        payload = [
+        try:
+            result = self.client.rpc(
+                "magpie_create_locations",
+                {
+                    "target_workspace_id": self.workspace_id,
+                    "location_rows": self.creation_rows(rows),
+                },
+            )
+        except SupabaseError as exc:
+            self._raise_location_write_error(exc)
+            raise
+        if not isinstance(result, dict) or result.get("location_ids") != ids:
+            raise RuntimeError("Supabase location creation returned an invalid response")
+        self._cached_rows = None
+        self._cache_time = 0.0
+        return ids
+
+    @staticmethod
+    def creation_rows(rows: list[Location]) -> list[dict[str, object]]:
+        return [
             {
                 "local_code": location.id,
                 "parent_code": location.parent_id,
@@ -174,22 +216,6 @@ class SupabaseLocationRepository:
             }
             for location in rows
         ]
-        try:
-            result = self.client.rpc(
-                "magpie_create_locations",
-                {
-                    "target_workspace_id": self.workspace_id,
-                    "location_rows": payload,
-                },
-            )
-        except SupabaseError as exc:
-            self._raise_location_write_error(exc)
-            raise
-        if not isinstance(result, dict) or result.get("location_ids") != ids:
-            raise RuntimeError("Supabase location creation returned an invalid response")
-        self._cached_rows = None
-        self._cache_time = 0.0
-        return ids
 
     def get(self, location_id: str, *, include_archived: bool = False) -> Location | None:
         return {
@@ -674,7 +700,8 @@ class SupabaseLocationRepository:
             and monotonic() - self._cache_time < LOCATION_CACHE_TTL_SECONDS
         ):
             return list(self._cached_rows)
-        rows = self.client.select(
+        rows = ordered_rows(
+            self.client,
             "locations",
             columns=LOCATION_COLUMNS,
             filters=self._filters(),
