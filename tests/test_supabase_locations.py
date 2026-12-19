@@ -854,3 +854,29 @@ def test_restore_subtree_rejects_name_conflicts_without_partial_changes() -> Non
 
     assert repository.get_any("parts").active is False
     assert repository.get("replacement-parts").active is True
+
+
+def test_complete_places_tree_across_hosted_row_limit():
+    """A Studio cabinet can exceed the PostgREST row cap in a single installation."""
+    calls = []
+    rows = [
+        {"id": "a", "local_code": "bin", "parent_id": "b", "type": "bin", "label": "Bin"},
+        {"id": "b", "local_code": "cabinet", "parent_id": None, "type": "cabinet", "label": "Cabinet"},
+    ]
+
+    def transport(request, timeout):
+        start = int((request.get_header("Range") or "0-").split("-")[0])
+        calls.append(start)
+        return HttpResponse(
+            206,
+            json.dumps([rows[start]]).encode(),
+            headers={"Content-Range": f"{start}-{start}/2"},
+        )
+
+    client = SupabaseRestClient(
+        url="https://project.example.com", api_key="test", transport=transport
+    )
+    repo = SupabaseLocationRepository(client, workspace_id="example")
+    result = {loc.id: loc for loc in repo.all()}
+    assert result["bin"].parent_id == "cabinet"
+    assert calls == [0, 1]
